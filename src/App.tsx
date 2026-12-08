@@ -4,7 +4,6 @@
  */
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { AlertTriangle, X } from 'lucide-react';
 import { AiAssistantHub } from './components/AiAssistantHub';
 import { ContactSection } from './components/ContactSection';
 import { FaqAccordion } from './components/FaqAccordion';
@@ -62,7 +61,6 @@ export default function App() {
   const [preselectedContactService, setPreselectedContactService] = useState<
     string | undefined
   >(undefined);
-  const [quotaExceeded, setQuotaExceeded] = useState(false);
   const [isDark, setIsDark] = useState<boolean>(() => {
     if (typeof window === 'undefined') return false;
     try {
@@ -110,13 +108,6 @@ export default function App() {
       // ignore
     }
   }, [isDark]);
-
-  // Google Maps Demo Key Quota Exceeded listener
-  useEffect(() => {
-    const handleQuota = () => setQuotaExceeded(true);
-    window.addEventListener('gmp-quota-exceeded', handleQuota);
-    return () => window.removeEventListener('gmp-quota-exceeded', handleQuota);
-  }, []);
 
   // Listen to browser back/forward hash navigation
   useEffect(() => {
@@ -190,45 +181,6 @@ export default function App() {
 
   return (
     <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
-      {/* Google Maps Demo Key Quota Exceeded Banner */}
-      {quotaExceeded && (
-        <div
-          role="alert"
-          className="sticky top-0 z-50 bg-amber-50 border-b border-amber-300 text-amber-950 px-4 py-2.5 text-xs sm:text-sm"
-        >
-          <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
-            <div className="flex items-center gap-2.5">
-              <AlertTriangle
-                className="w-4 h-4 text-amber-700 shrink-0"
-                aria-hidden="true"
-              />
-              <p>
-                Google Maps Platform demo key quota has been exceeded. To
-                continue using interactive maps and routes without interruption,
-                configure your own Cloud project API key:{' '}
-                <a
-                  href="https://developers.google.com/maps/ai/ai-studio?utm_campaign=gmp_mcp_codeassist_v1_aistudio#quota_exceeded_errors"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="font-semibold underline hover:text-amber-800"
-                >
-                  Resolve Quota Exceeded Errors
-                </a>
-                .
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => setQuotaExceeded(false)}
-              aria-label="Dismiss banner"
-              className="p-1 rounded hover:bg-amber-200/70 transition-colors cursor-pointer shrink-0"
-            >
-              <X className="w-4 h-4" aria-hidden="true" />
-            </button>
-          </div>
-        </div>
-      )}
-
       <Header
         isDark={isDark}
         locale={locale}
