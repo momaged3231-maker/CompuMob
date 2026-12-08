@@ -1,0 +1,92 @@
+import { HOME_PROCESS_STEPS, WHY_US_ITEMS } from '../data/services';
+
+export function WhyAndProcessSection() {
+  return (
+    <>
+      {/* 3) Why Compu Mob */}
+      <section
+        id="why-us"
+        className="scroll-mt-20 py-16 lg:py-24 bg-white dark:bg-slate-900/40 border-b border-slate-200 dark:border-slate-800"
+      >
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+            <div className="lg:col-span-4 space-y-4">
+              <p className="text-sm font-semibold text-[#0052cc] dark:text-blue-400">
+                لماذا Compu Mob؟
+              </p>
+              <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-950 dark:text-white tracking-tight leading-tight">
+                شريك تقني يفهم طبيعة العمل في دهب
+              </h2>
+              <p className="text-base text-slate-600 dark:text-slate-400 leading-relaxed">
+                العمل في مدينة ساحلية سياحية يتطلب خامات تتحمل الرطوبة والحرارة،
+                وحلولاً مستقرة في أوقات الذروة، واستجابة ميدانية سريعة عند أي عطل.
+              </p>
+            </div>
+
+            <div className="lg:col-span-8 divide-y divide-slate-200 dark:divide-slate-800 border-t border-b border-slate-200 dark:border-slate-800">
+              {WHY_US_ITEMS.map((item) => (
+                <div
+                  key={item.number}
+                  className="py-5 sm:py-6 grid grid-cols-1 sm:grid-cols-12 gap-3 sm:gap-6 items-baseline"
+                >
+                  <div className="sm:col-span-5 flex items-baseline gap-3">
+                    <span
+                      dir="ltr"
+                      className="text-sm font-bold tabular-nums text-[#0052cc] dark:text-blue-400 shrink-0"
+                    >
+                      {item.number}.
+                    </span>
+                    <h3 className="text-lg font-bold text-slate-950 dark:text-white">
+                      {item.title}
+                    </h3>
+                  </div>
+                  <p className="sm:col-span-7 text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+                    {item.description}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 4) How We Work (4 Steps) */}
+      <section
+        id="process"
+        className="scroll-mt-20 py-16 lg:py-24 bg-slate-50 dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800"
+      >
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="max-w-2xl space-y-3 mb-12">
+            <p className="text-sm font-semibold text-[#0052cc] dark:text-blue-400">
+              آلية العمل
+            </p>
+            <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-950 dark:text-white tracking-tight">
+              كيف نعمل — أربع خطوات واضحة من الفكرة للتشغيل
+            </h2>
+          </div>
+
+          <ol className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-6">
+            {HOME_PROCESS_STEPS.map((step) => (
+              <li
+                key={step.number}
+                className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 flex flex-col justify-between gap-4"
+              >
+                <div className="space-y-3">
+                  <span className="inline-block text-2xl font-extrabold tabular-nums text-[#0052cc] dark:text-blue-400">
+                    {step.number}
+                  </span>
+                  <h3 className="text-lg font-bold text-slate-950 dark:text-white">
+                    {step.title}
+                  </h3>
+                  <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                    {step.description}
+                  </p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+    </>
+  );
+}

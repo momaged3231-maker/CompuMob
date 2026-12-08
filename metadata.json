@@ -1,0 +1,6 @@
+{
+  "name": "Compu Mob — حلول تقنية وأمنية متكاملة في دهب",
+  "description": "المركز التقني والأمني المتكامل في دهب منذ 2006 — كاميرات مراقبة، شبكات وإنترنت، أنظمة أمنية ذكية، صيانة كمبيوتر، أنظمة صوت، نقاط بيع POS، خدمات طباعة، وحلول الطاقة وأجهزة UPS.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

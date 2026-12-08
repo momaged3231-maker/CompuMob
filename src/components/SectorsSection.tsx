@@ -1,0 +1,112 @@
+import { ArrowLeft } from 'lucide-react';
+import { SECTORS, type SectorId } from '../data/services';
+import { getServicesForSector } from '../utils/contact';
+import { ServiceIcon } from './ServiceIcon';
+
+interface SectorsSectionProps {
+  selectedSector: SectorId;
+  onSelectSector: (sectorId: SectorId) => void;
+  onOpenService: (slug: string) => void;
+}
+
+export function SectorsSection({
+  selectedSector,
+  onSelectSector,
+  onOpenService,
+}: SectorsSectionProps) {
+  const activeSector =
+    SECTORS.find((s) => s.id === selectedSector) ?? SECTORS[0];
+  const recommendedServices = getServicesForSector(activeSector.id);
+
+  return (
+    <section
+      id="sectors"
+      className="scroll-mt-20 py-16 lg:py-24 bg-white dark:bg-slate-900/40 border-b border-slate-200 dark:border-slate-800"
+    >
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-2xl space-y-3 mb-10">
+          <p className="text-sm font-semibold text-[#0052cc] dark:text-blue-400">
+            نخدم كل الجمهور في دهب
+          </p>
+          <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-950 dark:text-white tracking-tight">
+            القطاعات التي نخدمها
+          </h2>
+          <p className="text-base text-slate-600 dark:text-slate-400 leading-relaxed">
+            اختر قطاعك لتتعرف على الحلول التقنية والأمنية الأنسب لطبيعة نشاطك أو
+            إقامتك في دهب.
+          </p>
+        </div>
+
+        {/* Interactive Sector Tabs */}
+        <div
+          role="tablist"
+          aria-label="القطاعات التي نخدمها"
+          className="flex flex-wrap gap-2 pb-6 border-b border-slate-200 dark:border-slate-800"
+        >
+          {SECTORS.map((sector) => {
+            const isSelected = sector.id === activeSector.id;
+            return (
+              <button
+                key={sector.id}
+                type="button"
+                role="tab"
+                aria-selected={isSelected}
+                onClick={() => onSelectSector(sector.id)}
+                className={`px-4 py-2.5 rounded-lg text-sm font-semibold transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
+                  isSelected
+                    ? 'bg-[#0052cc] text-white'
+                    : 'bg-slate-100 dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800'
+                }`}
+              >
+                {sector.name}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Selected Sector Panel */}
+        <div
+          role="tabpanel"
+          aria-label={activeSector.name}
+          className="pt-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start"
+        >
+          <div className="lg:col-span-5 space-y-3">
+            <h3 className="text-2xl font-bold text-slate-950 dark:text-white">
+              {activeSector.name}
+            </h3>
+            <p className="text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+              {activeSector.summary}
+            </p>
+            <p className="text-sm text-slate-500 dark:text-slate-400 tabular-nums pt-1">
+              {recommendedServices.length} خدمات مناسبة لهذا القطاع في دهب
+            </p>
+          </div>
+
+          <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            {recommendedServices.map((service) => (
+              <button
+                key={service.slug}
+                type="button"
+                onClick={() => onOpenService(service.slug)}
+                className="group text-right rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-[#0052cc]/60 dark:hover:border-blue-500/60 p-4 flex items-center justify-between gap-3 transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <span className="w-9 h-9 rounded-md bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[#0052cc] dark:text-blue-400 flex items-center justify-center shrink-0">
+                    <ServiceIcon icon={service.icon} className="w-4 h-4" />
+                  </span>
+                  <span className="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">
+                    {service.title}
+                  </span>
+                </div>
+                <ArrowLeft
+                  className="w-4 h-4 text-slate-400 group-hover:text-[#0052cc] dark:group-hover:text-blue-400 shrink-0 transition-transform duration-150 group-hover:-translate-x-0.5"
+                  aria-hidden="true"
+                />
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
