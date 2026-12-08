@@ -8,7 +8,8 @@ import {
   Phone,
   Send,
 } from 'lucide-react';
-import { CONTACT_PHONES, SERVICES } from '../data/services';
+import { CONTACT_PHONES, type ServiceItem } from '../data/services';
+import type { Locale, UiCopy } from '../i18n/types';
 import {
   buildWhatsAppUrl,
   formatConsultationWhatsAppMessage,
@@ -20,16 +21,22 @@ import {
 } from '../utils/contact';
 
 interface ContactSectionProps {
+  locale: Locale;
+  copy: UiCopy;
+  services: ServiceItem[];
   preselectedService?: string;
 }
 
-const GENERAL_SERVICE_OPTION = 'استشارة عامة / مشروع متعدد الخدمات';
-
-export function ContactSection({ preselectedService }: ContactSectionProps) {
+export function ContactSection({
+  locale,
+  copy,
+  services,
+  preselectedService,
+}: ContactSectionProps) {
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [service, setService] = useState(
-    preselectedService || SERVICES[0].title,
+    preselectedService || services[0]?.title || '',
   );
   const [message, setMessage] = useState('');
   const [errors, setErrors] = useState<ConsultationFormErrors>({});
@@ -46,14 +53,28 @@ export function ContactSection({ preselectedService }: ContactSectionProps) {
     }
   }, [preselectedService]);
 
+  // Keep selected service title valid if the user switches languages
+  useEffect(() => {
+    const validOptions = [
+      ...services.map((s) => s.title),
+      copy.contactSection.generalOption,
+    ];
+    if (!validOptions.includes(service)) {
+      setService(preselectedService || services[0]?.title || '');
+    }
+  }, [services, copy.contactSection.generalOption, service, preselectedService]);
+
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const validationErrors = validateConsultationForm({
-      name,
-      phone,
-      service,
-      message,
-    });
+    const validationErrors = validateConsultationForm(
+      {
+        name,
+        phone,
+        service,
+        message,
+      },
+      copy.contactSection.validation,
+    );
 
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors);
@@ -75,7 +96,7 @@ export function ContactSection({ preselectedService }: ContactSectionProps) {
   };
 
   const handleCopySummary = async (record: SavedConsultationRequest) => {
-    const formatted = formatConsultationWhatsAppMessage(record);
+    const formatted = formatConsultationWhatsAppMessage(record, locale);
     try {
       await navigator.clipboard.writeText(formatted);
       setCopiedSummary(true);
@@ -92,30 +113,29 @@ export function ContactSection({ preselectedService }: ContactSectionProps) {
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
-          {/* Right Column (RTL Start): Direct Contact & WhatsApp Numbers */}
+          {/* Direct Contact & WhatsApp Numbers */}
           <div className="lg:col-span-5 space-y-8">
             <div className="space-y-3">
               <p className="text-sm font-semibold text-[#0052cc] dark:text-blue-400">
-                تواصل معنا في دهب
+                {copy.contactSection.eyebrow}
               </p>
               <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-950 dark:text-white tracking-tight">
-                هل لديك مشروع أو عطل تقني؟
+                {copy.contactSection.heading}
               </h2>
               <p className="text-base text-slate-600 dark:text-slate-300 leading-relaxed">
-                تواصل معنا اليوم — نصلك ونقيّم احتياجك مجانًا داخل دهب، أو أرسل
-                تفاصيل طلبك مباشرة عبر النموذج أو واتساب.
+                {copy.contactSection.subtitle}
               </p>
             </div>
 
             <div className="space-y-4">
               <h3 className="text-sm font-bold text-slate-900 dark:text-slate-200">
-                أرقام الهاتف والواتساب المباشرة
+                {copy.contactSection.directPhonesHeading}
               </h3>
               <div className="space-y-3">
-                {CONTACT_PHONES.map((contact) => {
+                {CONTACT_PHONES.map((contact, idx) => {
                   const quickWhatsApp = buildWhatsAppUrl(
                     contact.international,
-                    'مرحباً فريق Compu Mob في دهب، أرغب في طلب استشارة ومعاينة مجانية.',
+                    copy.contactSection.quickWhatsAppPrefill,
                   );
                   return (
                     <div
@@ -124,7 +144,7 @@ export function ContactSection({ preselectedService }: ContactSectionProps) {
                     >
                       <div className="flex items-center justify-between gap-4">
                         <span className="text-xs text-slate-600 dark:text-slate-400">
-                          {contact.label}
+                          {copy.mapSection.phoneLabels[idx] ?? contact.label}
                         </span>
                         <span
                           dir="ltr"
@@ -138,8 +158,11 @@ export function ContactSection({ preselectedService }: ContactSectionProps) {
                           href={`tel:${contact.display}`}
                           className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-xs sm:text-sm font-semibold bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-700 hover:border-[#0052cc] transition-colors whitespace-nowrap"
                         >
-                          <Phone className="w-4 h-4 text-[#0052cc] dark:text-blue-400" aria-hidden="true" />
-                          <span>اتصال مباشر</span>
+                          <Phone
+                            className="w-4 h-4 text-[#0052cc] dark:text-blue-400"
+                            aria-hidden="true"
+                          />
+                          <span>{copy.contactSection.callBtn}</span>
                         </a>
                         <a
                           href={quickWhatsApp}
@@ -148,7 +171,7 @@ export function ContactSection({ preselectedService }: ContactSectionProps) {
                           className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-xs sm:text-sm font-semibold bg-emerald-700 hover:bg-emerald-800 text-white transition-colors whitespace-nowrap"
                         >
                           <MessageCircle className="w-4 h-4" aria-hidden="true" />
-                          <span>واتساب مباشر</span>
+                          <span>{copy.contactSection.whatsappBtn}</span>
                         </a>
                       </div>
                     </div>
@@ -159,21 +182,20 @@ export function ContactSection({ preselectedService }: ContactSectionProps) {
 
             <div className="pt-4 border-t border-slate-200 dark:border-slate-800 text-sm text-slate-600 dark:text-slate-400 space-y-1.5">
               <p className="font-semibold text-slate-900 dark:text-slate-200">
-                نطاق التغطية الميدانية
+                {copy.contactSection.coverageHeading}
               </p>
-              <p>دهب وضواحيها بالكامل — وجنوب سيناء للمشاريع حسب الطلب.</p>
+              <p>{copy.contactSection.coverageText}</p>
             </div>
           </div>
 
-          {/* Left Column (RTL End): Validated Consultation Form + Persisted Confirmation */}
+          {/* Validated Consultation Form + Persisted Confirmation */}
           <div className="lg:col-span-7 space-y-6">
             <div className="rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 sm:p-8">
               <h3 className="text-xl font-bold text-slate-950 dark:text-white mb-1">
-                نموذج طلب استشارة أو معاينة مجانية
+                {copy.contactSection.formTitle}
               </h3>
               <p className="text-sm text-slate-600 dark:text-slate-400 mb-6">
-                املأ البيانات التالية وسنجهز لك ملخص طلبك للتأكيد والإرسال
-                الفوري على واتساب.
+                {copy.contactSection.formSubtitle}
               </p>
 
               <form onSubmit={handleSubmit} noValidate className="space-y-5">
@@ -183,7 +205,8 @@ export function ContactSection({ preselectedService }: ContactSectionProps) {
                       htmlFor="contact-name"
                       className="block text-sm font-semibold text-slate-900 dark:text-slate-100 mb-1.5"
                     >
-                      الاسم <span className="text-red-600">*</span>
+                      {copy.contactSection.nameLabel}{' '}
+                      <span className="text-red-600">*</span>
                     </label>
                     <input
                       id="contact-name"
@@ -196,7 +219,7 @@ export function ContactSection({ preselectedService }: ContactSectionProps) {
                           setErrors((prev) => ({ ...prev, name: undefined }));
                         }
                       }}
-                      placeholder="الاسم الكامل أو اسم المنشأة"
+                      placeholder={copy.contactSection.namePlaceholder}
                       aria-invalid={Boolean(errors.name)}
                       aria-describedby={errors.name ? 'error-name' : undefined}
                       className={`w-full rounded-lg bg-white dark:bg-slate-950 px-4 py-3 text-sm text-slate-950 dark:text-white border transition-colors focus:outline-none focus:ring-2 focus:ring-blue-600 ${
@@ -211,7 +234,10 @@ export function ContactSection({ preselectedService }: ContactSectionProps) {
                         role="alert"
                         className="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-red-700 dark:text-red-400"
                       >
-                        <AlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                        <AlertCircle
+                          className="w-3.5 h-3.5 shrink-0"
+                          aria-hidden="true"
+                        />
                         <span>{errors.name}</span>
                       </p>
                     )}
@@ -222,7 +248,8 @@ export function ContactSection({ preselectedService }: ContactSectionProps) {
                       htmlFor="contact-phone"
                       className="block text-sm font-semibold text-slate-900 dark:text-slate-100 mb-1.5"
                     >
-                      رقم الهاتف / واتساب <span className="text-red-600">*</span>
+                      {copy.contactSection.phoneLabel}{' '}
+                      <span className="text-red-600">*</span>
                     </label>
                     <input
                       id="contact-phone"
@@ -236,9 +263,11 @@ export function ContactSection({ preselectedService }: ContactSectionProps) {
                           setErrors((prev) => ({ ...prev, phone: undefined }));
                         }
                       }}
-                      placeholder="010xxxxxxxx"
+                      placeholder={copy.contactSection.phonePlaceholder}
                       aria-invalid={Boolean(errors.phone)}
-                      aria-describedby={errors.phone ? 'error-phone' : undefined}
+                      aria-describedby={
+                        errors.phone ? 'error-phone' : undefined
+                      }
                       className={`w-full rounded-lg bg-white dark:bg-slate-950 px-4 py-3 text-sm text-left tabular-nums text-slate-950 dark:text-white border transition-colors focus:outline-none focus:ring-2 focus:ring-blue-600 ${
                         errors.phone
                           ? 'border-red-600 dark:border-red-500'
@@ -251,7 +280,10 @@ export function ContactSection({ preselectedService }: ContactSectionProps) {
                         role="alert"
                         className="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-red-700 dark:text-red-400"
                       >
-                        <AlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                        <AlertCircle
+                          className="w-3.5 h-3.5 shrink-0"
+                          aria-hidden="true"
+                        />
                         <span>{errors.phone}</span>
                       </p>
                     )}
@@ -263,7 +295,8 @@ export function ContactSection({ preselectedService }: ContactSectionProps) {
                     htmlFor="contact-service"
                     className="block text-sm font-semibold text-slate-900 dark:text-slate-100 mb-1.5"
                   >
-                    نوع الخدمة <span className="text-red-600">*</span>
+                    {copy.contactSection.serviceLabel}{' '}
+                    <span className="text-red-600">*</span>
                   </label>
                   <select
                     id="contact-service"
@@ -285,13 +318,13 @@ export function ContactSection({ preselectedService }: ContactSectionProps) {
                         : 'border-slate-300 dark:border-slate-700'
                     }`}
                   >
-                    {SERVICES.map((item) => (
+                    {services.map((item) => (
                       <option key={item.slug} value={item.title}>
                         {item.index}. {item.title}
                       </option>
                     ))}
-                    <option value={GENERAL_SERVICE_OPTION}>
-                      {GENERAL_SERVICE_OPTION}
+                    <option value={copy.contactSection.generalOption}>
+                      {copy.contactSection.generalOption}
                     </option>
                   </select>
                   {errors.service && (
@@ -300,7 +333,10 @@ export function ContactSection({ preselectedService }: ContactSectionProps) {
                       role="alert"
                       className="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-red-700 dark:text-red-400"
                     >
-                      <AlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                      <AlertCircle
+                        className="w-3.5 h-3.5 shrink-0"
+                        aria-hidden="true"
+                      />
                       <span>{errors.service}</span>
                     </p>
                   )}
@@ -311,7 +347,8 @@ export function ContactSection({ preselectedService }: ContactSectionProps) {
                     htmlFor="contact-message"
                     className="block text-sm font-semibold text-slate-900 dark:text-slate-100 mb-1.5"
                   >
-                    رسالتك وتفاصيل الطلب <span className="text-red-600">*</span>
+                    {copy.contactSection.messageLabel}{' '}
+                    <span className="text-red-600">*</span>
                   </label>
                   <textarea
                     id="contact-message"
@@ -324,7 +361,7 @@ export function ContactSection({ preselectedService }: ContactSectionProps) {
                         setErrors((prev) => ({ ...prev, message: undefined }));
                       }
                     }}
-                    placeholder="اكتب وصفاً مختصراً لاحتياجك (نوع المكان: فندق، مطعم، فيلا، محل... والمنطقة في دهب)"
+                    placeholder={copy.contactSection.messagePlaceholder}
                     aria-invalid={Boolean(errors.message)}
                     aria-describedby={
                       errors.message ? 'error-message' : undefined
@@ -341,7 +378,10 @@ export function ContactSection({ preselectedService }: ContactSectionProps) {
                       role="alert"
                       className="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-red-700 dark:text-red-400"
                     >
-                      <AlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                      <AlertCircle
+                        className="w-3.5 h-3.5 shrink-0"
+                        aria-hidden="true"
+                      />
                       <span>{errors.message}</span>
                     </p>
                   )}
@@ -353,10 +393,10 @@ export function ContactSection({ preselectedService }: ContactSectionProps) {
                     className="inline-flex items-center justify-center gap-2 px-6 py-3.5 text-sm font-semibold text-white bg-[#0052cc] hover:bg-[#003d99] rounded-lg transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-blue-600 dark:focus-visible:ring-offset-slate-900"
                   >
                     <Send className="w-4 h-4" aria-hidden="true" />
-                    <span>إرسال طلب الاستشارة</span>
+                    <span>{copy.contactSection.submitBtn}</span>
                   </button>
                   <p className="text-xs text-slate-500 dark:text-slate-400">
-                    المعاينة والاستشارة الأولى مجانية داخل دهب.
+                    {copy.contactSection.freeNote}
                   </p>
                 </div>
               </form>
@@ -376,12 +416,14 @@ export function ContactSection({ preselectedService }: ContactSectionProps) {
                     />
                     <div className="space-y-1">
                       <h4 className="text-base font-bold text-emerald-950 dark:text-emerald-100">
-                        تم تسجيل طلبك بنجاح يا {submittedRequest.name}
+                        {copy.contactSection.confirmHeading(
+                          submittedRequest.name,
+                        )}
                       </h4>
                       <p className="text-sm text-emerald-900/80 dark:text-emerald-200/90">
-                        الخدمة المختارة: <strong>{submittedRequest.service}</strong>{' '}
-                        — لتسريع الاستجابة، يمكنك إرسال ملخص طلبك الجاهز مباشرة
-                        عبر واتساب لأحد أرقامنا:
+                        {copy.contactSection.confirmBodyPrefix}{' '}
+                        <strong>{submittedRequest.service}</strong>{' '}
+                        {copy.contactSection.confirmBodySuffix}
                       </p>
                     </div>
                   </div>
@@ -390,7 +432,10 @@ export function ContactSection({ preselectedService }: ContactSectionProps) {
                     {CONTACT_PHONES.map((contact) => {
                       const waLink = buildWhatsAppUrl(
                         contact.international,
-                        formatConsultationWhatsAppMessage(submittedRequest),
+                        formatConsultationWhatsAppMessage(
+                          submittedRequest,
+                          locale,
+                        ),
                       );
                       return (
                         <a
@@ -400,8 +445,11 @@ export function ContactSection({ preselectedService }: ContactSectionProps) {
                           rel="noopener noreferrer"
                           className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-xs sm:text-sm font-semibold bg-emerald-700 hover:bg-emerald-800 text-white transition-colors whitespace-nowrap"
                         >
-                          <MessageCircle className="w-4 h-4" aria-hidden="true" />
-                          <span>إرسال إلى واتساب</span>
+                          <MessageCircle
+                            className="w-4 h-4"
+                            aria-hidden="true"
+                          />
+                          <span>{copy.contactSection.sendToWhatsApp}</span>
                           <span dir="ltr" className="tabular-nums">
                             {contact.display}
                           </span>
@@ -411,18 +459,21 @@ export function ContactSection({ preselectedService }: ContactSectionProps) {
 
                     <button
                       type="button"
-                      onClick={() => handleCopySummary(submittedRequest)}
+                      onClick={() => void handleCopySummary(submittedRequest)}
                       className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-xs sm:text-sm font-semibold bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border border-emerald-300 dark:border-emerald-700 hover:bg-emerald-100/60 dark:hover:bg-slate-800 transition-colors whitespace-nowrap cursor-pointer"
                     >
                       {copiedSummary ? (
                         <>
-                          <Check className="w-4 h-4 text-emerald-700 dark:text-emerald-400" aria-hidden="true" />
-                          <span>تم نسخ الملخص</span>
+                          <Check
+                            className="w-4 h-4 text-emerald-700 dark:text-emerald-400"
+                            aria-hidden="true"
+                          />
+                          <span>{copy.contactSection.copied}</span>
                         </>
                       ) : (
                         <>
                           <Copy className="w-4 h-4" aria-hidden="true" />
-                          <span>نسخ تفاصيل الطلب</span>
+                          <span>{copy.contactSection.copyDetails}</span>
                         </>
                       )}
                     </button>
@@ -439,7 +490,7 @@ export function ContactSection({ preselectedService }: ContactSectionProps) {
               >
                 <div className="flex items-center justify-between gap-4">
                   <h4 className="text-sm font-bold text-slate-900 dark:text-white">
-                    طلباتك المسجلة مؤخراً على هذا الجهاز ({recentRequests.length})
+                    {copy.contactSection.recentHeading(recentRequests.length)}
                   </h4>
                   <button
                     type="button"
@@ -456,7 +507,7 @@ export function ContactSection({ preselectedService }: ContactSectionProps) {
                     }}
                     className="text-xs font-medium text-slate-500 hover:text-red-600 dark:hover:text-red-400 transition-colors cursor-pointer"
                   >
-                    مسح السجل
+                    {copy.contactSection.clearHistory}
                   </button>
                 </div>
 
@@ -480,13 +531,13 @@ export function ContactSection({ preselectedService }: ContactSectionProps) {
                       <a
                         href={buildWhatsAppUrl(
                           CONTACT_PHONES[0].international,
-                          formatConsultationWhatsAppMessage(req),
+                          formatConsultationWhatsAppMessage(req, locale),
                         )}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:underline whitespace-nowrap"
                       >
-                        متابعة عبر واتساب
+                        {copy.contactSection.followUpWhatsApp}
                       </a>
                     </li>
                   ))}

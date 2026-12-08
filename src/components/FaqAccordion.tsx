@@ -26,7 +26,7 @@ export function FaqAccordion({ items, idPrefix }: FaqAccordionProps) {
                 aria-expanded={isOpen}
                 aria-controls={panelId}
                 onClick={() => setOpenIndex(isOpen ? null : idx)}
-                className="w-full py-5 text-right flex items-center justify-between gap-4 text-base sm:text-lg font-bold text-slate-950 dark:text-white hover:text-[#0052cc] dark:hover:text-blue-400 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 rounded-xs"
+                className="w-full py-5 text-start flex items-center justify-between gap-4 text-base sm:text-lg font-bold text-slate-950 dark:text-white hover:text-[#0052cc] dark:hover:text-blue-400 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 rounded-xs"
               >
                 <span>{item.question}</span>
                 <ChevronDown

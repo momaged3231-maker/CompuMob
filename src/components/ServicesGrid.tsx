@@ -1,8 +1,12 @@
-import { ArrowLeft } from 'lucide-react';
-import { SERVICES, type ServiceItem } from '../data/services';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
+import type { ServiceItem } from '../data/services';
+import type { Locale, UiCopy } from '../i18n/types';
 import { ServiceIcon } from './ServiceIcon';
 
 interface ServicesGridProps {
+  locale: Locale;
+  copy: UiCopy;
+  services: ServiceItem[];
   onSelectService: (slug: string) => void;
   highlightedSlugs?: string[];
   activeSectorLabel?: string | null;
@@ -10,12 +14,17 @@ interface ServicesGridProps {
 }
 
 export function ServicesGrid({
+  locale,
+  copy,
+  services,
   onSelectService,
   highlightedSlugs,
   activeSectorLabel,
   onClearSectorFilter,
 }: ServicesGridProps) {
   const hasFilter = Boolean(highlightedSlugs && highlightedSlugs.length > 0);
+  const isRtl = locale === 'ar';
+  const ForwardArrow = isRtl ? ArrowLeft : ArrowRight;
 
   return (
     <section
@@ -26,21 +35,20 @@ export function ServicesGrid({
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
           <div className="max-w-2xl space-y-3">
             <p className="text-sm font-semibold text-[#0052cc] dark:text-blue-400">
-              خدمات المركز التقني والأمني
+              {copy.servicesSection.eyebrow}
             </p>
             <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-950 dark:text-white tracking-tight">
-              ثماني خدمات مهنية تغطي كل احتياجاتك التقنية في دهب
+              {copy.servicesSection.heading}
             </h2>
             <p className="text-base text-slate-600 dark:text-slate-400 leading-relaxed">
-              من تصميم الأنظمة الأمنية والشبكات وحلول الطاقة UPS وحتى الصيانة
-              الدورية والخدمات المكتبية — لكل خدمة فريق متخصص وخطة تنفيذ واضحة.
+              {copy.servicesSection.subtitle}
             </p>
           </div>
 
           {hasFilter && activeSectorLabel && onClearSectorFilter && (
             <div className="flex items-center gap-3 text-sm text-slate-700 dark:text-slate-300">
               <span>
-                الخدمات الموصى بها لقطاع{' '}
+                {copy.servicesSection.recommendedFor}{' '}
                 <strong className="text-slate-950 dark:text-white">
                   {activeSectorLabel}
                 </strong>
@@ -50,7 +58,7 @@ export function ServicesGrid({
                 onClick={onClearSectorFilter}
                 className="text-sm font-semibold text-[#0052cc] dark:text-blue-400 hover:underline whitespace-nowrap shrink-0 cursor-pointer"
               >
-                عرض الكل
+                {copy.servicesSection.showAll}
               </button>
             </div>
           )}
@@ -61,7 +69,7 @@ export function ServicesGrid({
           data-testid="services-grid"
           className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-5 lg:gap-6"
         >
-          {SERVICES.map((service: ServiceItem) => {
+          {services.map((service: ServiceItem) => {
             const isDimmed =
               hasFilter && !highlightedSlugs?.includes(service.slug);
             const spanClass = service.featuredSpan
@@ -98,22 +106,26 @@ export function ServicesGrid({
                   </p>
                 </div>
 
-                <div className="mt-6 pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                <div className="mt-6 pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
                   <button
                     type="button"
                     onClick={() => onSelectService(service.slug)}
-                    aria-label={`تفاصيل الخدمة: ${service.title}`}
+                    aria-label={`${copy.servicesSection.detailsBtn}: ${service.title}`}
                     className="inline-flex items-center gap-2 text-sm font-semibold text-[#0052cc] dark:text-blue-400 hover:text-[#003d99] dark:hover:text-blue-300 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 rounded-xs"
                   >
-                    <span>تفاصيل الخدمة</span>
-                    <ArrowLeft
-                      className="w-4 h-4 transition-transform duration-150 group-hover:-translate-x-1"
+                    <span>{copy.servicesSection.detailsBtn}</span>
+                    <ForwardArrow
+                      className={`w-4 h-4 transition-transform duration-150 ${
+                        isRtl
+                          ? 'group-hover:-translate-x-1'
+                          : 'group-hover:translate-x-1'
+                      }`}
                       aria-hidden="true"
                     />
                   </button>
 
                   <span className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
-                    {service.includes.length} محاور تنفيذ
+                    {copy.servicesSection.scopeCount(service.includes.length)}
                   </span>
                 </div>
               </article>

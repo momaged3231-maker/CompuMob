@@ -1,29 +1,36 @@
 import { useState } from 'react';
-import { Menu, X } from 'lucide-react';
+import { Globe, Menu, X } from 'lucide-react';
 import { BRAND_ASSETS } from '../data/services';
+import { SUPPORTED_LOCALES, type Locale, type UiCopy } from '../i18n/types';
 
 interface HeaderProps {
   isDark: boolean;
+  locale: Locale;
+  copy: UiCopy;
   activeRoute: 'home' | 'service';
+  onChangeLocale: (locale: Locale) => void;
   onNavigateHome: (sectionId?: string) => void;
   onRequestConsultation: () => void;
 }
 
-const NAV_ITEMS = [
-  { label: 'الرئيسية', sectionId: 'top' },
-  { label: 'خدماتنا', sectionId: 'services' },
-  { label: 'لماذا نحن', sectionId: 'why-us' },
-  { label: 'القطاعات', sectionId: 'sectors' },
-  { label: 'الأسئلة الشائعة', sectionId: 'faq' },
-] as const;
-
 export function Header({
   isDark,
+  locale,
+  copy,
   activeRoute,
+  onChangeLocale,
   onNavigateHome,
   onRequestConsultation,
 }: HeaderProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  const navItems = [
+    { label: copy.nav.home, sectionId: 'top' },
+    { label: copy.nav.services, sectionId: 'services' },
+    { label: copy.nav.location, sectionId: 'location' },
+    { label: copy.nav.aiHub, sectionId: 'ai-hub' },
+    { label: copy.nav.faq, sectionId: 'faq' },
+  ];
 
   const handleNavClick = (sectionId: string) => {
     setMobileMenuOpen(false);
@@ -37,7 +44,7 @@ export function Header({
 
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200/80 dark:border-slate-800/90 bg-white/95 dark:bg-black/95 backdrop-blur-sm">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-[72px] flex items-center justify-between gap-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-[72px] flex items-center justify-between gap-4 lg:gap-6">
         {/* Zone 1: Single-element Brand Mark */}
         <a
           href="#top"
@@ -45,23 +52,23 @@ export function Header({
             e.preventDefault();
             handleNavClick('top');
           }}
-          aria-label="Compu Mob — الصفحة الرئيسية"
+          aria-label={`Compu Mob — ${copy.nav.home}`}
           className="flex items-center shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 rounded-md"
         >
           <img
             src={isDark ? BRAND_ASSETS.logoDark : BRAND_ASSETS.logoLight}
             alt="Compu Mob — IT & Smart Security System Solution"
             referrerPolicy="no-referrer"
-            className="h-12 sm:h-[52px] w-auto object-contain"
+            className="h-11 sm:h-[48px] w-auto object-contain"
           />
         </a>
 
         {/* Zone 2: Clean single-line text navigation links */}
         <nav
-          aria-label="التنقل الرئيسي"
-          className="hidden md:flex items-center gap-7 text-sm font-medium text-slate-600 dark:text-slate-300"
+          aria-label="Primary Navigation"
+          className="hidden lg:flex items-center gap-5 xl:gap-7 text-sm font-medium text-slate-600 dark:text-slate-300"
         >
-          {NAV_ITEMS.map((item) => (
+          {navItems.map((item) => (
             <a
               key={item.sectionId}
               href={`#${item.sectionId}`}
@@ -81,14 +88,35 @@ export function Header({
           ))}
         </nav>
 
-        {/* Zone 3: Single Primary Action + Mobile Menu Trigger */}
-        <div className="flex items-center gap-3 shrink-0">
+        {/* Zone 3: Language Switcher + Primary Action + Mobile Menu Trigger */}
+        <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
+          {/* Compact 5-Language Switcher */}
+          <div className="relative inline-flex items-center">
+            <Globe
+              className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400 absolute start-2.5 pointer-events-none"
+              aria-hidden="true"
+            />
+            <select
+              data-testid="language-switcher"
+              aria-label={copy.nav.languageLabel}
+              value={locale}
+              onChange={(e) => onChangeLocale(e.target.value as Locale)}
+              className="appearance-none rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 ps-8 pe-3 py-2 text-xs font-bold text-slate-800 dark:text-slate-100 hover:border-slate-300 dark:hover:border-slate-600 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+            >
+              {SUPPORTED_LOCALES.map((loc) => (
+                <option key={loc.code} value={loc.code}>
+                  {loc.shortLabel} · {loc.nativeName}
+                </option>
+              ))}
+            </select>
+          </div>
+
           <button
             type="button"
             onClick={handleCtaClick}
-            className="hidden sm:inline-flex items-center justify-center px-5 py-2.5 text-sm font-semibold text-white bg-[#0052cc] hover:bg-[#003d99] rounded-lg transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-blue-600 dark:focus-visible:ring-offset-black"
+            className="hidden sm:inline-flex items-center justify-center px-4 xl:px-5 py-2.5 text-xs xl:text-sm font-semibold text-white bg-[#0052cc] hover:bg-[#003d99] rounded-lg transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-blue-600 dark:focus-visible:ring-offset-black"
           >
-            اطلب استشارة مجانية
+            {copy.nav.cta}
           </button>
 
           <button
@@ -96,8 +124,8 @@ export function Header({
             onClick={() => setMobileMenuOpen((prev) => !prev)}
             aria-expanded={mobileMenuOpen}
             aria-controls="mobile-navigation"
-            aria-label={mobileMenuOpen ? 'إغلاق القائمة' : 'فتح القائمة'}
-            className="md:hidden inline-flex items-center justify-center w-11 h-11 rounded-lg border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-900 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+            aria-label={mobileMenuOpen ? copy.nav.closeMenu : copy.nav.openMenu}
+            className="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-lg border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-900 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
           >
             {mobileMenuOpen ? (
               <X className="w-5 h-5" aria-hidden="true" />
@@ -112,10 +140,10 @@ export function Header({
       {mobileMenuOpen && (
         <div
           id="mobile-navigation"
-          className="md:hidden border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 px-4 py-4"
+          className="lg:hidden border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 px-4 py-4"
         >
-          <nav aria-label="قائمة الجوال" className="flex flex-col gap-1">
-            {NAV_ITEMS.map((item) => (
+          <nav aria-label="Mobile Navigation" className="flex flex-col gap-1">
+            {navItems.map((item) => (
               <a
                 key={item.sectionId}
                 href={`#${item.sectionId}`}
@@ -134,7 +162,7 @@ export function Header({
                 onClick={handleCtaClick}
                 className="w-full py-3 px-4 rounded-lg text-sm font-semibold text-white bg-[#0052cc] hover:bg-[#003d99] transition-colors cursor-pointer"
               >
-                اطلب استشارة مجانية
+                {copy.nav.cta}
               </button>
             </div>
           </nav>

@@ -1,22 +1,35 @@
 import { useState } from 'react';
-import { ArrowLeft, Phone } from 'lucide-react';
-import { BRAND_ASSETS, CONTACT_PHONES, SERVICES } from '../data/services';
+import { ArrowLeft, ArrowRight, Phone } from 'lucide-react';
+import {
+  BRAND_ASSETS,
+  CONTACT_PHONES,
+  type ServiceItem,
+} from '../data/services';
+import type { Locale, UiCopy } from '../i18n/types';
 import { ServiceIcon } from './ServiceIcon';
 
 interface HeroSectionProps {
+  locale: Locale;
+  copy: UiCopy;
+  services: ServiceItem[];
   onRequestConsultation: () => void;
   onExploreServices: () => void;
   onSelectService: (slug: string) => void;
 }
 
 export function HeroSection({
+  locale,
+  copy,
+  services,
   onRequestConsultation,
   onExploreServices,
   onSelectService,
 }: HeroSectionProps) {
-  const [previewSlug, setPreviewSlug] = useState(SERVICES[0].slug);
+  const [previewSlug, setPreviewSlug] = useState(services[0]?.slug ?? 'cctv');
   const activeService =
-    SERVICES.find((s) => s.slug === previewSlug) ?? SERVICES[0];
+    services.find((s) => s.slug === previewSlug) ?? services[0];
+  const isRtl = locale === 'ar';
+  const ForwardArrow = isRtl ? ArrowLeft : ArrowRight;
 
   return (
     <section
@@ -30,26 +43,24 @@ export function HeroSection({
             <div className="space-y-5">
               <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm text-slate-600 dark:text-slate-400">
                 <span className="font-semibold text-[#0052cc] dark:text-blue-400">
-                  دهب، جنوب سيناء
+                  {copy.hero.locationTag}
                 </span>
                 <span aria-hidden="true">·</span>
-                <span className="tabular-nums">موثوق منذ 2006</span>
+                <span className="tabular-nums">{copy.hero.sinceTag}</span>
                 <span aria-hidden="true" className="hidden sm:inline">
                   ·
                 </span>
                 <span className="w-full sm:w-auto">
-                  معاينة واستشارة أولى مجانية
+                  {copy.hero.freeVisitTag}
                 </span>
               </div>
 
-              <h1 className="text-4xl sm:text-5xl lg:text-[3.5rem] font-extrabold tracking-tight text-slate-950 dark:text-white leading-[1.18] max-w-2xl">
-                حلول تقنية وأمنية متكاملة في دهب
+              <h1 className="text-4xl sm:text-5xl lg:text-[3.35rem] font-extrabold tracking-tight text-slate-950 dark:text-white leading-[1.16] max-w-2xl">
+                {copy.hero.headline}
               </h1>
 
               <p className="text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed max-w-2xl">
-                Compu Mob — شريكك التقني الموثوق في دهب. من أنظمة المراقبة
-                والشبكات وحلول الطاقة UPS إلى صيانة الأجهزة والدعم الفني، نقدم
-                حلولاً احترافية للمنازل والمنشآت السياحية والشركات.
+                {copy.hero.subtitle}
               </p>
 
               <div className="flex flex-wrap items-center gap-4 pt-2">
@@ -58,7 +69,7 @@ export function HeroSection({
                   onClick={onRequestConsultation}
                   className="inline-flex items-center justify-center px-6 py-3.5 text-sm sm:text-base font-semibold text-white bg-[#0052cc] hover:bg-[#003d99] rounded-lg transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-blue-600 dark:focus-visible:ring-offset-slate-950"
                 >
-                  اطلب استشارة مجانية
+                  {copy.hero.primaryCta}
                 </button>
 
                 <button
@@ -66,8 +77,8 @@ export function HeroSection({
                   onClick={onExploreServices}
                   className="inline-flex items-center justify-center gap-2 px-6 py-3.5 text-sm sm:text-base font-semibold text-slate-900 dark:text-slate-100 bg-slate-100 hover:bg-slate-200 dark:bg-slate-900 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
                 >
-                  <span>استكشف خدماتنا</span>
-                  <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+                  <span>{copy.hero.secondaryCta}</span>
+                  <ForwardArrow className="w-4 h-4" aria-hidden="true" />
                 </button>
               </div>
             </div>
@@ -75,7 +86,7 @@ export function HeroSection({
             {/* Direct Contact Strip */}
             <div className="pt-6 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center gap-x-8 gap-y-3 text-sm text-slate-600 dark:text-slate-400">
               <span className="font-medium text-slate-900 dark:text-slate-200">
-                تواصل مباشر هاتف / واتساب:
+                {copy.hero.directContactLabel}
               </span>
               <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
                 {CONTACT_PHONES.map((phone) => (
@@ -85,7 +96,10 @@ export function HeroSection({
                     dir="ltr"
                     className="inline-flex items-center gap-2 font-semibold tabular-nums text-slate-900 dark:text-white hover:text-[#0052cc] dark:hover:text-blue-400 transition-colors"
                   >
-                    <Phone className="w-4 h-4 text-[#0052cc] dark:text-blue-400" aria-hidden="true" />
+                    <Phone
+                      className="w-4 h-4 text-[#0052cc] dark:text-blue-400"
+                      aria-hidden="true"
+                    />
                     <span>{phone.display}</span>
                   </a>
                 ))}
@@ -109,15 +123,15 @@ export function HeroSection({
               {/* Interactive Specialty Switcher */}
               <div className="py-5 space-y-4">
                 <p className="text-xs font-medium text-slate-400">
-                  تخصصات المركز الثمانية في دهب — اختر خدمة لمعاينة نطاقها:
+                  {copy.hero.showcasePrompt}
                 </p>
 
                 <div
                   role="tablist"
-                  aria-label="معاينة سريعة للخدمات الثمانية"
+                  aria-label={copy.hero.showcasePrompt}
                   className="grid grid-cols-2 gap-2"
                 >
-                  {SERVICES.map((service) => {
+                  {services.map((service) => {
                     const isSelected = service.slug === activeService.slug;
                     return (
                       <button
@@ -126,13 +140,16 @@ export function HeroSection({
                         role="tab"
                         aria-selected={isSelected}
                         onClick={() => setPreviewSlug(service.slug)}
-                        className={`flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium text-right transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
+                        className={`flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium text-start transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
                           isSelected
                             ? 'bg-[#0052cc] text-white'
                             : 'bg-slate-900/90 text-slate-300 hover:bg-slate-800 hover:text-white'
                         }`}
                       >
-                        <ServiceIcon icon={service.icon} className="w-3.5 h-3.5 shrink-0" />
+                        <ServiceIcon
+                          icon={service.icon}
+                          className="w-3.5 h-3.5 shrink-0"
+                        />
                         <span className="truncate">{service.shortTitle}</span>
                       </button>
                     );
@@ -144,7 +161,10 @@ export function HeroSection({
               <div className="pt-4 border-t border-slate-800/90 flex flex-col gap-3">
                 <div className="flex items-baseline justify-between gap-3">
                   <h2 className="text-base font-bold text-white flex items-baseline gap-2">
-                    <span dir="ltr" className="tabular-nums text-blue-400 shrink-0">
+                    <span
+                      dir="ltr"
+                      className="tabular-nums text-blue-400 shrink-0"
+                    >
                       {activeService.index}.
                     </span>
                     <span>{activeService.title}</span>
@@ -159,8 +179,8 @@ export function HeroSection({
                     onClick={() => onSelectService(activeService.slug)}
                     className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-blue-400 hover:text-blue-300 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded-xs"
                   >
-                    <span>عرض تفاصيل الخدمة الكاملة</span>
-                    <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+                    <span>{copy.hero.viewFullDetails}</span>
+                    <ForwardArrow className="w-4 h-4" aria-hidden="true" />
                   </button>
                 </div>
               </div>
@@ -172,34 +192,34 @@ export function HeroSection({
         <div className="mt-9 pt-7 border-t border-slate-200 dark:border-slate-800 grid grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8">
           <div>
             <p className="text-2xl sm:text-3xl font-extrabold tabular-nums text-slate-950 dark:text-white">
-              منذ 2006
+              {copy.hero.proof.sinceValue}
             </p>
             <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-              خبرة ميدانية متواصلة في دهب وجنوب سيناء
+              {copy.hero.proof.sinceDesc}
             </p>
           </div>
           <div>
             <p className="text-2xl sm:text-3xl font-extrabold tabular-nums text-slate-950 dark:text-white">
-              8 خدمات
+              {copy.hero.proof.servicesValue}
             </p>
             <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-              تخصصات تقنية وأمنية وطاقة تحت سقف واحد
+              {copy.hero.proof.servicesDesc}
             </p>
           </div>
           <div>
             <p className="text-2xl sm:text-3xl font-extrabold text-slate-950 dark:text-white">
-              معاينة مجانية
+              {copy.hero.proof.freeVisitValue}
             </p>
             <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-              زيارة وتقييم فني للموقع داخل دهب قبل التنفيذ
+              {copy.hero.proof.freeVisitDesc}
             </p>
           </div>
           <div>
             <p className="text-2xl sm:text-3xl font-extrabold text-slate-950 dark:text-white">
-              عقود صيانة
+              {copy.hero.proof.contractsValue}
             </p>
             <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-              دعم فني دوري للفنادق والمطاعم والشركات
+              {copy.hero.proof.contractsDesc}
             </p>
           </div>
         </div>

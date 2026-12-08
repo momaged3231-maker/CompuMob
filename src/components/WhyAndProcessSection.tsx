@@ -1,6 +1,10 @@
-import { HOME_PROCESS_STEPS, WHY_US_ITEMS } from '../data/services';
+import type { UiCopy } from '../i18n/types';
 
-export function WhyAndProcessSection() {
+interface WhyAndProcessSectionProps {
+  copy: UiCopy;
+}
+
+export function WhyAndProcessSection({ copy }: WhyAndProcessSectionProps) {
   return (
     <>
       {/* 3) Why Compu Mob */}
@@ -12,19 +16,18 @@ export function WhyAndProcessSection() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
             <div className="lg:col-span-4 space-y-4">
               <p className="text-sm font-semibold text-[#0052cc] dark:text-blue-400">
-                لماذا Compu Mob؟
+                {copy.whySection.eyebrow}
               </p>
               <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-950 dark:text-white tracking-tight leading-tight">
-                شريك تقني يفهم طبيعة العمل في دهب
+                {copy.whySection.heading}
               </h2>
               <p className="text-base text-slate-600 dark:text-slate-400 leading-relaxed">
-                العمل في مدينة ساحلية سياحية يتطلب خامات تتحمل الرطوبة والحرارة،
-                وحلولاً مستقرة في أوقات الذروة، واستجابة ميدانية سريعة عند أي عطل.
+                {copy.whySection.subtitle}
               </p>
             </div>
 
             <div className="lg:col-span-8 divide-y divide-slate-200 dark:divide-slate-800 border-t border-b border-slate-200 dark:border-slate-800">
-              {WHY_US_ITEMS.map((item) => (
+              {copy.whySection.items.map((item) => (
                 <div
                   key={item.number}
                   className="py-5 sm:py-6 grid grid-cols-1 sm:grid-cols-12 gap-3 sm:gap-6 items-baseline"
@@ -58,15 +61,15 @@ export function WhyAndProcessSection() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl space-y-3 mb-12">
             <p className="text-sm font-semibold text-[#0052cc] dark:text-blue-400">
-              آلية العمل
+              {copy.processSection.eyebrow}
             </p>
             <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-950 dark:text-white tracking-tight">
-              كيف نعمل — أربع خطوات واضحة من الفكرة للتشغيل
+              {copy.processSection.heading}
             </h2>
           </div>
 
           <ol className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-6">
-            {HOME_PROCESS_STEPS.map((step) => (
+            {copy.processSection.steps.map((step) => (
               <li
                 key={step.number}
                 className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 flex flex-col justify-between gap-4"

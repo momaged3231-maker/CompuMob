@@ -1,22 +1,33 @@
-import { ArrowLeft } from 'lucide-react';
-import { SECTORS, type SectorId } from '../data/services';
-import { getServicesForSector } from '../utils/contact';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
+import type { SectorId } from '../data/services';
+import { getLocalizedServicesForSector } from '../i18n/servicesContent';
+import type { Locale, UiCopy } from '../i18n/types';
 import { ServiceIcon } from './ServiceIcon';
 
 interface SectorsSectionProps {
+  locale: Locale;
+  copy: UiCopy;
   selectedSector: SectorId;
   onSelectSector: (sectorId: SectorId) => void;
   onOpenService: (slug: string) => void;
 }
 
 export function SectorsSection({
+  locale,
+  copy,
   selectedSector,
   onSelectSector,
   onOpenService,
 }: SectorsSectionProps) {
+  const sectors = copy.sectorsSection.sectors;
   const activeSector =
-    SECTORS.find((s) => s.id === selectedSector) ?? SECTORS[0];
-  const recommendedServices = getServicesForSector(activeSector.id);
+    sectors.find((s) => s.id === selectedSector) ?? sectors[0];
+  const recommendedServices = getLocalizedServicesForSector(
+    locale,
+    activeSector.id,
+  );
+  const isRtl = locale === 'ar';
+  const ForwardArrow = isRtl ? ArrowLeft : ArrowRight;
 
   return (
     <section
@@ -26,24 +37,23 @@ export function SectorsSection({
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="max-w-2xl space-y-3 mb-10">
           <p className="text-sm font-semibold text-[#0052cc] dark:text-blue-400">
-            نخدم كل الجمهور في دهب
+            {copy.sectorsSection.eyebrow}
           </p>
           <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-950 dark:text-white tracking-tight">
-            القطاعات التي نخدمها
+            {copy.sectorsSection.heading}
           </h2>
           <p className="text-base text-slate-600 dark:text-slate-400 leading-relaxed">
-            اختر قطاعك لتتعرف على الحلول التقنية والأمنية الأنسب لطبيعة نشاطك أو
-            إقامتك في دهب.
+            {copy.sectorsSection.subtitle}
           </p>
         </div>
 
         {/* Interactive Sector Tabs */}
         <div
           role="tablist"
-          aria-label="القطاعات التي نخدمها"
+          aria-label={copy.sectorsSection.heading}
           className="flex flex-wrap gap-2 pb-6 border-b border-slate-200 dark:border-slate-800"
         >
-          {SECTORS.map((sector) => {
+          {sectors.map((sector) => {
             const isSelected = sector.id === activeSector.id;
             return (
               <button
@@ -78,7 +88,7 @@ export function SectorsSection({
               {activeSector.summary}
             </p>
             <p className="text-sm text-slate-500 dark:text-slate-400 tabular-nums pt-1">
-              {recommendedServices.length} خدمات مناسبة لهذا القطاع في دهب
+              {copy.sectorsSection.matchingCount(recommendedServices.length)}
             </p>
           </div>
 
@@ -88,7 +98,7 @@ export function SectorsSection({
                 key={service.slug}
                 type="button"
                 onClick={() => onOpenService(service.slug)}
-                className="group text-right rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-[#0052cc]/60 dark:hover:border-blue-500/60 p-4 flex items-center justify-between gap-3 transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                className="group text-start rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-[#0052cc]/60 dark:hover:border-blue-500/60 p-4 flex items-center justify-between gap-3 transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <span className="w-9 h-9 rounded-md bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[#0052cc] dark:text-blue-400 flex items-center justify-center shrink-0">
@@ -98,8 +108,12 @@ export function SectorsSection({
                     {service.title}
                   </span>
                 </div>
-                <ArrowLeft
-                  className="w-4 h-4 text-slate-400 group-hover:text-[#0052cc] dark:group-hover:text-blue-400 shrink-0 transition-transform duration-150 group-hover:-translate-x-0.5"
+                <ForwardArrow
+                  className={`w-4 h-4 text-slate-400 group-hover:text-[#0052cc] dark:group-hover:text-blue-400 shrink-0 transition-transform duration-150 ${
+                    isRtl
+                      ? 'group-hover:-translate-x-0.5'
+                      : 'group-hover:translate-x-0.5'
+                  }`}
                   aria-hidden="true"
                 />
               </button>

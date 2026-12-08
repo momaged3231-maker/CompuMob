@@ -79,27 +79,44 @@ export function isValidPhoneNumber(raw: string): boolean {
   return false;
 }
 
+export interface ValidationMessages {
+  name: string;
+  phoneRequired: string;
+  phoneInvalid: string;
+  service: string;
+  message: string;
+}
+
+const DEFAULT_AR_VALIDATION: ValidationMessages = {
+  name: 'يرجى إدخال الاسم بشكل صحيح (حرفان على الأقل).',
+  phoneRequired: 'يرجى إدخال رقم الهاتف للتواصل.',
+  phoneInvalid: 'يرجى إدخال رقم هاتف صحيح (مثال: 01000512227 أو رقم دولي يبدأ بـ +).',
+  service: 'يرجى اختيار نوع الخدمة المطلوبة.',
+  message: 'يرجى كتابة تفاصيل مختصرة عن طلبك (8 أحرف على الأقل).',
+};
+
 export function validateConsultationForm(
   input: ConsultationFormInput,
+  messages: ValidationMessages = DEFAULT_AR_VALIDATION,
 ): ConsultationFormErrors {
   const errors: ConsultationFormErrors = {};
 
   if (input.name.trim().length < 2) {
-    errors.name = 'يرجى إدخال الاسم بشكل صحيح (حرفان على الأقل).';
+    errors.name = messages.name;
   }
 
   if (!input.phone.trim()) {
-    errors.phone = 'يرجى إدخال رقم الهاتف للتواصل.';
+    errors.phone = messages.phoneRequired;
   } else if (!isValidPhoneNumber(input.phone)) {
-    errors.phone = 'يرجى إدخال رقم هاتف صحيح (مثال: 01000512227 أو رقم دولي يبدأ بـ +).';
+    errors.phone = messages.phoneInvalid;
   }
 
   if (!input.service.trim()) {
-    errors.service = 'يرجى اختيار نوع الخدمة المطلوبة.';
+    errors.service = messages.service;
   }
 
   if (input.message.trim().length < 8) {
-    errors.message = 'يرجى كتابة تفاصيل مختصرة عن طلبك (8 أحرف على الأقل).';
+    errors.message = messages.message;
   }
 
   return errors;
@@ -114,15 +131,58 @@ export function buildWhatsAppUrl(
   return `https://wa.me/${cleanNumber}?text=${encodedText}`;
 }
 
+const WHATSAPP_LABELS: Record<
+  string,
+  { intro: string; name: string; phone: string; service: string; details: string }
+> = {
+  ar: {
+    intro: 'مرحباً فريق Compu Mob — طلب استشارة ومعاينة من الموقع:',
+    name: 'الاسم',
+    phone: 'الهاتف',
+    service: 'الخدمة المطلوبة',
+    details: 'التفاصيل',
+  },
+  en: {
+    intro: 'Hello Compu Mob Dahab — Consultation & site visit request:',
+    name: 'Name',
+    phone: 'Phone',
+    service: 'Service',
+    details: 'Details',
+  },
+  de: {
+    intro: 'Hallo Compu Mob Dahab — Beratungs- & Besichtigungsanfrage:',
+    name: 'Name',
+    phone: 'Telefon',
+    service: 'Leistung',
+    details: 'Details',
+  },
+  fr: {
+    intro: 'Bonjour Compu Mob Dahab — Demande de consultation et visite :',
+    name: 'Nom',
+    phone: 'Téléphone',
+    service: 'Service',
+    details: 'Détails',
+  },
+  ru: {
+    intro: 'Здравствуйте, Compu Mob Дахаб — Запрос на консультацию и осмотр:',
+    name: 'Имя',
+    phone: 'Телефон',
+    service: 'Услуга',
+    details: 'Детали',
+  },
+};
+
 export function formatConsultationWhatsAppMessage(
   input: ConsultationFormInput,
+  locale = 'ar',
 ): string {
+  const labels = WHATSAPP_LABELS[locale] ?? WHATSAPP_LABELS.ar;
   return [
-    'مرحباً فريق Compu Mob — طلب استشارة ومعاينة من الموقع:',
-    `الاسم: ${input.name.trim()}`,
-    `الهاتف: ${normalizePhoneNumber(input.phone)}`,
-    `الخدمة المطلوبة: ${input.service.trim()}`,
-    `التفاصيل: ${input.message.trim()}`,
+    labels.intro,
+    `${labels.name}: ${input.name.trim()}`,
+    `${labels.phone}: ${normalizePhoneNumber(input.phone)}`,
+    `${labels.service}: ${input.service.trim()}`,
+    `${labels.details}: ${input.message.trim()}`,
   ].join('\n');
 }
 

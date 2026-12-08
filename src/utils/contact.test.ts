@@ -10,22 +10,54 @@ import {
   normalizePhoneNumber,
   validateConsultationForm,
 } from './contact';
+import {
+  base64Pcm16ToFloat32,
+  float32ToInt16PcmBase64,
+  getLiveTranslateWsUrl,
+} from './audioPcm';
 import { CONTACT_PHONES, SERVICES } from '../data/services';
+import { SUPPORTED_LOCALES } from '../i18n/types';
+import { UI_COPY } from '../i18n/uiCopy';
+import {
+  getLocalizedServiceBySlug,
+  getLocalizedServices,
+} from '../i18n/servicesContent';
 
-test('catalog contains all 8 required services with complete 8-section fields', () => {
+test('catalog contains all 8 required services with complete 8-section fields across all 5 languages', () => {
   assert.equal(SERVICES.length, 8);
-  for (const service of SERVICES) {
-    assert.ok(service.pageHeadline.length > 5, `${service.slug} missing H1`);
-    assert.ok(service.pageIntro.length > 10, `${service.slug} missing intro`);
-    assert.ok(service.problemStatement.length > 10, `${service.slug} missing problem`);
-    assert.ok(service.includes.length >= 4, `${service.slug} needs >= 4 includes`);
-    assert.equal(service.executionSteps.length, 4, `${service.slug} needs 4 execution steps`);
-    assert.ok(service.whyUsPoints.length >= 3, `${service.slug} needs >= 3 why-us points`);
-    assert.ok(service.faqs.length >= 3, `${service.slug} needs >= 3 faqs`);
-    assert.ok(service.ctaButtonLabel.length > 0, `${service.slug} missing CTA label`);
+  assert.equal(SUPPORTED_LOCALES.length, 5);
+
+  for (const loc of SUPPORTED_LOCALES) {
+    const copy = UI_COPY[loc.code];
+    assert.ok(copy.hero.headline.length > 5, `${loc.code} missing hero headline`);
+    assert.ok(copy.mapSection.heading.length > 5, `${loc.code} missing map heading`);
+    assert.ok(copy.aiHub.heading.length > 5, `${loc.code} missing AI hub heading`);
+    assert.equal(copy.sectorsSection.sectors.length, 6, `${loc.code} needs 6 sectors`);
+
+    const localized = getLocalizedServices(loc.code);
+    assert.equal(localized.length, 8, `${loc.code} must have 8 localized services`);
+    for (const service of localized) {
+      assert.ok(service.pageHeadline.length > 5, `${loc.code}/${service.slug} missing H1`);
+      assert.ok(service.pageIntro.length > 10, `${loc.code}/${service.slug} missing intro`);
+      assert.ok(service.problemStatement.length > 10, `${loc.code}/${service.slug} missing problem`);
+      assert.ok(service.includes.length >= 4, `${loc.code}/${service.slug} needs >= 4 includes`);
+      assert.equal(service.executionSteps.length, 4, `${loc.code}/${service.slug} needs 4 execution steps`);
+      assert.ok(service.whyUsPoints.length >= 3, `${loc.code}/${service.slug} needs >= 3 why-us points`);
+      assert.ok(service.faqs.length >= 3, `${loc.code}/${service.slug} needs >= 3 faqs`);
+      assert.ok(service.ctaButtonLabel.length > 0, `${loc.code}/${service.slug} missing CTA label`);
+    }
   }
-  const ups = getServiceBySlug('ups-power');
-  assert.equal(ups?.title, 'حلول الطاقة وتركيب أجهزة UPS');
+
+  const upsAr = getLocalizedServiceBySlug('ar', 'ups-power');
+  const upsEn = getLocalizedServiceBySlug('en', 'ups-power');
+  const upsDe = getLocalizedServiceBySlug('de', 'ups-power');
+  const upsFr = getLocalizedServiceBySlug('fr', 'ups-power');
+  const upsRu = getLocalizedServiceBySlug('ru', 'ups-power');
+  assert.equal(upsAr?.title, 'حلول الطاقة وتركيب أجهزة UPS');
+  assert.ok(upsEn?.title.includes('UPS'));
+  assert.ok(upsDe?.title.includes('UPS'));
+  assert.ok(upsFr?.title.includes('UPS'));
+  assert.ok(upsRu?.title.includes('UPS'));
 });
 
 test('both official phone numbers are present', () => {
@@ -48,17 +80,15 @@ test('phone validation accepts Egyptian and international numbers and rejects in
   assert.equal(isValidPhoneNumber(''), false);
 });
 
-test('form validation flags missing or invalid fields without bypassing', () => {
-  const emptyErrors = validateConsultationForm({
-    name: '',
-    phone: '',
-    service: '',
-    message: '',
-  });
-  assert.ok(emptyErrors.name);
-  assert.ok(emptyErrors.phone);
-  assert.ok(emptyErrors.service);
-  assert.ok(emptyErrors.message);
+test('form validation flags missing or invalid fields without bypassing and supports localized messages', () => {
+  const emptyErrors = validateConsultationForm(
+    { name: '', phone: '', service: '', message: '' },
+    UI_COPY.en.contactSection.validation,
+  );
+  assert.equal(emptyErrors.name, UI_COPY.en.contactSection.validation.name);
+  assert.equal(emptyErrors.phone, UI_COPY.en.contactSection.validation.phoneRequired);
+  assert.equal(emptyErrors.service, UI_COPY.en.contactSection.validation.service);
+  assert.equal(emptyErrors.message, UI_COPY.en.contactSection.validation.message);
 
   const validErrors = validateConsultationForm({
     name: 'أحمد محمود',
@@ -69,17 +99,31 @@ test('form validation flags missing or invalid fields without bypassing', () => 
   assert.deepEqual(validErrors, {});
 });
 
-test('WhatsApp URL encodes Arabic message properly for both numbers', () => {
-  const message = formatConsultationWhatsAppMessage({
-    name: 'كريم علي',
-    phone: '٠١٠٠٠٥١٢٢٢٧',
-    service: 'الشبكات والإنترنت',
-    message: 'نحتاج تغطية واي فاي كاملة لمقهى في الممشى.',
-  });
-  assert.ok(message.includes('01000512227'));
-  assert.ok(message.includes('الشبكات والإنترنت'));
+test('WhatsApp URL encodes localized messages properly for both numbers', () => {
+  const messageAr = formatConsultationWhatsAppMessage(
+    {
+      name: 'كريم علي',
+      phone: '٠١٠٠٠٥١٢٢٢٧',
+      service: 'الشبكات والإنترنت',
+      message: 'نحتاج تغطية واي فاي كاملة لمقهى في الممشى.',
+    },
+    'ar',
+  );
+  assert.ok(messageAr.includes('01000512227'));
+  assert.ok(messageAr.includes('الشبكات والإنترنت'));
 
-  const url = buildWhatsAppUrl(CONTACT_PHONES[0].international, message);
+  const messageDe = formatConsultationWhatsAppMessage(
+    {
+      name: 'Max Weber',
+      phone: '+4917612345678',
+      service: 'Netzwerke & Internet (WLAN)',
+      message: 'Hotel WLAN Abdeckung in Dahab.',
+    },
+    'de',
+  );
+  assert.ok(messageDe.includes('Leistung: Netzwerke & Internet (WLAN)'));
+
+  const url = buildWhatsAppUrl(CONTACT_PHONES[0].international, messageAr);
   assert.ok(url.startsWith('https://wa.me/201000512227?text='));
   assert.ok(decodeURIComponent(url).includes('كريم علي'));
 });
@@ -92,8 +136,36 @@ test('service lookup and sector filtering work accurately', () => {
   assert.ok(hotelServices.some((s) => s.slug === 'cctv'));
   assert.ok(hotelServices.some((s) => s.slug === 'networking'));
   assert.ok(hotelServices.some((s) => s.slug === 'audio-pa'));
+  assert.ok(hotelServices.some((s) => s.slug === 'ups-power'));
 
   const related = getRelatedServices('cctv', 3);
   assert.equal(related.length, 3);
   assert.equal(related.some((s) => s.slug === 'cctv'), false);
+});
+
+test('PCM16 audio encode/decode round-trips cleanly and builds WebSocket URL', () => {
+  const input = new Float32Array([0, 0.5, -0.5, 0.99, -1]);
+  const b64 = float32ToInt16PcmBase64(input);
+  assert.ok(b64.length > 0);
+
+  const decoded = base64Pcm16ToFloat32(b64);
+  assert.equal(decoded.length, input.length);
+  for (let i = 0; i < input.length; i++) {
+    assert.ok(
+      Math.abs(decoded[i] - input[i]) < 0.001,
+      `sample ${i} mismatch: got ${decoded[i]}, expected ${input[i]}`,
+    );
+  }
+
+  const wsHttp = getLiveTranslateWsUrl('http://localhost:3000', 'de', 'Kore');
+  assert.equal(
+    wsHttp,
+    'ws://localhost:3000/api/live-translate?targetLang=de&voice=Kore',
+  );
+
+  const wsHttps = getLiveTranslateWsUrl('https://compumob.example', 'ru', '');
+  assert.equal(
+    wsHttps,
+    'wss://compumob.example/api/live-translate?targetLang=ru',
+  );
 });

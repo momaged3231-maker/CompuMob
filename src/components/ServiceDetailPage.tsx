@@ -1,28 +1,41 @@
 import { useEffect } from 'react';
-import { ArrowLeft, ArrowRight, CheckCircle2, MessageCircle, Phone } from 'lucide-react';
 import {
-  CONTACT_PHONES,
-  SERVICES,
-  type ServiceItem,
-} from '../data/services';
-import { buildWhatsAppUrl, getRelatedServices } from '../utils/contact';
+  ArrowLeft,
+  ArrowRight,
+  CheckCircle2,
+  MessageCircle,
+  Phone,
+} from 'lucide-react';
+import { CONTACT_PHONES, type ServiceItem } from '../data/services';
+import { getLocalizedRelatedServices } from '../i18n/servicesContent';
+import type { Locale, UiCopy } from '../i18n/types';
+import { buildWhatsAppUrl } from '../utils/contact';
 import { FaqAccordion } from './FaqAccordion';
 import { ServiceIcon } from './ServiceIcon';
 
 interface ServiceDetailPageProps {
+  locale: Locale;
+  copy: UiCopy;
   service: ServiceItem;
+  allServices: ServiceItem[];
   onBackHome: () => void;
   onSelectService: (slug: string) => void;
   onRequestServiceConsultation: (serviceTitle: string) => void;
 }
 
 export function ServiceDetailPage({
+  locale,
+  copy,
   service,
+  allServices,
   onBackHome,
   onSelectService,
   onRequestServiceConsultation,
 }: ServiceDetailPageProps) {
-  const relatedServices = getRelatedServices(service.slug, 3);
+  const relatedServices = getLocalizedRelatedServices(locale, service.slug, 3);
+  const isRtl = locale === 'ar';
+  const ForwardArrow = isRtl ? ArrowLeft : ArrowRight;
+  const BackArrow = isRtl ? ArrowRight : ArrowLeft;
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
@@ -35,7 +48,7 @@ export function ServiceDetailPage({
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-16">
           {/* Breadcrumb */}
           <nav
-            aria-label="مسار التنقل"
+            aria-label="Breadcrumb"
             className="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-slate-500 dark:text-slate-400 mb-8"
           >
             <button
@@ -43,10 +56,10 @@ export function ServiceDetailPage({
               onClick={onBackHome}
               className="hover:text-[#0052cc] dark:hover:text-blue-400 transition-colors cursor-pointer"
             >
-              الرئيسية
+              {copy.serviceDetail.homeCrumb}
             </button>
             <span aria-hidden="true">/</span>
-            <span>خدماتنا</span>
+            <span>{copy.serviceDetail.servicesCrumb}</span>
             <span aria-hidden="true">/</span>
             <span className="font-semibold text-slate-900 dark:text-slate-200">
               {service.title}
@@ -60,18 +73,21 @@ export function ServiceDetailPage({
                   <ServiceIcon icon={service.icon} className="w-5 h-5" />
                 </span>
                 <span className="font-bold tabular-nums text-[#0052cc] dark:text-blue-400">
-                  الخدمة {service.index} من {String(SERVICES.length).padStart(2, '0')}
+                  {copy.serviceDetail.serviceOf(
+                    service.index,
+                    String(allServices.length).padStart(2, '0'),
+                  )}
                 </span>
                 <span aria-hidden="true">·</span>
-                <span>دهب، جنوب سيناء</span>
+                <span>{copy.serviceDetail.dahabTag}</span>
               </div>
 
-              {/* 1. عنوان الخدمة (H1) */}
+              {/* 1. Service H1 */}
               <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-slate-950 dark:text-white leading-[1.2] tracking-tight">
                 {service.pageHeadline}
               </h1>
 
-              {/* 2. وصف مختصر */}
+              {/* 2. Brief Intro */}
               <p className="text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed max-w-3xl">
                 {service.pageIntro}
               </p>
@@ -95,7 +111,7 @@ export function ServiceDetailPage({
                   className="inline-flex items-center justify-center gap-2 px-6 py-3.5 text-sm sm:text-base font-semibold text-white bg-emerald-700 hover:bg-emerald-800 rounded-lg transition-colors duration-150 whitespace-nowrap shrink-0"
                 >
                   <MessageCircle className="w-4 h-4" aria-hidden="true" />
-                  <span>واتساب مباشر</span>
+                  <span>{copy.serviceDetail.whatsappDirect}</span>
                 </a>
 
                 <button
@@ -103,8 +119,8 @@ export function ServiceDetailPage({
                   onClick={onBackHome}
                   className="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white transition-colors px-2 py-2 cursor-pointer"
                 >
-                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                  <span>العودة إلى الرئيسية</span>
+                  <BackArrow className="w-4 h-4" aria-hidden="true" />
+                  <span>{copy.serviceDetail.backHome}</span>
                 </button>
               </div>
             </div>
@@ -112,10 +128,10 @@ export function ServiceDetailPage({
             {/* Quick Service Directory Sidebar */}
             <aside className="lg:col-span-4 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 space-y-3">
               <p className="text-xs font-bold text-slate-500 dark:text-slate-400">
-                تصفح جميع خدمات المركز (8)
+                {copy.serviceDetail.browseAll(allServices.length)}
               </p>
-              <nav aria-label="قائمة خدمات Compu Mob" className="space-y-1">
-                {SERVICES.map((item) => {
+              <nav aria-label="Services Directory" className="space-y-1">
+                {allServices.map((item) => {
                   const isCurrent = item.slug === service.slug;
                   return (
                     <button
@@ -123,19 +139,25 @@ export function ServiceDetailPage({
                       type="button"
                       onClick={() => onSelectService(item.slug)}
                       aria-current={isCurrent ? 'page' : undefined}
-                      className={`w-full text-right px-3 py-2.5 rounded-lg text-sm flex items-center justify-between gap-2 transition-colors cursor-pointer ${
+                      className={`w-full text-start px-3 py-2.5 rounded-lg text-sm flex items-center justify-between gap-2 transition-colors cursor-pointer ${
                         isCurrent
                           ? 'bg-[#0052cc] text-white font-semibold'
                           : 'text-slate-700 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800'
                       }`}
                     >
                       <span className="flex items-baseline gap-1.5 min-w-0">
-                        <span dir="ltr" className="tabular-nums opacity-75 shrink-0">
+                        <span
+                          dir="ltr"
+                          className="tabular-nums opacity-75 shrink-0"
+                        >
                           {item.index}.
                         </span>
                         <span className="truncate">{item.shortTitle}</span>
                       </span>
-                      <ArrowLeft className="w-3.5 h-3.5 shrink-0 opacity-75" aria-hidden="true" />
+                      <ForwardArrow
+                        className="w-3.5 h-3.5 shrink-0 opacity-75"
+                        aria-hidden="true"
+                      />
                     </button>
                   );
                 })}
@@ -148,27 +170,25 @@ export function ServiceDetailPage({
       {/* 3 & 4) Problem We Solve + What's Included */}
       <section className="py-14 lg:py-20 bg-slate-50 dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12">
-          {/* 3. المشكلة التي نحلها */}
           <div className="lg:col-span-5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-7 space-y-4">
             <p className="text-sm font-semibold text-[#0052cc] dark:text-blue-400">
-              المشكلة التي نحلها
+              {copy.serviceDetail.problemEyebrow}
             </p>
             <h2 className="text-2xl font-extrabold text-slate-950 dark:text-white leading-snug">
-              لماذا تحتاج إلى تنفيذ احترافي لهذه الخدمة؟
+              {copy.serviceDetail.problemHeading}
             </h2>
             <p className="text-base text-slate-600 dark:text-slate-300 leading-relaxed">
               {service.problemStatement}
             </p>
           </div>
 
-          {/* 4. ماذا تشمل الخدمة */}
           <div className="lg:col-span-7 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-7 space-y-5">
             <div className="space-y-2">
               <p className="text-sm font-semibold text-[#0052cc] dark:text-blue-400">
-                نطاق العمل
+                {copy.serviceDetail.scopeEyebrow}
               </p>
               <h2 className="text-2xl font-extrabold text-slate-950 dark:text-white">
-                ماذا تشمل خدمة {service.shortTitle}؟
+                {copy.serviceDetail.scopeHeading(service.shortTitle)}
               </h2>
             </div>
 
@@ -194,10 +214,10 @@ export function ServiceDetailPage({
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl space-y-2 mb-10">
             <p className="text-sm font-semibold text-[#0052cc] dark:text-blue-400">
-              خطوات التنفيذ
+              {copy.serviceDetail.stepsEyebrow}
             </p>
             <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-950 dark:text-white">
-              كيف ننفذ الخدمة خطوة بخطوة
+              {copy.serviceDetail.stepsHeading}
             </h2>
           </div>
 
@@ -225,14 +245,13 @@ export function ServiceDetailPage({
       {/* 6 & 7) Why Us for This Service + Service FAQs */}
       <section className="py-14 lg:py-20 bg-slate-50 dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-          {/* 6. لماذا نحن لهذه الخدمة */}
           <div className="lg:col-span-5 space-y-5">
             <div className="space-y-2">
               <p className="text-sm font-semibold text-[#0052cc] dark:text-blue-400">
-                ميزة Compu Mob
+                {copy.serviceDetail.whyEyebrow}
               </p>
               <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-950 dark:text-white">
-                لماذا تختارنا لهذه الخدمة؟
+                {copy.serviceDetail.whyHeading}
               </h2>
             </div>
             <ul className="divide-y divide-slate-200 dark:divide-slate-800 border-t border-b border-slate-200 dark:border-slate-800">
@@ -252,14 +271,13 @@ export function ServiceDetailPage({
             </ul>
           </div>
 
-          {/* 7. أسئلة شائعة خاصة بالخدمة */}
           <div className="lg:col-span-7 space-y-5">
             <div className="space-y-2">
               <p className="text-sm font-semibold text-[#0052cc] dark:text-blue-400">
-                الأسئلة الشائعة
+                {copy.serviceDetail.faqEyebrow}
               </p>
               <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-950 dark:text-white">
-                أسئلة متكررة حول {service.shortTitle}
+                {copy.serviceDetail.faqHeading(service.shortTitle)}
               </h2>
             </div>
             <FaqAccordion items={service.faqs} idPrefix={`faq-${service.slug}`} />
@@ -273,7 +291,7 @@ export function ServiceDetailPage({
           <div className="rounded-xl bg-slate-950 dark:bg-black border border-slate-800 p-8 sm:p-10 lg:p-12 text-white grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             <div className="lg:col-span-7 space-y-3">
               <p className="text-sm font-semibold text-blue-400">
-                معاينة واستشارة مجانية في دهب
+                {copy.serviceDetail.ctaEyebrow}
               </p>
               <h2 className="text-2xl sm:text-3xl font-extrabold text-white leading-snug">
                 {service.ctaTitle}
@@ -304,7 +322,10 @@ export function ServiceDetailPage({
                     rel="noopener noreferrer"
                     className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-lg text-xs sm:text-sm font-semibold bg-emerald-700 hover:bg-emerald-600 text-white transition-colors whitespace-nowrap"
                   >
-                    <MessageCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
+                    <MessageCircle
+                      className="w-4 h-4 shrink-0"
+                      aria-hidden="true"
+                    />
                     <span dir="ltr" className="tabular-nums">
                       {contact.display}
                     </span>
@@ -320,7 +341,10 @@ export function ServiceDetailPage({
                     dir="ltr"
                     className="inline-flex items-center gap-1.5 tabular-nums hover:text-white transition-colors"
                   >
-                    <Phone className="w-3.5 h-3.5 text-blue-400" aria-hidden="true" />
+                    <Phone
+                      className="w-3.5 h-3.5 text-blue-400"
+                      aria-hidden="true"
+                    />
                     <span>{contact.display}</span>
                   </a>
                 ))}
@@ -332,14 +356,14 @@ export function ServiceDetailPage({
           <div className="mt-14 space-y-6">
             <div className="flex items-center justify-between gap-4">
               <h2 className="text-xl sm:text-2xl font-bold text-slate-950 dark:text-white">
-                خدمات أخرى قد تهمك في Compu Mob
+                {copy.serviceDetail.relatedHeading}
               </h2>
               <button
                 type="button"
                 onClick={onBackHome}
                 className="text-sm font-semibold text-[#0052cc] dark:text-blue-400 hover:underline whitespace-nowrap cursor-pointer"
               >
-                كل الخدمات (8)
+                {copy.serviceDetail.allServicesBtn(allServices.length)}
               </button>
             </div>
 
@@ -373,8 +397,8 @@ export function ServiceDetailPage({
                     onClick={() => onSelectService(item.slug)}
                     className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0052cc] dark:text-blue-400 hover:underline cursor-pointer w-fit"
                   >
-                    <span>تفاصيل الخدمة</span>
-                    <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+                    <span>{copy.serviceDetail.detailsBtn}</span>
+                    <ForwardArrow className="w-4 h-4" aria-hidden="true" />
                   </button>
                 </article>
               ))}
