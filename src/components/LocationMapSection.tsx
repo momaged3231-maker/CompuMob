@@ -72,18 +72,18 @@ export function LocationMapSection({ locale, copy }: LocationMapSectionProps) {
   return (
     <section
       id="location"
-      className="scroll-mt-20 py-16 lg:py-24 bg-slate-50 dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800"
+      className="scroll-mt-20 py-12 sm:py-16 lg:py-24 bg-slate-50 dark:bg-slate-900/50 border-b border-slate-200 dark:border-slate-800"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <ScrollReveal className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
-          <div className="max-w-2xl space-y-3">
+        <ScrollReveal className="flex flex-col md:flex-row md:items-end justify-between gap-5 sm:gap-6 mb-8 sm:mb-10">
+          <div className="max-w-2xl space-y-2.5 sm:space-y-3">
             <p className="text-sm font-semibold text-[#0052cc] dark:text-blue-400">
               {copy.mapSection.eyebrow}
             </p>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-950 dark:text-white tracking-tight">
+            <h2 className="text-2xl sm:text-4xl font-extrabold text-slate-950 dark:text-white tracking-tight">
               {copy.mapSection.heading}
             </h2>
-            <p className="text-base text-slate-600 dark:text-slate-400 leading-relaxed">
+            <p className="text-[15px] sm:text-base text-slate-600 dark:text-slate-400 leading-relaxed">
               {copy.mapSection.subtitle}
             </p>
           </div>
@@ -120,7 +120,7 @@ export function LocationMapSection({ locale, copy }: LocationMapSectionProps) {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
           {/* Direct Keyless Embedded Google Map */}
           <ScrollReveal className="lg:col-span-7 flex">
-            <div className="relative h-[400px] sm:h-[440px] lg:h-full lg:min-h-[540px] w-full rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900">
+            <div className="relative h-[300px] sm:h-[420px] lg:h-full lg:min-h-[540px] w-full rounded-2xl sm:rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900">
               <iframe
                 key={`${locale}-${mapView}`}
                 title="Compu Mob — Dahab Location Map"
@@ -169,14 +169,14 @@ export function LocationMapSection({ locale, copy }: LocationMapSectionProps) {
                 </div>
               </div>
 
-              <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap gap-2.5">
+              <div className="pt-3 border-t border-slate-100 dark:border-slate-800 grid grid-cols-1 sm:flex sm:flex-wrap gap-2.5">
                 <a
                   href={placeLink}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-xs sm:text-sm font-semibold text-white bg-[#0052cc] hover:bg-[#003d99] transition-colors whitespace-nowrap"
+                  className="w-full sm:w-auto sm:flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 sm:py-2.5 rounded-xl sm:rounded-lg text-xs sm:text-sm font-semibold text-white bg-[#0052cc] hover:bg-[#003d99] transition-colors whitespace-nowrap"
                 >
-                  <ExternalLink className="w-4 h-4" aria-hidden="true" />
+                  <ExternalLink className="w-4 h-4 shrink-0" aria-hidden="true" />
                   <span>{copy.mapSection.openInGoogleMaps}</span>
                 </a>
 
@@ -187,9 +187,9 @@ export function LocationMapSection({ locale, copy }: LocationMapSectionProps) {
                   )}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-xs sm:text-sm font-semibold bg-emerald-700 hover:bg-emerald-800 text-white transition-colors whitespace-nowrap"
+                  className="w-full sm:w-auto sm:flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 sm:py-2.5 rounded-xl sm:rounded-lg text-xs sm:text-sm font-semibold bg-emerald-700 hover:bg-emerald-800 text-white transition-colors whitespace-nowrap"
                 >
-                  <MessageCircle className="w-4 h-4" aria-hidden="true" />
+                  <MessageCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
                   <span>{copy.contactSection.whatsappBtn}</span>
                 </a>
               </div>

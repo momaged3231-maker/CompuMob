@@ -110,20 +110,20 @@ export function ContactSection({
   return (
     <section
       id="contact"
-      className="scroll-mt-20 py-16 lg:py-24 bg-white dark:bg-slate-900/40"
+      className="scroll-mt-20 py-12 sm:py-16 lg:py-24 bg-slate-50 dark:bg-slate-900/50"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-start">
           {/* Direct Contact & WhatsApp Numbers */}
-          <ScrollReveal className="lg:col-span-5 space-y-8">
-            <div className="space-y-3">
+          <ScrollReveal className="lg:col-span-5 space-y-6 sm:space-y-8">
+            <div className="space-y-2.5 sm:space-y-3">
               <p className="text-sm font-semibold text-[#0052cc] dark:text-blue-400">
                 {copy.contactSection.eyebrow}
               </p>
-              <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-950 dark:text-white tracking-tight">
+              <h2 className="text-2xl sm:text-4xl font-extrabold text-slate-950 dark:text-white tracking-tight">
                 {copy.contactSection.heading}
               </h2>
-              <p className="text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+              <p className="text-[15px] sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
                 {copy.contactSection.subtitle}
               </p>
             </div>
@@ -141,7 +141,7 @@ export function ContactSection({
                   return (
                     <div
                       key={contact.display}
-                      className="rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 space-y-3"
+                      className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 space-y-3"
                     >
                       <div className="flex items-center justify-between gap-4">
                         <span className="text-xs text-slate-600 dark:text-slate-400">
@@ -191,7 +191,7 @@ export function ContactSection({
 
           {/* Validated Consultation Form + Persisted Confirmation */}
           <ScrollReveal delay={0.09} className="lg:col-span-7 space-y-6">
-            <div className="rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 sm:p-8">
+            <div className="rounded-2xl sm:rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-8">
               <h3 className="text-xl font-bold text-slate-950 dark:text-white mb-1">
                 {copy.contactSection.formTitle}
               </h3>
@@ -388,15 +388,15 @@ export function ContactSection({
                   )}
                 </div>
 
-                <div className="pt-1 flex flex-wrap items-center justify-between gap-4">
+                <div className="pt-1 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-between gap-3 sm:gap-4">
                   <button
                     type="submit"
-                    className="inline-flex items-center justify-center gap-2 px-6 py-3.5 text-sm font-semibold text-white bg-[#0052cc] hover:bg-[#003d99] rounded-lg transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-blue-600 dark:focus-visible:ring-offset-slate-900"
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 text-sm font-semibold text-white bg-[#0052cc] hover:bg-[#003d99] rounded-xl sm:rounded-lg transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-blue-600 dark:focus-visible:ring-offset-slate-900"
                   >
                     <Send className="w-4 h-4" aria-hidden="true" />
                     <span>{copy.contactSection.submitBtn}</span>
                   </button>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                  <p className="text-xs text-slate-500 dark:text-slate-400 text-center sm:text-start">
                     {copy.contactSection.freeNote}
                   </p>
                 </div>

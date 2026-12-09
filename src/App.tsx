@@ -220,6 +220,7 @@ export default function App() {
                 ? 'projects'
                 : 'home'
           }
+          onToggleTheme={() => setIsDark((prev) => !prev)}
           onChangeLocale={setLocale}
           onNavigateHome={handleNavigateHome}
           onOpenProjects={() => handleOpenProjects()}
@@ -252,6 +253,7 @@ export default function App() {
           ) : (
             <>
               <HeroSection
+                isDark={isDark}
                 locale={locale}
                 copy={copy}
                 services={localizedServices}
@@ -295,14 +297,14 @@ export default function App() {
               {/* Home FAQ Section */}
               <section
                 id="faq"
-                className="scroll-mt-20 py-16 lg:py-24 bg-slate-50 dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800"
+                className="scroll-mt-20 py-12 sm:py-16 lg:py-24 bg-white dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800"
               >
                 <ScrollReveal className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-                  <div className="space-y-3 mb-10">
+                  <div className="space-y-3 mb-8 sm:mb-10">
                     <p className="text-sm font-semibold text-[#0052cc] dark:text-blue-400">
                       {copy.faqSection.eyebrow}
                     </p>
-                    <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-950 dark:text-white tracking-tight">
+                    <h2 className="text-2xl sm:text-4xl font-extrabold text-slate-950 dark:text-white tracking-tight">
                       {copy.faqSection.heading}
                     </h2>
                   </div>
@@ -325,11 +327,9 @@ export default function App() {
         </main>
 
         <Footer
-          isDark={isDark}
           locale={locale}
           copy={copy}
           services={localizedServices}
-          onToggleTheme={() => setIsDark((prev) => !prev)}
           onNavigateHome={handleNavigateHome}
           onOpenProjects={() => handleOpenProjects()}
           onSelectService={handleSelectService}

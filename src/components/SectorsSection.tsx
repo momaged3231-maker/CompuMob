@@ -34,27 +34,27 @@ export function SectorsSection({
   return (
     <section
       id="sectors"
-      className="scroll-mt-20 py-16 lg:py-24 bg-white dark:bg-slate-900/40 border-b border-slate-200 dark:border-slate-800"
+      className="scroll-mt-20 py-12 sm:py-16 lg:py-24 bg-white dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <ScrollReveal className="max-w-2xl space-y-3 mb-10">
+        <ScrollReveal className="max-w-2xl space-y-2.5 sm:space-y-3 mb-7 sm:mb-10">
           <p className="text-sm font-semibold text-[#0052cc] dark:text-blue-400">
             {copy.sectorsSection.eyebrow}
           </p>
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-950 dark:text-white tracking-tight">
+          <h2 className="text-2xl sm:text-4xl font-extrabold text-slate-950 dark:text-white tracking-tight">
             {copy.sectorsSection.heading}
           </h2>
-          <p className="text-base text-slate-600 dark:text-slate-400 leading-relaxed">
+          <p className="text-[15px] sm:text-base text-slate-600 dark:text-slate-400 leading-relaxed">
             {copy.sectorsSection.subtitle}
           </p>
         </ScrollReveal>
 
-        {/* Interactive Sector Tabs */}
+        {/* Interactive Sector Tabs — single swipeable row on mobile, clean wrap on tablet+ */}
         <ScrollReveal delay={0.05}>
           <div
             role="tablist"
             aria-label={copy.sectorsSection.heading}
-            className="flex flex-wrap gap-2 pb-6 border-b border-slate-200 dark:border-slate-800"
+            className="flex flex-nowrap sm:flex-wrap gap-2 pb-5 sm:pb-6 -mx-4 px-4 sm:mx-0 sm:px-0 overflow-x-auto no-scrollbar border-b border-slate-200 dark:border-slate-800"
           >
             {sectors.map((sector) => {
               const isSelected = sector.id === activeSector.id;
@@ -65,7 +65,7 @@ export function SectorsSection({
                   role="tab"
                   aria-selected={isSelected}
                   onClick={() => onSelectSector(sector.id)}
-                  className={`px-4 py-2.5 rounded-lg text-sm font-semibold transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
+                  className={`px-4 py-2.5 rounded-xl sm:rounded-lg text-xs sm:text-sm font-semibold transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
                     isSelected
                       ? 'bg-[#0052cc] text-white'
                       : 'bg-slate-100 dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800'

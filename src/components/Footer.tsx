@@ -1,4 +1,4 @@
-import { MessageCircle, Moon, Phone, Sun } from 'lucide-react';
+import { MessageCircle, Phone } from 'lucide-react';
 import { COMPUMOB_MAPS_PROFILE, GOOGLE_REVIEWS_UI } from '../data/googleReviews';
 import { PORTFOLIO_UI } from '../data/projects';
 import {
@@ -10,30 +10,26 @@ import type { Locale, UiCopy } from '../i18n/types';
 import { buildWhatsAppUrl } from '../utils/contact';
 
 interface FooterProps {
-  isDark: boolean;
   locale: Locale;
   copy: UiCopy;
   services: ServiceItem[];
-  onToggleTheme: () => void;
   onNavigateHome: (sectionId?: string) => void;
   onOpenProjects: () => void;
   onSelectService: (slug: string) => void;
 }
 
 export function Footer({
-  isDark,
   locale,
   copy,
   services,
-  onToggleTheme,
   onNavigateHome,
   onOpenProjects,
   onSelectService,
 }: FooterProps) {
   return (
-    <footer className="bg-black text-slate-300 border-t border-slate-800">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-12 border-b border-slate-800">
+    <footer className="bg-slate-950 text-slate-300 border-t border-slate-800">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-14">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-8 sm:gap-10 pb-10 sm:pb-12 border-b border-slate-800">
           {/* Brand Column with Official Dark Logo */}
           <div className="md:col-span-4 space-y-4">
             <a
@@ -48,7 +44,7 @@ export function Footer({
                 src={BRAND_ASSETS.logoDark}
                 alt="Compu Mob — IT & Smart Security System Solution — Trusted Since 2006"
                 referrerPolicy="no-referrer"
-                className="h-20 w-auto object-contain"
+                className="h-16 sm:h-20 w-auto object-contain mix-blend-lighten"
               />
             </a>
             <p className="text-sm text-slate-400 leading-relaxed max-w-sm">
@@ -141,32 +137,6 @@ export function Footer({
                 </li>
               ))}
             </ul>
-
-            <div className="pt-3 border-t border-slate-800/80">
-              <button
-                type="button"
-                onClick={onToggleTheme}
-                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 transition-colors cursor-pointer"
-              >
-                {isDark ? (
-                  <>
-                    <Sun
-                      className="w-4 h-4 text-amber-400"
-                      aria-hidden="true"
-                    />
-                    <span>{copy.footer.switchToLight}</span>
-                  </>
-                ) : (
-                  <>
-                    <Moon
-                      className="w-4 h-4 text-blue-400"
-                      aria-hidden="true"
-                    />
-                    <span>{copy.footer.switchToDark}</span>
-                  </>
-                )}
-              </button>
-            </div>
           </div>
         </div>
 

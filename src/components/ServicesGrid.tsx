@@ -36,18 +36,18 @@ export function ServicesGrid({
   return (
     <section
       id="services"
-      className="scroll-mt-20 py-16 lg:py-24 bg-slate-50 dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800"
+      className="scroll-mt-20 py-12 sm:py-16 lg:py-24 bg-slate-50 dark:bg-slate-900/50 border-b border-slate-200 dark:border-slate-800"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <ScrollReveal className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
-          <div className="max-w-2xl space-y-3">
+        <ScrollReveal className="flex flex-col md:flex-row md:items-end justify-between gap-5 sm:gap-6 mb-8 sm:mb-12">
+          <div className="max-w-2xl space-y-2.5 sm:space-y-3">
             <p className="text-sm font-semibold text-[#0052cc] dark:text-blue-400">
               {copy.servicesSection.eyebrow}
             </p>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-950 dark:text-white tracking-tight">
+            <h2 className="text-2xl sm:text-4xl font-extrabold text-slate-950 dark:text-white tracking-tight">
               {copy.servicesSection.heading}
             </h2>
-            <p className="text-base text-slate-600 dark:text-slate-400 leading-relaxed">
+            <p className="text-[15px] sm:text-base text-slate-600 dark:text-slate-400 leading-relaxed">
               {copy.servicesSection.subtitle}
             </p>
           </div>

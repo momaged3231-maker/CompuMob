@@ -16,18 +16,18 @@ export function WhyAndProcessSection({ copy }: WhyAndProcessSectionProps) {
       {/* 3) Why Compu Mob */}
       <section
         id="why-us"
-        className="scroll-mt-20 py-16 lg:py-24 bg-white dark:bg-slate-900/40 border-b border-slate-200 dark:border-slate-800"
+        className="scroll-mt-20 py-12 sm:py-16 lg:py-24 bg-white dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
-            <ScrollReveal className="lg:col-span-4 space-y-4">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-start">
+            <ScrollReveal className="lg:col-span-4 space-y-3 sm:space-y-4">
               <p className="text-sm font-semibold text-[#0052cc] dark:text-blue-400">
                 {copy.whySection.eyebrow}
               </p>
-              <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-950 dark:text-white tracking-tight leading-tight">
+              <h2 className="text-2xl sm:text-4xl font-extrabold text-slate-950 dark:text-white tracking-tight leading-tight">
                 {copy.whySection.heading}
               </h2>
-              <p className="text-base text-slate-600 dark:text-slate-400 leading-relaxed">
+              <p className="text-[15px] sm:text-base text-slate-600 dark:text-slate-400 leading-relaxed">
                 {copy.whySection.subtitle}
               </p>
             </ScrollReveal>
@@ -65,14 +65,14 @@ export function WhyAndProcessSection({ copy }: WhyAndProcessSectionProps) {
       {/* 4) How We Work (4 Steps) */}
       <section
         id="process"
-        className="scroll-mt-20 py-16 lg:py-24 bg-slate-50 dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800"
+        className="scroll-mt-20 py-12 sm:py-16 lg:py-24 bg-slate-50 dark:bg-slate-900/50 border-b border-slate-200 dark:border-slate-800"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <ScrollReveal className="max-w-2xl space-y-3 mb-8">
+          <ScrollReveal className="max-w-2xl space-y-2.5 sm:space-y-3 mb-7 sm:mb-8">
             <p className="text-sm font-semibold text-[#0052cc] dark:text-blue-400">
               {copy.processSection.eyebrow}
             </p>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-950 dark:text-white tracking-tight">
+            <h2 className="text-2xl sm:text-4xl font-extrabold text-slate-950 dark:text-white tracking-tight">
               {copy.processSection.heading}
             </h2>
           </ScrollReveal>

@@ -126,12 +126,12 @@ export function ProjectsPage({
       className="bg-slate-50 dark:bg-slate-950"
     >
       {/* Editorial Split Hero */}
-      <section className="bg-white dark:bg-black border-b border-slate-200 dark:border-slate-800">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-12 lg:pt-12 lg:pb-16">
+      <section className="bg-white dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-10 sm:pt-8 sm:pb-12 lg:pt-12 lg:pb-16">
           {/* Breadcrumb */}
           <nav
             aria-label="Breadcrumb"
-            className="flex items-center gap-2 text-xs font-medium text-slate-500 dark:text-slate-400 mb-8"
+            className="flex items-center gap-2 text-xs font-medium text-slate-500 dark:text-slate-400 mb-6 sm:mb-8"
           >
             <button
               type="button"
@@ -146,31 +146,31 @@ export function ProjectsPage({
             </span>
           </nav>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-10 items-stretch">
             {/* Left Typographic Column */}
             <motion.div
               initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.55, ease: PRECISION_EASE }}
-              className="lg:col-span-6 flex flex-col justify-between gap-8"
+              className="lg:col-span-6 flex flex-col justify-between gap-6 sm:gap-8"
             >
-              <div className="space-y-5">
+              <div className="space-y-4 sm:space-y-5">
                 <p className="text-sm font-semibold text-[#0052cc] dark:text-blue-400">
                   {ui.eyebrow}
                 </p>
-                <h1 className="text-3xl sm:text-4xl lg:text-[2.75rem] font-extrabold text-slate-950 dark:text-white tracking-tight leading-[1.15] text-balance">
+                <h1 className="text-[1.85rem] sm:text-4xl lg:text-[2.75rem] font-extrabold text-slate-950 dark:text-white tracking-tight leading-[1.18] sm:leading-[1.15] text-balance">
                   {ui.heading}
                 </h1>
-                <p className="text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed max-w-xl">
+                <p className="text-[15px] sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed max-w-xl">
                   {ui.subtitle}
                 </p>
               </div>
 
-              <div className="flex flex-wrap items-center gap-3 pt-2">
+              <div className="grid grid-cols-1 sm:flex sm:flex-wrap items-center gap-3 pt-1 sm:pt-2">
                 <button
                   type="button"
                   onClick={() => onRequestConsultation()}
-                  className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg text-sm font-semibold text-white bg-[#0052cc] hover:bg-[#003d99] transition-all duration-150 hover:-translate-y-0.5 cursor-pointer whitespace-nowrap"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 sm:py-3 rounded-xl sm:rounded-lg text-sm font-semibold text-white bg-[#0052cc] hover:bg-[#003d99] transition-all duration-150 hover:-translate-y-0.5 cursor-pointer whitespace-nowrap"
                 >
                   <span>{ui.requestSiteVisit}</span>
                   <ForwardArrow className="w-4 h-4" aria-hidden="true" />
@@ -178,7 +178,7 @@ export function ProjectsPage({
                 <button
                   type="button"
                   onClick={onBackHome}
-                  className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg text-sm font-semibold text-slate-800 dark:text-slate-200 bg-slate-100 hover:bg-slate-200 dark:bg-slate-900 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 transition-colors cursor-pointer whitespace-nowrap"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3.5 sm:py-3 rounded-xl sm:rounded-lg text-sm font-semibold text-slate-800 dark:text-slate-200 bg-slate-100 hover:bg-slate-200 dark:bg-slate-900 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 transition-colors cursor-pointer whitespace-nowrap"
                 >
                   <BackArrow className="w-4 h-4" aria-hidden="true" />
                   <span>{ui.backHomeBtn}</span>
@@ -286,14 +286,14 @@ export function ProjectsPage({
       </section>
 
       {/* Filterable Portfolio Gallery Section */}
-      <section className="py-14 lg:py-20 border-b border-slate-200 dark:border-slate-800">
+      <section className="py-12 sm:py-14 lg:py-20 bg-slate-50 dark:bg-slate-900/50 border-b border-slate-200 dark:border-slate-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Interactive Category Filter Segmented Control */}
-          <ScrollReveal className="mb-10">
+          <ScrollReveal className="mb-8 sm:mb-10 -mx-4 px-4 sm:mx-0 sm:px-0 overflow-x-auto no-scrollbar">
             <div
               role="tablist"
               aria-label={ui.projectsCrumb}
-              className="flex flex-wrap items-center gap-2 p-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 w-fit"
+              className="inline-flex flex-nowrap sm:flex-wrap items-center gap-1.5 sm:gap-2 p-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800"
             >
               {CATEGORY_ORDER.map((categoryId) => {
                 const count =
