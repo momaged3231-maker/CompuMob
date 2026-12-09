@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ShieldCheck } from 'lucide-react';
 import type { ServiceItem } from '../data/services';
 import type { Locale, UiCopy } from '../i18n/types';
 import { ServiceIcon } from './ServiceIcon';
@@ -97,9 +97,17 @@ export function ServicesGrid({
                     </span>
                   </div>
 
-                  <h3 className="text-xl font-bold text-slate-950 dark:text-white leading-snug">
-                    {service.title}
-                  </h3>
+                  <div className="space-y-1.5">
+                    <h3 className="text-xl font-bold text-slate-950 dark:text-white leading-snug">
+                      {service.title}
+                    </h3>
+                    {service.partnerLabel && (
+                      <p className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0052cc] dark:text-blue-400">
+                        <ShieldCheck className="w-4 h-4 shrink-0" aria-hidden="true" />
+                        <span>{service.partnerLabel}</span>
+                      </p>
+                    )}
+                  </div>
 
                   <p className="text-sm sm:text-[15px] text-slate-600 dark:text-slate-300 leading-relaxed">
                     {service.cardSummary}

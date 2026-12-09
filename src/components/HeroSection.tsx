@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowLeft, ArrowRight, Phone } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Phone, ShieldCheck } from 'lucide-react';
 import {
   BRAND_ASSETS,
   CONTACT_PHONES,
@@ -159,7 +159,7 @@ export function HeroSection({
 
               {/* Selected Service Quick Summary & Jump Action */}
               <div className="pt-4 border-t border-slate-800/90 flex flex-col gap-3">
-                <div className="flex items-baseline justify-between gap-3">
+                <div className="space-y-1.5">
                   <h2 className="text-base font-bold text-white flex items-baseline gap-2">
                     <span
                       dir="ltr"
@@ -169,6 +169,12 @@ export function HeroSection({
                     </span>
                     <span>{activeService.title}</span>
                   </h2>
+                  {activeService.partnerLabel && (
+                    <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-400">
+                      <ShieldCheck className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                      <span>{activeService.partnerLabel}</span>
+                    </p>
+                  )}
                 </div>
                 <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
                   {activeService.cardSummary}

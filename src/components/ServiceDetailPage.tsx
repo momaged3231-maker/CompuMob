@@ -5,6 +5,7 @@ import {
   CheckCircle2,
   MessageCircle,
   Phone,
+  ShieldCheck,
 } from 'lucide-react';
 import { CONTACT_PHONES, type ServiceItem } from '../data/services';
 import { getLocalizedRelatedServices } from '../i18n/servicesContent';
@@ -68,7 +69,7 @@ export function ServiceDetailPage({
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
             <div className="lg:col-span-8 space-y-6">
-              <div className="flex items-center gap-3 text-sm text-slate-600 dark:text-slate-400">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-slate-600 dark:text-slate-400">
                 <span className="w-10 h-10 rounded-lg bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-[#0052cc] dark:text-blue-400 flex items-center justify-center shrink-0">
                   <ServiceIcon icon={service.icon} className="w-5 h-5" />
                 </span>
@@ -80,6 +81,15 @@ export function ServiceDetailPage({
                 </span>
                 <span aria-hidden="true">·</span>
                 <span>{copy.serviceDetail.dahabTag}</span>
+                {service.partnerLabel && (
+                  <>
+                    <span aria-hidden="true">·</span>
+                    <span className="inline-flex items-center gap-1.5 font-bold text-[#0052cc] dark:text-blue-400">
+                      <ShieldCheck className="w-4 h-4 shrink-0" aria-hidden="true" />
+                      <span>{service.partnerLabel}</span>
+                    </span>
+                  </>
+                )}
               </div>
 
               {/* 1. Service H1 */}

@@ -42,6 +42,14 @@ test('catalog contains all 8 required services with complete 8-section fields ac
     }
   }
 
+  for (const loc of SUPPORTED_LOCALES) {
+    const cctv = getLocalizedServiceBySlug(loc.code, 'cctv');
+    assert.ok(
+      cctv?.partnerLabel?.includes('Tiandy'),
+      `${loc.code}/cctv missing Tiandy authorized dealer label`,
+    );
+  }
+
   const upsAr = getLocalizedServiceBySlug('ar', 'ups-power');
   const upsEn = getLocalizedServiceBySlug('en', 'ups-power');
   const upsDe = getLocalizedServiceBySlug('de', 'ups-power');
