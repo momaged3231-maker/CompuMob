@@ -223,7 +223,7 @@ export function GoogleReviewsSection({ locale }: GoogleReviewsSectionProps) {
                     <div className="flex items-center gap-3 min-w-0">
                       <div
                         aria-hidden="true"
-                        className="w-10 h-10 rounded-full bg-slate-900 dark:bg-[#0052cc] text-white text-xs font-bold flex items-center justify-center shrink-0"
+                        className="w-10 h-10 rounded-full bg-[#0052cc] text-white text-xs font-bold flex items-center justify-center shrink-0"
                       >
                         {review.initials}
                       </div>

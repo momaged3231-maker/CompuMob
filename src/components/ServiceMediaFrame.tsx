@@ -297,7 +297,9 @@ export function ServiceMediaFrame({
   return (
     <div
       className={`relative overflow-hidden bg-slate-950 ${containerHeight} ${
-        variant === 'hero' ? 'border border-slate-800 shadow-2xl shadow-black/40' : ''
+        variant === 'hero'
+          ? 'border border-slate-200 dark:border-slate-800 shadow-lg shadow-slate-900/10 dark:shadow-black/40'
+          : ''
       }`}
     >
       {hasPhoto ? (

@@ -569,7 +569,7 @@ export function ProjectsPage({
 
                   {/* Photo Thumbnail Strip */}
                   {selectedProject.photos.length > 1 && (
-                    <div className="flex items-center gap-3 overflow-x-auto pb-1">
+                    <div className="flex items-center gap-3 overflow-x-auto no-scrollbar pb-1">
                       {selectedProject.photos.map((photo, index) => (
                         <button
                           key={photo.src}
@@ -637,8 +637,8 @@ export function ProjectsPage({
                 </div>
 
                 {/* Modal Action Footer */}
-                <div className="pt-5 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
-                  <div className="flex flex-wrap items-center gap-3">
+                <div className="pt-5 border-t border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-between gap-3">
+                  <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 sm:gap-3">
                     <a
                       href={buildWhatsAppUrl(
                         CONTACT_PHONES[0].international,
@@ -646,7 +646,7 @@ export function ProjectsPage({
                       )}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold text-white bg-emerald-700 hover:bg-emerald-800 transition-colors whitespace-nowrap"
+                      className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 sm:py-2.5 rounded-xl sm:rounded-lg text-sm font-semibold text-white bg-emerald-700 hover:bg-emerald-800 transition-colors whitespace-nowrap"
                     >
                       <MessageCircle className="w-4 h-4" aria-hidden="true" />
                       <span>{ui.requestSimilarWhatsapp}</span>
@@ -654,7 +654,7 @@ export function ProjectsPage({
                     <button
                       type="button"
                       onClick={() => handleRequestSimilarVisit(selectedProject)}
-                      className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold text-white bg-[#0052cc] hover:bg-[#003d99] transition-colors cursor-pointer whitespace-nowrap"
+                      className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 sm:py-2.5 rounded-xl sm:rounded-lg text-sm font-semibold text-white bg-[#0052cc] hover:bg-[#003d99] transition-colors cursor-pointer whitespace-nowrap"
                     >
                       <span>{ui.requestSiteVisit}</span>
                     </button>

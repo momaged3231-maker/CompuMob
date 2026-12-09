@@ -248,7 +248,7 @@ export function LocationMapSection({ locale, copy }: LocationMapSectionProps) {
                 href={directionsLink}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-xs sm:text-sm font-semibold text-white bg-slate-900 hover:bg-slate-800 dark:bg-[#0052cc] dark:hover:bg-[#003d99] transition-colors"
+                className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-xs sm:text-sm font-semibold text-white bg-[#0052cc] hover:bg-[#003d99] transition-colors"
               >
                 <Navigation className="w-4 h-4" aria-hidden="true" />
                 <span>{copy.mapSection.calculateRoute}</span>
