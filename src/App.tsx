@@ -4,6 +4,7 @@
  */
 
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { Analytics } from '@vercel/analytics/react';
 import { onAuthStateChanged, type User } from 'firebase/auth';
 import { MotionConfig } from 'motion/react';
 import { AdminDashboard } from './components/AdminDashboard';
@@ -506,6 +507,7 @@ export default function App() {
   return (
     <ErrorBoundary>
       <AppContent />
+      <Analytics />
     </ErrorBoundary>
   );
 }
