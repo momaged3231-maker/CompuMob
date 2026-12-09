@@ -17,6 +17,7 @@ import {
   getLocalizedServiceBySlug,
   getLocalizedServices,
 } from '../i18n/servicesContent';
+import { getServiceShowcase } from '../i18n/serviceShowcaseData';
 
 test('catalog contains all 8 required services with complete 8-section fields across all 5 languages', () => {
   assert.equal(SERVICES.length, 8);
@@ -39,6 +40,16 @@ test('catalog contains all 8 required services with complete 8-section fields ac
       assert.ok(service.whyUsPoints.length >= 3, `${loc.code}/${service.slug} needs >= 3 why-us points`);
       assert.ok(service.faqs.length >= 3, `${loc.code}/${service.slug} needs >= 3 faqs`);
       assert.ok(service.ctaButtonLabel.length > 0, `${loc.code}/${service.slug} missing CTA label`);
+
+      const showcase = getServiceShowcase(loc.code, service.slug);
+      assert.equal(showcase.specs.length, 3, `${loc.code}/${service.slug} needs 3 specs`);
+      assert.equal(showcase.scenarios.length, 3, `${loc.code}/${service.slug} needs 3 interactive scenarios`);
+      assert.ok(showcase.beforePoint.length > 10, `${loc.code}/${service.slug} missing beforePoint`);
+      assert.ok(showcase.afterPoint.length > 10, `${loc.code}/${service.slug} missing afterPoint`);
+      for (const scenario of showcase.scenarios) {
+        assert.ok(scenario.setupItems.length >= 3, `${loc.code}/${service.slug}/${scenario.id} needs >= 3 setup items`);
+        assert.ok(scenario.whatsappMessage.length > 10, `${loc.code}/${service.slug}/${scenario.id} missing WhatsApp prefill`);
+      }
     }
   }
 

@@ -174,6 +174,16 @@ export const UI_COPY: Record<Locale, UiCopy> = {
       relatedHeading: 'خدمات أخرى قد تهمك في Compu Mob',
       allServicesBtn: (count) => `كل الخدمات (${count})`,
       detailsBtn: 'تفاصيل الخدمة',
+      scenariosEyebrow: 'تجهيز مخصص لمكانك في دهب',
+      scenariosHeading: 'اختر نوع مكانك وشاهد الحل الأنسب له',
+      scenariosSubtitle:
+        'بدلاً من كلام نظري مكرر، اختر طبيعة موقعك لترى التجهيز المقترح، مدة التنفيذ، وزر طلب سريع مخصص لك.',
+      includedSetupLabel: 'ما الذي نجهزه في هذا السيناريو:',
+      estimatedTimeLabel: 'المدة التقديرية للتنفيذ',
+      askScenarioWhatsapp: 'اطلب هذا التجهيز على واتساب',
+      beforeLabel: 'الوضع الشائع قبل التنفيذ',
+      afterLabel: 'النتيجة مع فريق Compu Mob',
+      quickSwitchLabel: 'التنقل السريع بين الخدمات',
     },
     footer: {
       about:
@@ -466,6 +476,16 @@ export const UI_COPY: Record<Locale, UiCopy> = {
       relatedHeading: 'Other Compu Mob services you may need',
       allServicesBtn: (count) => `All services (${count})`,
       detailsBtn: 'Service details',
+      scenariosEyebrow: 'Tailored to Your Space in Dahab',
+      scenariosHeading: 'Pick your property type to see the ideal setup',
+      scenariosSubtitle:
+        'Skip generic descriptions — choose your real Dahab use case to preview the recommended gear, typical timeline, and instant WhatsApp quote.',
+      includedSetupLabel: 'Recommended setup includes:',
+      estimatedTimeLabel: 'Typical delivery',
+      askScenarioWhatsapp: 'Ask for this setup on WhatsApp',
+      beforeLabel: 'Common frustration without proper setup',
+      afterLabel: 'The Compu Mob engineered result',
+      quickSwitchLabel: 'Switch service',
     },
     footer: {
       about:
@@ -756,6 +776,16 @@ export const UI_COPY: Record<Locale, UiCopy> = {
       relatedHeading: 'Weitere passende Leistungen von Compu Mob',
       allServicesBtn: (count) => `Alle Leistungen (${count})`,
       detailsBtn: 'Details ansehen',
+      scenariosEyebrow: 'Maßgeschneidert für Ihr Objekt in Dahab',
+      scenariosHeading: 'Wählen Sie Ihren Objekttyp für die passende Konfiguration',
+      scenariosSubtitle:
+        'Kein trockener Standardtext — wählen Sie Ihren konkreten Einsatzfall für Technik-Empfehlung, Zeitrahmen und direkte WhatsApp-Anfrage.',
+      includedSetupLabel: 'Empfohlener Lieferumfang:',
+      estimatedTimeLabel: 'Typische Umsetzungsdauer',
+      askScenarioWhatsapp: 'Dieses Paket per WhatsApp anfragen',
+      beforeLabel: 'Typisches Problem ohne Fachplanung',
+      afterLabel: 'Das Ergebnis mit Compu Mob',
+      quickSwitchLabel: 'Leistung wechseln',
     },
     footer: {
       about:
@@ -1047,6 +1077,16 @@ export const UI_COPY: Record<Locale, UiCopy> = {
       relatedHeading: 'Autres services Compu Mob utiles',
       allServicesBtn: (count) => `Tous les services (${count})`,
       detailsBtn: 'Détails du service',
+      scenariosEyebrow: 'Adapté à votre espace à Dahab',
+      scenariosHeading: 'Choisissez votre type de lieu pour voir la configuration idéale',
+      scenariosSubtitle:
+        'Sélectionnez votre cas concret à Dahab pour découvrir l’équipement conseillé, le délai habituel et demander un devis WhatsApp en un clic.',
+      includedSetupLabel: 'Cette configuration comprend :',
+      estimatedTimeLabel: 'Délai estimé',
+      askScenarioWhatsapp: 'Demander ce pack sur WhatsApp',
+      beforeLabel: 'Problème fréquent sans étude dédiée',
+      afterLabel: 'Résultat conçu par Compu Mob',
+      quickSwitchLabel: 'Changer de service',
     },
     footer: {
       about:
@@ -1338,6 +1378,16 @@ export const UI_COPY: Record<Locale, UiCopy> = {
       relatedHeading: 'Другие полезные услуги Compu Mob',
       allServicesBtn: (count) => `Все услуги (${count})`,
       detailsBtn: 'Подробнее',
+      scenariosEyebrow: 'Решение под ваш объект в Дахабе',
+      scenariosHeading: 'Выберите тип объекта — покажем оптимальную комплектацию',
+      scenariosSubtitle:
+        'Без скучных шаблонов: выберите ваш реальный сценарий, чтобы увидеть состав оборудования, сроки и сразу написать в WhatsApp.',
+      includedSetupLabel: 'Что входит в этот сценарий:',
+      estimatedTimeLabel: 'Ориентировочный срок',
+      askScenarioWhatsapp: 'Запросить эту комплектацию в WhatsApp',
+      beforeLabel: 'Типичная проблема без инженерного подхода',
+      afterLabel: 'Результат с командой Compu Mob',
+      quickSwitchLabel: 'Переключить услугу',
     },
     footer: {
       about:

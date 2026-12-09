@@ -211,6 +211,15 @@ export interface UiCopy {
     relatedHeading: string;
     allServicesBtn: (count: number) => string;
     detailsBtn: string;
+    scenariosEyebrow: string;
+    scenariosHeading: string;
+    scenariosSubtitle: string;
+    includedSetupLabel: string;
+    estimatedTimeLabel: string;
+    askScenarioWhatsapp: string;
+    beforeLabel: string;
+    afterLabel: string;
+    quickSwitchLabel: string;
   };
   footer: {
     about: string;
