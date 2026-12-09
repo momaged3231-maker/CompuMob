@@ -12,7 +12,15 @@ import {
   updateDoc,
   where,
 } from 'firebase/firestore';
-import { auth, db, handleFirestoreError, OperationType } from '../firebase';
+import { getDownloadURL, ref, uploadBytes } from 'firebase/storage';
+import {
+  auth,
+  db,
+  FIREBASE_PROJECT_ID,
+  handleFirestoreError,
+  OperationType,
+  storage,
+} from '../firebase';
 import {
   generateSafeDocId,
   sanitizeSiteLayoutConfig,
@@ -65,6 +73,18 @@ export async function compressImageFileToDataUrl(
   });
 }
 
+function dataUrlToBlob(dataUrl: string): Blob {
+  const [header, base64] = dataUrl.split(',');
+  const mimeMatch = header.match(/data:([^;]+);base64/);
+  const mimeType = mimeMatch ? mimeMatch[1] : 'image/jpeg';
+  const binary = atob(base64);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i += 1) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return new Blob([bytes], { type: mimeType });
+}
+
 export async function uploadAdminImage(file: File): Promise<string> {
   const user = auth.currentUser;
   if (!user) {
@@ -73,23 +93,55 @@ export async function uploadAdminImage(file: File): Promise<string> {
   const idToken = await user.getIdToken();
   const dataUrl = await compressImageFileToDataUrl(file);
 
-  const response = await fetch('/api/upload-image', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${idToken}`,
-    },
-    body: JSON.stringify({ dataUrl }),
-  });
+  // 1) Try local Express /api/upload-image (active in AI Studio & Node deployments)
+  try {
+    const response = await fetch('/api/upload-image', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${idToken}`,
+      },
+      body: JSON.stringify({ dataUrl }),
+    });
 
-  const payload = (await response.json().catch(() => ({}))) as {
-    url?: string;
-    error?: string;
-  };
-  if (!response.ok || !payload.url) {
-    throw new Error(payload.error || 'فشل رفع الصورة، يرجى المحاولة مرة أخرى.');
+    if (response.ok) {
+      const payload = (await response.json().catch(() => ({}))) as {
+        url?: string;
+      };
+      if (payload.url) {
+        return payload.url;
+      }
+    } else if (response.status !== 404 && response.status !== 405) {
+      const payload = (await response.json().catch(() => ({}))) as {
+        error?: string;
+      };
+      throw new Error(
+        payload.error || 'فشل رفع الصورة، يرجى المحاولة مرة أخرى.',
+      );
+    }
+  } catch (error) {
+    if (
+      error instanceof Error &&
+      !error.message.includes('Failed to fetch') &&
+      !error.message.includes('NetworkError')
+    ) {
+      throw error;
+    }
   }
-  return payload.url;
+
+  // 2) Fallback for static Vercel hosting: upload compressed JPEG to Firebase Storage
+  try {
+    const blob = dataUrlToBlob(dataUrl);
+    const randomPart = Math.random().toString(36).slice(2, 8);
+    const storagePath = `uploads/${user.uid}/${Date.now()}-${randomPart}.jpg`;
+    const storageRef = ref(storage, storagePath);
+    await uploadBytes(storageRef, blob, { contentType: 'image/jpeg' });
+    return await getDownloadURL(storageRef);
+  } catch {
+    throw new Error(
+      `الاستضافة الثابتة على Vercel تحتاج تفعيل Firebase Storage لرفع الملفات مباشرة (console.firebase.google.com/project/${FIREBASE_PROJECT_ID}/storage)، أو يمكنك إضافة رابط الصورة مباشرة في خانة «إضافة رابط» بالأسفل.`,
+    );
+  }
 }
 
 export async function fetchPublicProjects(): Promise<CmsProjectRecord[]> {
@@ -362,3 +414,61 @@ export async function saveSiteLayoutConfig(
     handleFirestoreError(error, OperationType.WRITE, docPath);
   }
 }
+
+export interface AdminAccountRecord {
+  id: string;
+  email: string;
+  displayName?: string;
+}
+
+const SIMPLE_EMAIL_RE = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+
+export async function fetchAdminUsers(): Promise<AdminAccountRecord[]> {
+  const path = 'admins';
+  try {
+    const snap = await getDocs(query(collection(db, path), limit(50)));
+    return snap.docs.map((docSnap) => {
+      const data = docSnap.data();
+      return {
+        id: docSnap.id,
+        email: String(data.email ?? docSnap.id),
+        displayName:
+          typeof data.displayName === 'string' ? data.displayName : undefined,
+      };
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, path);
+  }
+}
+
+export async function addAdminEmail(
+  rawEmail: string,
+  rawDisplayName?: string,
+): Promise<void> {
+  const email = rawEmail.trim().toLowerCase();
+  if (!SIMPLE_EMAIL_RE.test(email) || email.length > 200) {
+    throw new Error('يرجى إدخال بريد إلكتروني صحيح (مثال: name@gmail.com).');
+  }
+  const displayName = (rawDisplayName || '').trim().slice(0, 120);
+  const docPath = `admins/${email}`;
+  try {
+    await setDoc(doc(db, 'admins', email), {
+      email,
+      ...(displayName ? { displayName } : {}),
+      role: 'admin',
+      createdAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.CREATE, docPath);
+  }
+}
+
+export async function removeAdminEmail(emailId: string): Promise<void> {
+  const docPath = `admins/${emailId}`;
+  try {
+    await deleteDoc(doc(db, 'admins', emailId));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, docPath);
+  }
+}
+

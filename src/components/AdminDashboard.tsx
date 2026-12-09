@@ -5,6 +5,8 @@ import {
   ArrowRight,
   ArrowUp,
   CheckCircle2,
+  Copy,
+  ExternalLink,
   Eye,
   EyeOff,
   FileText,
@@ -21,23 +23,29 @@ import {
   ShieldCheck,
   Trash2,
   Upload,
+  UserPlus,
   X,
 } from 'lucide-react';
 import type { ProjectCategoryId, ProjectPhoto } from '../data/projects';
 import {
-  BOOTSTRAPPED_ADMIN_EMAIL,
+  BOOTSTRAPPED_ADMIN_EMAILS,
+  FIREBASE_PROJECT_ID,
   signInWithGoogleAdmin,
   signOutAdmin,
 } from '../firebase';
 import {
+  addAdminEmail,
   deleteCmsArticle,
   deleteCmsProject,
+  fetchAdminUsers,
   fetchAllArticlesForAdmin,
   fetchAllProjectsForAdmin,
+  removeAdminEmail,
   saveCmsArticle,
   saveCmsProject,
   saveSiteLayoutConfig,
   uploadAdminImage,
+  type AdminAccountRecord,
 } from '../utils/cmsService';
 import {
   DEFAULT_SITE_LAYOUT,
@@ -58,6 +66,7 @@ interface AdminDashboardProps {
   authReady: boolean;
   authUser: User | null;
   isAdmin: boolean;
+  isOwner?: boolean;
   layoutConfig: SiteLayoutConfig;
   onLayoutSaved: (next: SiteLayoutConfig) => void;
   onDataChanged: () => Promise<void>;
@@ -198,6 +207,7 @@ export function AdminDashboard({
   authReady,
   authUser,
   isAdmin,
+  isOwner = false,
   layoutConfig,
   onLayoutSaved,
   onDataChanged,
@@ -205,12 +215,24 @@ export function AdminDashboard({
   onOpenProjects,
 }: AdminDashboardProps) {
   const [activeTab, setActiveTab] = useState<AdminTab>('projects');
-  const [authError, setAuthError] = useState<string | null>(null);
+  const [authError, setAuthError] = useState<{
+    code?: string;
+    message: string;
+    isUnauthorizedDomain?: boolean;
+  } | null>(null);
+  const [copiedDomain, setCopiedDomain] = useState(false);
   const [signingIn, setSigningIn] = useState(false);
 
   // Admin data lists
   const [projects, setProjects] = useState<CmsProjectRecord[]>([]);
   const [articles, setArticles] = useState<CmsArticleRecord[]>([]);
+  const [adminAccounts, setAdminAccounts] = useState<AdminAccountRecord[]>([]);
+  const [newAdminEmail, setNewAdminEmail] = useState('');
+  const [savingAdminEmail, setSavingAdminEmail] = useState(false);
+  const [adminEmailFeedback, setAdminEmailFeedback] = useState<{
+    type: 'success' | 'error';
+    text: string;
+  } | null>(null);
   const [loadingLists, setLoadingLists] = useState(false);
 
   // Project editor state
@@ -261,18 +283,64 @@ export function AdminDashboard({
     if (!isAdmin) return;
     setLoadingLists(true);
     try {
-      const [projList, artList] = await Promise.all([
+      const [projList, artList, adminsList] = await Promise.all([
         fetchAllProjectsForAdmin(),
         fetchAllArticlesForAdmin(),
+        fetchAdminUsers().catch(() => [] as AdminAccountRecord[]),
       ]);
       setProjects(projList);
       setArticles(artList);
+      setAdminAccounts(adminsList);
     } catch (error) {
       console.error('Failed loading admin lists:', error);
     } finally {
       setLoadingLists(false);
     }
   }, [isAdmin]);
+
+  const handleAddAdminEmail = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!newAdminEmail.trim()) return;
+    setSavingAdminEmail(true);
+    setAdminEmailFeedback(null);
+    try {
+      await addAdminEmail(newAdminEmail);
+      setNewAdminEmail('');
+      const updated = await fetchAdminUsers();
+      setAdminAccounts(updated);
+      setAdminEmailFeedback({
+        type: 'success',
+        text: 'تمت إضافة البريد الإلكتروني إلى قائمة المسؤولين بنجاح.',
+      });
+    } catch (error) {
+      setAdminEmailFeedback({
+        type: 'error',
+        text:
+          error instanceof Error
+            ? error.message
+            : 'تعذر إضافة الإيميل، تأكد من صحته وحاول مجدداً.',
+      });
+    } finally {
+      setSavingAdminEmail(false);
+    }
+  };
+
+  const handleRemoveAdminEmail = async (emailId: string) => {
+    setAdminEmailFeedback(null);
+    try {
+      await removeAdminEmail(emailId);
+      setAdminAccounts((prev) => prev.filter((a) => a.id !== emailId));
+      setAdminEmailFeedback({
+        type: 'success',
+        text: 'تمت إزالة صلاحية الإدارة من هذا البريد.',
+      });
+    } catch {
+      setAdminEmailFeedback({
+        type: 'error',
+        text: 'تعذر إزالة هذا البريد، حاول مرة أخرى.',
+      });
+    }
+  };
 
   useEffect(() => {
     void loadAdminLists();
@@ -284,17 +352,58 @@ export function AdminDashboard({
     try {
       await signInWithGoogleAdmin();
     } catch (error) {
-      const msg =
-        error instanceof Error
-          ? error.message
-          : 'تعذر تسجيل الدخول، يرجى السماح بالنوافذ المنبثقة والمحاولة مجدداً.';
-      setAuthError(
-        msg.includes('popup-closed')
-          ? 'تم إغلاق نافذة تسجيل الدخول قبل إتمام العملية.'
-          : 'تعذر إتمام تسجيل الدخول بحساب Google. تأكد من السماح بالنافذة المنبثقة وحاول مرة أخرى.',
-      );
+      const errObj = error as { code?: string; message?: string } | null;
+      const code = errObj?.code || '';
+      const rawMsg = errObj?.message || '';
+
+      if (
+        code === 'auth/unauthorized-domain' ||
+        rawMsg.includes('unauthorized-domain')
+      ) {
+        const currentHost =
+          typeof window !== 'undefined' ? window.location.hostname : '';
+        setAuthError({
+          code: 'auth/unauthorized-domain',
+          isUnauthorizedDomain: true,
+          message: `نطاق الموقع الحالي (${currentHost}) غير مضاف بعد في النطاقات المصرح بها داخل Firebase Authentication.`,
+        });
+      } else if (
+        code === 'auth/popup-closed-by-user' ||
+        rawMsg.includes('popup-closed')
+      ) {
+        setAuthError({
+          code,
+          message: 'تم إغلاق نافذة تسجيل الدخول قبل إتمام العملية.',
+        });
+      } else if (
+        code === 'auth/popup-blocked' ||
+        rawMsg.includes('popup-blocked')
+      ) {
+        setAuthError({
+          code,
+          message:
+            'المتصفح قام بحظر النافذة المنبثقة لتسجيل الدخول. اسمح بالنوافذ المنبثقة لهذا الموقع ثم أعد المحاولة.',
+        });
+      } else {
+        setAuthError({
+          code: code || undefined,
+          message:
+            'تعذر إتمام تسجيل الدخول بحساب Google. تأكد من السماح بالنافذة المنبثقة أو من تفعيل النطاق في إعدادات Firebase ثم حاول مرة أخرى.',
+        });
+      }
     } finally {
       setSigningIn(false);
+    }
+  };
+
+  const handleCopyHostname = async () => {
+    if (typeof window === 'undefined') return;
+    try {
+      await navigator.clipboard.writeText(window.location.hostname);
+      setCopiedDomain(true);
+      window.setTimeout(() => setCopiedDomain(false), 2500);
+    } catch {
+      // ignore clipboard errors
     }
   };
 
@@ -628,13 +737,17 @@ export function AdminDashboard({
 
   // --- Gate 2: Not Signed In ---
   if (!authUser) {
+    const currentHost =
+      typeof window !== 'undefined' ? window.location.hostname : '';
+    const firebaseAuthSettingsUrl = `https://console.firebase.google.com/project/${FIREBASE_PROJECT_ID}/authentication/settings`;
+
     return (
       <section
         dir="rtl"
         data-testid="admin-dashboard"
-        className="min-h-[75vh] tech-bg-hero py-14 sm:py-20 px-4 flex items-center justify-center"
+        className="min-h-[calc(100vh-140px)] tech-bg-hero py-8 sm:py-12 px-4 flex items-center justify-center"
       >
-        <div className="w-full max-w-lg rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-lg p-6 sm:p-8 space-y-6">
+        <div className="w-full max-w-lg rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-lg p-6 sm:p-8 space-y-5">
           <div className="flex items-center gap-3">
             <div className="w-12 h-12 rounded-xl bg-blue-50 dark:bg-blue-950/70 border border-blue-200 dark:border-blue-800 flex items-center justify-center shrink-0">
               <ShieldCheck className="w-6 h-6 text-[#0052cc] dark:text-blue-400" />
@@ -654,8 +767,60 @@ export function AdminDashboard({
           </p>
 
           {authError && (
-            <div className="p-3.5 rounded-xl bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-800 text-xs sm:text-sm text-red-700 dark:text-red-300 leading-relaxed">
-              {authError}
+            <div
+              data-testid="admin-auth-error"
+              className="p-4 rounded-xl bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-800 text-xs sm:text-sm text-red-700 dark:text-red-300 space-y-3 leading-relaxed"
+            >
+              <p className="font-semibold">{authError.message}</p>
+
+              {authError.isUnauthorizedDomain && currentHost && (
+                <div className="p-3 rounded-lg bg-white dark:bg-slate-900 border border-red-200/80 dark:border-red-900 text-slate-700 dark:text-slate-200 space-y-2.5 text-xs">
+                  <p className="font-bold text-slate-900 dark:text-white">
+                    خطوة واحدة لتفعيل الدخول على هذا النطاق (10 ثوانٍ):
+                  </p>
+                  <ol className="list-decimal list-inside space-y-1">
+                    <li>افتح إعدادات Authentication في Firebase Console من الزر بالأسفل.</li>
+                    <li>
+                      اختر تبويب <strong dir="ltr">Authorized domains</strong> ثم اضغط{' '}
+                      <strong dir="ltr">Add domain</strong>.
+                    </li>
+                    <li>
+                      أضف النطاق التالي واضغط <strong dir="ltr">Add</strong> ثم أعد تسجيل الدخول هنا:
+                    </li>
+                  </ol>
+                  <div className="flex items-center gap-2 pt-1">
+                    <code
+                      dir="ltr"
+                      className="flex-1 px-2.5 py-1.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100 font-mono text-xs truncate"
+                    >
+                      {currentHost}
+                    </code>
+                    <button
+                      type="button"
+                      onClick={() => void handleCopyHostname()}
+                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-md bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-slate-900 dark:text-white font-bold cursor-pointer shrink-0"
+                    >
+                      <Copy className="w-3.5 h-3.5" />
+                      <span>{copiedDomain ? 'تم النسخ' : 'نسخ'}</span>
+                    </button>
+                  </div>
+                  <a
+                    href={firebaseAuthSettingsUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-[#0052cc] dark:text-blue-400 font-bold hover:underline pt-1"
+                  >
+                    <ExternalLink className="w-3.5 h-3.5" />
+                    <span>فتح إعدادات النطاقات المصرح بها في Firebase</span>
+                  </a>
+                </div>
+              )}
+
+              {authError.code && !authError.isUnauthorizedDomain && (
+                <p dir="ltr" className="text-[11px] font-mono opacity-80">
+                  {authError.code}
+                </p>
+              )}
             </div>
           )}
 
@@ -717,7 +882,7 @@ export function AdminDashboard({
           </div>
 
           <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-            لوحة التحكم مخصصة فقط لحساب مالك الموقع المعتمد ({BOOTSTRAPPED_ADMIN_EMAIL}). يرجى تسجيل الخروج والدخول بالحساب الصحيح.
+            لوحة التحكم مخصصة فقط لحسابات إدارة الموقع المعتمدة. يرجى تسجيل الخروج والدخول بالحساب المصرح له، أو إضافة هذا البريد من داخل لوحة التحكم بواسطة مالك الموقع.
           </p>
 
           <div className="flex flex-col sm:flex-row gap-3">
@@ -2067,6 +2232,104 @@ export function AdminDashboard({
                   </button>
                 </div>
               </div>
+
+              {/* Manage Authorized Admin Emails */}
+              {isOwner && (
+                <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-6 space-y-4">
+                  <div className="flex items-center gap-2">
+                    <UserPlus className="w-5 h-5 text-[#0052cc] dark:text-blue-400" />
+                    <h2 className="text-base font-extrabold text-slate-950 dark:text-white">
+                      إدارة إيميلات المسؤولين (الأدمن)
+                    </h2>
+                  </div>
+
+                  <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                    يمكنك إضافة أي بريد إلكتروني جديد بحساب Google للسماح له بإدارة الموقع ورفع الأعمال.
+                  </p>
+
+                  {adminEmailFeedback && (
+                    <div
+                      className={`p-3 rounded-xl text-xs font-medium border ${
+                        adminEmailFeedback.type === 'success'
+                          ? 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200'
+                          : 'bg-red-50 dark:bg-red-950/50 border-red-200 dark:border-red-800 text-red-700 dark:text-red-300'
+                      }`}
+                    >
+                      {adminEmailFeedback.text}
+                    </div>
+                  )}
+
+                  <form
+                    onSubmit={(e) => void handleAddAdminEmail(e)}
+                    className="flex gap-2"
+                  >
+                    <input
+                      type="email"
+                      dir="ltr"
+                      required
+                      value={newAdminEmail}
+                      onChange={(e) => setNewAdminEmail(e.target.value)}
+                      placeholder="example@gmail.com"
+                      className="flex-1 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-950 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0052cc]"
+                    />
+                    <button
+                      type="submit"
+                      disabled={savingAdminEmail}
+                      className="px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-[#0052cc] hover:bg-[#003d99] disabled:opacity-60 cursor-pointer shrink-0"
+                    >
+                      {savingAdminEmail ? 'جاري...' : 'إضافة'}
+                    </button>
+                  </form>
+
+                  <div className="space-y-2 pt-1">
+                    {BOOTSTRAPPED_ADMIN_EMAILS.map((ownerEmail) => (
+                      <div
+                        key={ownerEmail}
+                        className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs"
+                      >
+                        <span
+                          dir="ltr"
+                          className="font-mono text-slate-800 dark:text-slate-200 truncate"
+                        >
+                          {ownerEmail}
+                        </span>
+                        <span className="px-2 py-0.5 rounded-md bg-blue-50 dark:bg-blue-950/70 text-[#0052cc] dark:text-blue-400 font-bold shrink-0">
+                          مالك رئيسي
+                        </span>
+                      </div>
+                    ))}
+
+                    {adminAccounts
+                      .filter(
+                        (a) =>
+                          !BOOTSTRAPPED_ADMIN_EMAILS.some(
+                            (o) => o === a.email.toLowerCase(),
+                          ),
+                      )
+                      .map((acc) => (
+                        <div
+                          key={acc.id}
+                          className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs"
+                        >
+                          <span
+                            dir="ltr"
+                            className="font-mono text-slate-800 dark:text-slate-200 truncate"
+                          >
+                            {acc.email}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => void handleRemoveAdminEmail(acc.id)}
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/50 font-bold cursor-pointer shrink-0"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                            <span>إزالة</span>
+                          </button>
+                        </div>
+                      ))}
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         )}

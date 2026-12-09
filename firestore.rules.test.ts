@@ -30,7 +30,8 @@ test('firestore.rules covers every collection declared in firebase-blueprint.jso
 test('Dirty Dozen guards: email_verified, strict keys, server timestamps, immutable authorUid/createdAt, bounded arrays, and PII isolation', () => {
   // 1-3: Email verification & admin gate
   assert.ok(rulesText.includes('request.auth.token.email_verified == true'));
-  assert.ok(rulesText.includes("request.auth.token.email == 'mohamed.maged.ali.salem@gmail.com'"));
+  assert.ok(rulesText.includes("'mohamed.maged.ali.salem@gmail.com'"));
+  assert.ok(rulesText.includes("'momaged3231@gmail.com'"));
 
   // 4: Shadow field protection via hasOnly & affectedKeys().hasOnly
   assert.ok(rulesText.includes('data.keys().hasOnly('));
@@ -50,5 +51,6 @@ test('Dirty Dozen guards: email_verified, strict keys, server timestamps, immuta
 
   // 11-12: Draft protection & Admin PII isolation
   assert.ok(rulesText.includes('existing().published == true || isAdmin()'));
-  assert.ok(rulesText.includes('allow get: if isValidId(adminId) && isAdmin();'));
+  assert.ok(rulesText.includes('adminId == request.auth.token.email'));
+  assert.ok(rulesText.includes('allow list: if isAdmin();'));
 });

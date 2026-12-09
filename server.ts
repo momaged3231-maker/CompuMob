@@ -11,7 +11,10 @@ const __dirname = path.dirname(__filename);
 const PORT = Number(process.env.PORT || 3000);
 const IS_PROD = process.env.NODE_ENV === 'production';
 const UPLOADS_DIR = path.resolve(__dirname, 'public', 'uploads');
-const ADMIN_EMAIL = 'mohamed.maged.ali.salem@gmail.com';
+const ADMIN_EMAILS = new Set([
+  'mohamed.maged.ali.salem@gmail.com',
+  'momaged3231@gmail.com',
+]);
 const MAX_UPLOAD_BYTES = 4 * 1024 * 1024; // 4 MB
 
 interface FirebaseAppletConfig {
@@ -59,7 +62,8 @@ async function verifyAdminIdToken(
     if (
       !user ||
       !user.emailVerified ||
-      user.email?.toLowerCase() !== ADMIN_EMAIL.toLowerCase()
+      !user.email ||
+      !ADMIN_EMAILS.has(user.email.toLowerCase())
     ) {
       return { ok: false };
     }

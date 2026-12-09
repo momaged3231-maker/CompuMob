@@ -25,7 +25,7 @@ import { ServiceDetailPage } from './components/ServiceDetailPage';
 import { ServicesGrid } from './components/ServicesGrid';
 import { WhyAndProcessSection } from './components/WhyAndProcessSection';
 import type { SectorId } from './data/services';
-import { auth, isVerifiedAdminUser } from './firebase';
+import { auth, checkIsAdminUser, isVerifiedAdminUser } from './firebase';
 import {
   getLocalizedServiceBySlug,
   getLocalizedServices,
@@ -108,13 +108,14 @@ function AppContent() {
   // Firebase Auth & CMS state
   const [authReady, setAuthReady] = useState(false);
   const [authUser, setAuthUser] = useState<User | null>(null);
+  const [isAdmin, setIsAdmin] = useState(false);
   const [customProjects, setCustomProjects] = useState<CmsProjectRecord[]>([]);
   const [publicArticles, setPublicArticles] = useState<CmsArticleRecord[]>([]);
   const [layoutConfig, setLayoutConfig] = useState<SiteLayoutConfig>(
     DEFAULT_SITE_LAYOUT,
   );
 
-  const isAdmin = useMemo(() => isVerifiedAdminUser(authUser), [authUser]);
+  const isOwner = useMemo(() => isVerifiedAdminUser(authUser), [authUser]);
 
   const copy = UI_COPY[locale];
   const localeMeta = useMemo(
@@ -129,11 +130,35 @@ function AppContent() {
 
   // Subscribe to Firebase Authentication state
   useEffect(() => {
+    let active = true;
     const unsubscribe = onAuthStateChanged(auth, (user) => {
       setAuthUser(user);
-      setAuthReady(true);
+      if (!user) {
+        if (active) {
+          setIsAdmin(false);
+          setAuthReady(true);
+        }
+        return;
+      }
+      if (isVerifiedAdminUser(user)) {
+        if (active) {
+          setIsAdmin(true);
+          setAuthReady(true);
+        }
+        return;
+      }
+      setAuthReady(false);
+      void checkIsAdminUser(user).then((allowed) => {
+        if (active) {
+          setIsAdmin(allowed);
+          setAuthReady(true);
+        }
+      });
     });
-    return () => unsubscribe();
+    return () => {
+      active = false;
+      unsubscribe();
+    };
   }, []);
 
   // Load public CMS data (projects, articles, site layout config) from Firestore
@@ -439,6 +464,7 @@ function AppContent() {
               authReady={authReady}
               authUser={authUser}
               isAdmin={isAdmin}
+              isOwner={isOwner}
               layoutConfig={layoutConfig}
               onLayoutSaved={setLayoutConfig}
               onDataChanged={refreshCmsData}

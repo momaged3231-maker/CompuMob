@@ -19,6 +19,15 @@ service cloud.firestore {
       return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
     }
 
+    function isValidEmailDocId(id) {
+      return id is string && id.size() >= 5 && id.size() <= 200
+        && id.matches('^[a-zA-Z0-9._%+\\-]+@[a-zA-Z0-9.\\-]+\\.[a-zA-Z]{2,}$');
+    }
+
+    function isValidAdminDocId(id) {
+      return isValidId(id) || isValidEmailDocId(id);
+    }
+
     function incoming() {
       return request.resource.data;
     }
@@ -28,12 +37,18 @@ service cloud.firestore {
     }
 
     function isBootstrappedAdmin() {
-      return isVerifiedUser() && request.auth.token.email == 'mohamed.maged.ali.salem@gmail.com';
+      return isVerifiedUser() && request.auth.token.email in [
+        'mohamed.maged.ali.salem@gmail.com',
+        'momaged3231@gmail.com'
+      ];
     }
 
     function isAdmin() {
       return isBootstrappedAdmin() || (
-        isVerifiedUser() && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        isVerifiedUser() && (
+          exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+          exists(/databases/$(database)/documents/admins/$(request.auth.token.email))
+        )
       );
     }
 
@@ -148,20 +163,22 @@ service cloud.firestore {
 
     // 4. Collection Rules
 
-    // Admins (PII Isolated — strictly verified admins only)
+    // Admins (PII Isolated — strictly verified admins; users may only check their own email doc)
     match /admins/{adminId} {
-      allow get: if isValidId(adminId) && isAdmin();
+      allow get: if isValidAdminDocId(adminId) && (
+        (isVerifiedUser() && adminId == request.auth.token.email) || isAdmin()
+      );
       allow list: if isAdmin();
-      allow create: if isValidId(adminId)
+      allow create: if isValidAdminDocId(adminId)
         && isValidAdminUser(incoming())
         && incoming().createdAt == request.time
         && isBootstrappedAdmin();
-      allow update: if isValidId(adminId)
+      allow update: if isValidAdminDocId(adminId)
         && isValidAdminUser(incoming())
         && incoming().createdAt == existing().createdAt
         && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email'])
         && isBootstrappedAdmin();
-      allow delete: if isValidId(adminId) && isBootstrappedAdmin();
+      allow delete: if isValidAdminDocId(adminId) && isBootstrappedAdmin();
     }
 
     // Portfolio Projects (Publicly readable when published; Admin manages all)

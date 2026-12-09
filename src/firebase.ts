@@ -6,14 +6,21 @@ import {
   signOut,
   type User,
 } from 'firebase/auth';
-import { doc, getDocFromServer, getFirestore } from 'firebase/firestore';
+import { doc, getDoc, getDocFromServer, getFirestore } from 'firebase/firestore';
+import { getStorage } from 'firebase/storage';
 import firebaseConfig from '../firebase-applet-config.json';
 
-export const BOOTSTRAPPED_ADMIN_EMAIL = 'mohamed.maged.ali.salem@gmail.com';
+export const BOOTSTRAPPED_ADMIN_EMAILS = [
+  'mohamed.maged.ali.salem@gmail.com',
+  'momaged3231@gmail.com',
+] as const;
+export const BOOTSTRAPPED_ADMIN_EMAIL = BOOTSTRAPPED_ADMIN_EMAILS[0];
+export const FIREBASE_PROJECT_ID = firebaseConfig.projectId;
 
 const app = initializeApp(firebaseConfig);
 export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
 export const auth = getAuth(app);
+export const storage = getStorage(app);
 export const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({ prompt: 'select_account' });
 
@@ -71,7 +78,20 @@ export function handleFirestoreError(
 
 export function isVerifiedAdminUser(user: User | null): boolean {
   if (!user || !user.emailVerified || !user.email) return false;
-  return user.email.toLowerCase() === BOOTSTRAPPED_ADMIN_EMAIL.toLowerCase();
+  const normalized = user.email.toLowerCase();
+  return BOOTSTRAPPED_ADMIN_EMAILS.some((email) => email === normalized);
+}
+
+export async function checkIsAdminUser(user: User | null): Promise<boolean> {
+  if (!user || !user.emailVerified || !user.email) return false;
+  if (isVerifiedAdminUser(user)) return true;
+  try {
+    const emailKey = user.email.toLowerCase();
+    const snap = await getDoc(doc(db, 'admins', emailKey));
+    return snap.exists() && snap.data()?.role === 'admin';
+  } catch {
+    return false;
+  }
 }
 
 export async function signInWithGoogleAdmin(): Promise<User> {
