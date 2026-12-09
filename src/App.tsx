@@ -4,7 +4,6 @@
  */
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { AiAssistantHub } from './components/AiAssistantHub';
 import { ContactSection } from './components/ContactSection';
 import { FaqAccordion } from './components/FaqAccordion';
 import { Footer } from './components/Footer';
@@ -239,9 +238,6 @@ export default function App() {
 
             {/* Interactive Google Maps Location & Directions in Dahab */}
             <LocationMapSection locale={locale} copy={copy} />
-
-            {/* AI Technical Consultant & Live Speech-to-Speech Translator */}
-            <AiAssistantHub locale={locale} copy={copy} />
 
             {/* Home FAQ Section */}
             <section

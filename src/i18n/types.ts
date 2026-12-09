@@ -8,7 +8,6 @@ export interface LocaleMeta {
   nativeName: string;
   dir: 'rtl' | 'ltr';
   htmlLang: string;
-  liveTranslateCode: string;
 }
 
 export const SUPPORTED_LOCALES: LocaleMeta[] = [
@@ -18,7 +17,6 @@ export const SUPPORTED_LOCALES: LocaleMeta[] = [
     nativeName: 'العربية',
     dir: 'rtl',
     htmlLang: 'ar',
-    liveTranslateCode: 'ar',
   },
   {
     code: 'en',
@@ -26,7 +24,6 @@ export const SUPPORTED_LOCALES: LocaleMeta[] = [
     nativeName: 'English',
     dir: 'ltr',
     htmlLang: 'en',
-    liveTranslateCode: 'en',
   },
   {
     code: 'de',
@@ -34,7 +31,6 @@ export const SUPPORTED_LOCALES: LocaleMeta[] = [
     nativeName: 'Deutsch',
     dir: 'ltr',
     htmlLang: 'de',
-    liveTranslateCode: 'de',
   },
   {
     code: 'fr',
@@ -42,7 +38,6 @@ export const SUPPORTED_LOCALES: LocaleMeta[] = [
     nativeName: 'Français',
     dir: 'ltr',
     htmlLang: 'fr',
-    liveTranslateCode: 'fr',
   },
   {
     code: 'ru',
@@ -50,7 +45,6 @@ export const SUPPORTED_LOCALES: LocaleMeta[] = [
     nativeName: 'Русский',
     dir: 'ltr',
     htmlLang: 'ru',
-    liveTranslateCode: 'ru',
   },
 ];
 
@@ -72,7 +66,6 @@ export interface UiCopy {
     home: string;
     services: string;
     location: string;
-    aiHub: string;
     faq: string;
     cta: string;
     openMenu: string;
@@ -151,43 +144,6 @@ export interface UiCopy {
     serviceCoverageTitle: string;
     serviceCoverageDesc: string;
     phoneLabels: [string, string];
-  };
-  aiHub: {
-    eyebrow: string;
-    heading: string;
-    subtitle: string;
-    tabChat: string;
-    tabTranslate: string;
-    chat: {
-      title: string;
-      subtitle: string;
-      modeStandard: string;
-      modeFast: string;
-      placeholder: string;
-      send: string;
-      thinking: string;
-      clear: string;
-      welcomeMessage: string;
-      quickPrompts: string[];
-      errorFallback: string;
-    };
-    translate: {
-      title: string;
-      subtitle: string;
-      targetLanguageLabel: string;
-      voiceLabel: string;
-      voiceMirror: string;
-      startButton: string;
-      stopButton: string;
-      connecting: string;
-      listening: string;
-      idle: string;
-      inputHeading: string;
-      outputHeading: string;
-      emptyTranscript: string;
-      micError: string;
-      wsError: string;
-    };
   };
   faqSection: {
     eyebrow: string;

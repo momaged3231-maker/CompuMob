@@ -10,11 +10,6 @@ import {
   normalizePhoneNumber,
   validateConsultationForm,
 } from './contact';
-import {
-  base64Pcm16ToFloat32,
-  float32ToInt16PcmBase64,
-  getLiveTranslateWsUrl,
-} from './audioPcm';
 import { CONTACT_PHONES, SERVICES } from '../data/services';
 import { SUPPORTED_LOCALES } from '../i18n/types';
 import { UI_COPY } from '../i18n/uiCopy';
@@ -31,7 +26,6 @@ test('catalog contains all 8 required services with complete 8-section fields ac
     const copy = UI_COPY[loc.code];
     assert.ok(copy.hero.headline.length > 5, `${loc.code} missing hero headline`);
     assert.ok(copy.mapSection.heading.length > 5, `${loc.code} missing map heading`);
-    assert.ok(copy.aiHub.heading.length > 5, `${loc.code} missing AI hub heading`);
     assert.equal(copy.sectorsSection.sectors.length, 6, `${loc.code} needs 6 sectors`);
 
     const localized = getLocalizedServices(loc.code);
@@ -141,31 +135,4 @@ test('service lookup and sector filtering work accurately', () => {
   const related = getRelatedServices('cctv', 3);
   assert.equal(related.length, 3);
   assert.equal(related.some((s) => s.slug === 'cctv'), false);
-});
-
-test('PCM16 audio encode/decode round-trips cleanly and builds WebSocket URL', () => {
-  const input = new Float32Array([0, 0.5, -0.5, 0.99, -1]);
-  const b64 = float32ToInt16PcmBase64(input);
-  assert.ok(b64.length > 0);
-
-  const decoded = base64Pcm16ToFloat32(b64);
-  assert.equal(decoded.length, input.length);
-  for (let i = 0; i < input.length; i++) {
-    assert.ok(
-      Math.abs(decoded[i] - input[i]) < 0.001,
-      `sample ${i} mismatch: got ${decoded[i]}, expected ${input[i]}`,
-    );
-  }
-
-  const wsHttp = getLiveTranslateWsUrl('http://localhost:3000', 'de', 'Kore');
-  assert.equal(
-    wsHttp,
-    'ws://localhost:3000/api/live-translate?targetLang=de&voice=Kore',
-  );
-
-  const wsHttps = getLiveTranslateWsUrl('https://compumob.example', 'ru', '');
-  assert.equal(
-    wsHttps,
-    'wss://compumob.example/api/live-translate?targetLang=ru',
-  );
 });

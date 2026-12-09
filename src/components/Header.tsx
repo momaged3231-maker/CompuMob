@@ -28,7 +28,6 @@ export function Header({
     { label: copy.nav.home, sectionId: 'top' },
     { label: copy.nav.services, sectionId: 'services' },
     { label: copy.nav.location, sectionId: 'location' },
-    { label: copy.nav.aiHub, sectionId: 'ai-hub' },
     { label: copy.nav.faq, sectionId: 'faq' },
   ];
 
