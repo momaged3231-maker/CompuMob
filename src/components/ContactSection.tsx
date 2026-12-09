@@ -19,6 +19,7 @@ import {
   type ConsultationFormErrors,
   type SavedConsultationRequest,
 } from '../utils/contact';
+import { ScrollReveal } from './MotionPrimitives';
 
 interface ContactSectionProps {
   locale: Locale;
@@ -114,7 +115,7 @@ export function ContactSection({
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
           {/* Direct Contact & WhatsApp Numbers */}
-          <div className="lg:col-span-5 space-y-8">
+          <ScrollReveal className="lg:col-span-5 space-y-8">
             <div className="space-y-3">
               <p className="text-sm font-semibold text-[#0052cc] dark:text-blue-400">
                 {copy.contactSection.eyebrow}
@@ -186,10 +187,10 @@ export function ContactSection({
               </p>
               <p>{copy.contactSection.coverageText}</p>
             </div>
-          </div>
+          </ScrollReveal>
 
           {/* Validated Consultation Form + Persisted Confirmation */}
-          <div className="lg:col-span-7 space-y-6">
+          <ScrollReveal delay={0.09} className="lg:col-span-7 space-y-6">
             <div className="rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 sm:p-8">
               <h3 className="text-xl font-bold text-slate-950 dark:text-white mb-1">
                 {copy.contactSection.formTitle}
@@ -544,7 +545,7 @@ export function ContactSection({
                 </ul>
               </div>
             )}
-          </div>
+          </ScrollReveal>
         </div>
       </div>
     </section>

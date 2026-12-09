@@ -4,12 +4,14 @@
  */
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { MotionConfig } from 'motion/react';
 import { ContactSection } from './components/ContactSection';
 import { FaqAccordion } from './components/FaqAccordion';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
 import { HeroSection } from './components/HeroSection';
 import { LocationMapSection } from './components/LocationMapSection';
+import { ScrollReveal } from './components/MotionPrimitives';
 import { SectorsSection } from './components/SectorsSection';
 import { ServiceDetailPage } from './components/ServiceDetailPage';
 import { ServicesGrid } from './components/ServicesGrid';
@@ -179,6 +181,7 @@ export default function App() {
     : undefined;
 
   return (
+    <MotionConfig reducedMotion="user">
     <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
       <Header
         isDark={isDark}
@@ -244,7 +247,7 @@ export default function App() {
               id="faq"
               className="scroll-mt-20 py-16 lg:py-24 bg-slate-50 dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800"
             >
-              <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+              <ScrollReveal className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="space-y-3 mb-10">
                   <p className="text-sm font-semibold text-[#0052cc] dark:text-blue-400">
                     {copy.faqSection.eyebrow}
@@ -257,7 +260,7 @@ export default function App() {
                   items={copy.faqSection.items}
                   idPrefix={`home-faq-${locale}`}
                 />
-              </div>
+              </ScrollReveal>
             </section>
           </>
         )}
@@ -280,5 +283,6 @@ export default function App() {
         onSelectService={handleSelectService}
       />
     </div>
+    </MotionConfig>
   );
 }

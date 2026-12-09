@@ -13,6 +13,7 @@ import {
 import { CONTACT_PHONES } from '../data/services';
 import type { Locale, UiCopy } from '../i18n/types';
 import { buildWhatsAppUrl } from '../utils/contact';
+import { ScrollReveal } from './MotionPrimitives';
 
 interface LocationMapSectionProps {
   locale: Locale;
@@ -78,7 +79,7 @@ export function LocationMapSection({ locale, copy }: LocationMapSectionProps) {
       className="scroll-mt-20 py-16 lg:py-24 bg-slate-50 dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+        <ScrollReveal className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
           <div className="max-w-2xl space-y-3">
             <p className="text-sm font-semibold text-[#0052cc] dark:text-blue-400">
               {copy.mapSection.eyebrow}
@@ -118,11 +119,11 @@ export function LocationMapSection({ locale, copy }: LocationMapSectionProps) {
               <span>{viewLabels.satellite}</span>
             </button>
           </div>
-        </div>
+        </ScrollReveal>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
           {/* Direct Keyless Embedded Google Map */}
-          <div className="lg:col-span-7 flex">
+          <ScrollReveal className="lg:col-span-7 flex">
             <div className="relative h-[400px] sm:h-[440px] lg:h-full lg:min-h-[540px] w-full rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900">
               <iframe
                 key={`${locale}-${mapView}`}
@@ -134,10 +135,10 @@ export function LocationMapSection({ locale, copy }: LocationMapSectionProps) {
                 className="w-full h-full border-0"
               />
             </div>
-          </div>
+          </ScrollReveal>
 
           {/* Place Details & Direct Directions Column */}
-          <div className="lg:col-span-5 space-y-5">
+          <ScrollReveal delay={0.1} className="lg:col-span-5 space-y-5">
             {/* Compu Mob Location Card */}
             <div className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-4">
               <div className="flex items-start gap-3">
@@ -269,7 +270,7 @@ export function LocationMapSection({ locale, copy }: LocationMapSectionProps) {
                 ))}
               </div>
             </div>
-          </div>
+          </ScrollReveal>
         </div>
       </div>
     </section>

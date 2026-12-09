@@ -2,6 +2,11 @@ import { ArrowLeft, ArrowRight, ShieldCheck } from 'lucide-react';
 import type { ServiceItem } from '../data/services';
 import { getServiceShowcase } from '../i18n/serviceShowcaseData';
 import type { Locale, UiCopy } from '../i18n/types';
+import {
+  ScrollReveal,
+  StaggerContainer,
+  StaggerItem,
+} from './MotionPrimitives';
 import { ServiceIcon } from './ServiceIcon';
 import { ServiceMediaFrame } from './ServiceMediaFrame';
 
@@ -34,7 +39,7 @@ export function ServicesGrid({
       className="scroll-mt-20 py-16 lg:py-24 bg-slate-50 dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+        <ScrollReveal className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
           <div className="max-w-2xl space-y-3">
             <p className="text-sm font-semibold text-[#0052cc] dark:text-blue-400">
               {copy.servicesSection.eyebrow}
@@ -64,11 +69,12 @@ export function ServicesGrid({
               </button>
             </div>
           )}
-        </div>
+        </ScrollReveal>
 
         {/* Balanced Asymmetric 8-Service Visual Grid: 2 marquee services (col-span-3) + 6 structured cards (col-span-2) */}
-        <div
-          data-testid="services-grid"
+        <StaggerContainer
+          testId="services-grid"
+          staggerDelay={0.06}
           className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-6"
         >
           {services.map((service: ServiceItem) => {
@@ -80,10 +86,11 @@ export function ServicesGrid({
             const showcase = getServiceShowcase(locale, service.slug);
 
             return (
-              <article
+              <StaggerItem
                 key={service.slug}
-                data-testid={`service-card-${service.slug}`}
-                className={`${spanClass} group flex flex-col justify-between rounded-xl overflow-hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 transition-all duration-150 hover:border-[#0052cc]/60 dark:hover:border-blue-500/60 ${
+                as="article"
+                testId={`service-card-${service.slug}`}
+                className={`${spanClass} group flex flex-col justify-between rounded-xl overflow-hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 transition-all duration-200 hover:-translate-y-1 hover:shadow-lg hover:shadow-slate-900/5 dark:hover:shadow-black/30 hover:border-[#0052cc]/60 dark:hover:border-blue-500/60 ${
                   isDimmed ? 'opacity-45' : 'opacity-100'
                 }`}
               >
@@ -175,10 +182,10 @@ export function ServicesGrid({
                     {copy.servicesSection.scopeCount(service.includes.length)}
                   </span>
                 </div>
-              </article>
+              </StaggerItem>
             );
           })}
-        </div>
+        </StaggerContainer>
       </div>
     </section>
   );

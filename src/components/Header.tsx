@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { Globe, Menu, X } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
 import { BRAND_ASSETS } from '../data/services';
 import { SUPPORTED_LOCALES, type Locale, type UiCopy } from '../i18n/types';
+import { PRECISION_EASE, ScrollProgressBar } from './MotionPrimitives';
 
 interface HeaderProps {
   isDark: boolean;
@@ -136,37 +138,49 @@ export function Header({
       </div>
 
       {/* Mobile Navigation Drawer */}
-      {mobileMenuOpen && (
-        <div
-          id="mobile-navigation"
-          className="lg:hidden border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 px-4 py-4"
-        >
-          <nav aria-label="Mobile Navigation" className="flex flex-col gap-1">
-            {navItems.map((item) => (
-              <a
-                key={item.sectionId}
-                href={`#${item.sectionId}`}
-                onClick={(e) => {
-                  e.preventDefault();
-                  handleNavClick(item.sectionId);
-                }}
-                className="px-3 py-3 rounded-lg text-base font-medium text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-900 transition-colors"
-              >
-                {item.label}
-              </a>
-            ))}
-            <div className="pt-3 mt-2 border-t border-slate-200 dark:border-slate-800">
-              <button
-                type="button"
-                onClick={handleCtaClick}
-                className="w-full py-3 px-4 rounded-lg text-sm font-semibold text-white bg-[#0052cc] hover:bg-[#003d99] transition-colors cursor-pointer"
-              >
-                {copy.nav.cta}
-              </button>
-            </div>
-          </nav>
-        </div>
-      )}
+      <AnimatePresence initial={false}>
+        {mobileMenuOpen && (
+          <motion.div
+            id="mobile-navigation"
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.26, ease: PRECISION_EASE }}
+            className="lg:hidden overflow-hidden border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950"
+          >
+            <nav
+              aria-label="Mobile Navigation"
+              className="flex flex-col gap-1 px-4 py-4"
+            >
+              {navItems.map((item) => (
+                <a
+                  key={item.sectionId}
+                  href={`#${item.sectionId}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleNavClick(item.sectionId);
+                  }}
+                  className="px-3 py-3 rounded-lg text-base font-medium text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-900 transition-colors"
+                >
+                  {item.label}
+                </a>
+              ))}
+              <div className="pt-3 mt-2 border-t border-slate-200 dark:border-slate-800">
+                <button
+                  type="button"
+                  onClick={handleCtaClick}
+                  className="w-full py-3 px-4 rounded-lg text-sm font-semibold text-white bg-[#0052cc] hover:bg-[#003d99] transition-colors cursor-pointer"
+                >
+                  {copy.nav.cta}
+                </button>
+              </div>
+            </nav>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Precision Scroll Depth Progress Indicator */}
+      <ScrollProgressBar isRtl={locale === 'ar'} />
     </header>
   );
 }

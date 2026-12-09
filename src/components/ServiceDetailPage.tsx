@@ -10,12 +10,21 @@ import {
   ShieldCheck,
   Sparkles,
 } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
 import { CONTACT_PHONES, type ServiceItem } from '../data/services';
 import { getServiceShowcase } from '../i18n/serviceShowcaseData';
 import { getLocalizedRelatedServices } from '../i18n/servicesContent';
 import type { Locale, UiCopy } from '../i18n/types';
 import { buildWhatsAppUrl } from '../utils/contact';
 import { FaqAccordion } from './FaqAccordion';
+import {
+  AnimatedHairline,
+  PRECISION_EASE,
+  ScrollParallaxFrame,
+  ScrollReveal,
+  StaggerContainer,
+  StaggerItem,
+} from './MotionPrimitives';
 import { ServiceIcon } from './ServiceIcon';
 import { ServiceMediaFrame } from './ServiceMediaFrame';
 
@@ -55,7 +64,10 @@ export function ServiceDetailPage({
   }, [service.slug]);
 
   return (
-    <article data-testid={`service-detail-${service.slug}`}>
+    <article
+      key={service.slug}
+      data-testid={`service-detail-${service.slug}`}
+    >
       {/* 1) Cinematic Dark Editorial Hero with Bespoke Photography & Technical Specs Strip */}
       <section className="relative bg-slate-950 text-white border-b border-slate-800 overflow-hidden">
         <div
@@ -65,7 +77,12 @@ export function ServiceDetailPage({
 
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-12 lg:pt-12 lg:pb-16">
           {/* Top Breadcrumb & Back Row */}
-          <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4, ease: PRECISION_EASE }}
+            className="flex flex-wrap items-center justify-between gap-4 mb-8"
+          >
             <nav
               aria-label="Breadcrumb"
               className="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-slate-400"
@@ -91,11 +108,16 @@ export function ServiceDetailPage({
               <BackArrow className="w-4 h-4" aria-hidden="true" />
               <span>{copy.serviceDetail.backHome}</span>
             </button>
-          </div>
+          </motion.div>
 
           {/* 12-Col Editorial Split */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-            <div className="lg:col-span-6 space-y-5">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.55, delay: 0.05, ease: PRECISION_EASE }}
+              className="lg:col-span-6 space-y-5"
+            >
               {/* Unboxed Metadata Line (Zero-Pill Discipline) */}
               <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-xs sm:text-sm text-slate-300">
                 <span className="w-9 h-9 rounded-lg bg-slate-900 border border-slate-700/80 text-blue-400 flex items-center justify-center shrink-0">
@@ -147,7 +169,7 @@ export function ServiceDetailPage({
                 <button
                   type="button"
                   onClick={() => onRequestServiceConsultation(service.title)}
-                  className="inline-flex items-center justify-center px-6 py-3.5 text-sm sm:text-base font-semibold text-white bg-[#0052cc] hover:bg-blue-600 rounded-lg transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 focus-visible:ring-blue-500"
+                  className="inline-flex items-center justify-center px-6 py-3.5 text-sm sm:text-base font-semibold text-white bg-[#0052cc] hover:bg-blue-600 rounded-lg transition-all duration-150 hover:-translate-y-0.5 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 focus-visible:ring-blue-500"
                 >
                   {service.ctaButtonLabel}
                 </button>
@@ -159,16 +181,16 @@ export function ServiceDetailPage({
                   )}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-2 px-6 py-3.5 text-sm sm:text-base font-semibold text-white bg-emerald-700 hover:bg-emerald-600 rounded-lg transition-colors duration-150 whitespace-nowrap shrink-0"
+                  className="inline-flex items-center justify-center gap-2 px-6 py-3.5 text-sm sm:text-base font-semibold text-white bg-emerald-700 hover:bg-emerald-600 rounded-lg transition-all duration-150 hover:-translate-y-0.5 whitespace-nowrap shrink-0"
                 >
                   <MessageCircle className="w-4 h-4" aria-hidden="true" />
                   <span>{copy.serviceDetail.whatsappDirect}</span>
                 </a>
               </div>
-            </div>
+            </motion.div>
 
-            {/* Right/End Visual Media Showcase */}
-            <div className="lg:col-span-6">
+            {/* Right/End Visual Media Showcase with subtle scroll parallax */}
+            <ScrollParallaxFrame className="lg:col-span-6">
               <ServiceMediaFrame
                 slug={service.slug}
                 alt={service.pageHeadline}
@@ -176,16 +198,17 @@ export function ServiceDetailPage({
                 caption={showcase.mediaCaption}
                 partnerLabel={service.partnerLabel}
               />
-            </div>
+            </ScrollParallaxFrame>
           </div>
 
           {/* 3-Column Quantified Technical Specs Strip (Hairline Grid, Zero Pills) */}
-          <div
-            data-testid="service-specs-strip"
+          <StaggerContainer
+            testId="service-specs-strip"
+            staggerDelay={0.08}
             className="mt-10 grid grid-cols-1 sm:grid-cols-3 gap-px bg-slate-800/80 border border-slate-800 rounded-xl overflow-hidden"
           >
             {showcase.specs.map((spec) => (
-              <div
+              <StaggerItem
                 key={spec.value}
                 className="bg-slate-900/85 px-6 py-5 flex flex-col justify-between gap-1"
               >
@@ -198,9 +221,9 @@ export function ServiceDetailPage({
                 <span className="text-xs sm:text-sm text-slate-400">
                   {spec.label}
                 </span>
-              </div>
+              </StaggerItem>
             ))}
-          </div>
+          </StaggerContainer>
         </div>
       </section>
 
@@ -247,7 +270,7 @@ export function ServiceDetailPage({
         className="py-14 lg:py-20 bg-slate-50 dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+          <ScrollReveal className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
             <div className="max-w-2xl space-y-2.5">
               <p className="text-sm font-semibold text-[#0052cc] dark:text-blue-400">
                 {copy.serviceDetail.scenariosEyebrow}
@@ -287,100 +310,115 @@ export function ServiceDetailPage({
                 );
               })}
             </div>
-          </div>
+          </ScrollReveal>
 
-          {/* Active Scenario Panel */}
-          <div
-            role="tabpanel"
-            data-testid={`scenario-panel-${activeScenario.id}`}
-            className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch"
-          >
-            <div className="lg:col-span-7 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-7 sm:p-8 flex flex-col justify-between gap-6">
-              <div className="space-y-3">
-                <p className="text-xs font-bold uppercase tracking-wider text-[#0052cc] dark:text-blue-400">
-                  {activeScenario.tabLabel}
-                </p>
-                <h3 className="text-xl sm:text-2xl font-extrabold text-slate-950 dark:text-white leading-snug">
-                  {activeScenario.headline}
-                </h3>
-                <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
-                  {activeScenario.summary}
-                </p>
-              </div>
+          {/* Active Scenario Panel with smooth tab crossfade */}
+          <ScrollReveal delay={0.06}>
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={activeScenario.id}
+                role="tabpanel"
+                data-testid={`scenario-panel-${activeScenario.id}`}
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.26, ease: PRECISION_EASE }}
+                className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch"
+              >
+                <div className="lg:col-span-7 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-7 sm:p-8 flex flex-col justify-between gap-6">
+                  <div className="space-y-3">
+                    <p className="text-xs font-bold uppercase tracking-wider text-[#0052cc] dark:text-blue-400">
+                      {activeScenario.tabLabel}
+                    </p>
+                    <h3 className="text-xl sm:text-2xl font-extrabold text-slate-950 dark:text-white leading-snug">
+                      {activeScenario.headline}
+                    </h3>
+                    <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+                      {activeScenario.summary}
+                    </p>
+                  </div>
 
-              <div className="space-y-3 pt-4 border-t border-slate-100 dark:border-slate-800">
-                <p className="text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-200">
-                  {copy.serviceDetail.includedSetupLabel}
-                </p>
-                <ul className="space-y-3">
-                  {activeScenario.setupItems.map((item) => (
-                    <li key={item} className="flex items-start gap-2.5">
-                      <CheckCircle2
-                        className="w-5 h-5 text-[#0052cc] dark:text-blue-400 shrink-0 mt-0.5"
+                  <div className="space-y-3 pt-4 border-t border-slate-100 dark:border-slate-800">
+                    <p className="text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-200">
+                      {copy.serviceDetail.includedSetupLabel}
+                    </p>
+                    <ul className="space-y-3">
+                      {activeScenario.setupItems.map((item) => (
+                        <li key={item} className="flex items-start gap-2.5">
+                          <CheckCircle2
+                            className="w-5 h-5 text-[#0052cc] dark:text-blue-400 shrink-0 mt-0.5"
+                            aria-hidden="true"
+                          />
+                          <span className="text-sm sm:text-base text-slate-700 dark:text-slate-200 leading-relaxed">
+                            {item}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+
+                <div className="lg:col-span-5 rounded-xl bg-slate-950 dark:bg-black border border-slate-800 p-7 sm:p-8 text-white flex flex-col justify-between gap-6">
+                  <div className="space-y-5">
+                    <div className="flex items-center justify-between gap-3 pb-4 border-b border-slate-800">
+                      <span className="text-xs font-semibold text-slate-400">
+                        {copy.serviceDetail.estimatedTimeLabel}
+                      </span>
+                      <span className="inline-flex items-center gap-1.5 text-sm font-bold text-blue-300 tabular-nums">
+                        <Clock
+                          className="w-4 h-4 text-blue-400"
+                          aria-hidden="true"
+                        />
+                        <span>{activeScenario.deliveryTime}</span>
+                      </span>
+                    </div>
+
+                    <div className="space-y-2">
+                      <p className="text-xs font-semibold text-blue-400">
+                        {copy.serviceDetail.ctaEyebrow}
+                      </p>
+                      <p className="text-lg font-bold text-white leading-snug">
+                        {service.ctaTitle}
+                      </p>
+                      <p className="text-sm text-slate-300 leading-relaxed">
+                        {service.ctaSubtitle}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="space-y-3">
+                    <a
+                      href={buildWhatsAppUrl(
+                        CONTACT_PHONES[0].international,
+                        activeScenario.whatsappMessage,
+                      )}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 text-sm font-semibold text-white bg-emerald-700 hover:bg-emerald-600 rounded-lg transition-colors"
+                    >
+                      <MessageCircle
+                        className="w-4 h-4 shrink-0"
                         aria-hidden="true"
                       />
-                      <span className="text-sm sm:text-base text-slate-700 dark:text-slate-200 leading-relaxed">
-                        {item}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
+                      <span>{copy.serviceDetail.askScenarioWhatsapp}</span>
+                    </a>
 
-            <div className="lg:col-span-5 rounded-xl bg-slate-950 dark:bg-black border border-slate-800 p-7 sm:p-8 text-white flex flex-col justify-between gap-6">
-              <div className="space-y-5">
-                <div className="flex items-center justify-between gap-3 pb-4 border-b border-slate-800">
-                  <span className="text-xs font-semibold text-slate-400">
-                    {copy.serviceDetail.estimatedTimeLabel}
-                  </span>
-                  <span className="inline-flex items-center gap-1.5 text-sm font-bold text-blue-300 tabular-nums">
-                    <Clock className="w-4 h-4 text-blue-400" aria-hidden="true" />
-                    <span>{activeScenario.deliveryTime}</span>
-                  </span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onRequestServiceConsultation(
+                          `${service.title} — ${activeScenario.tabLabel}`,
+                        )
+                      }
+                      className="w-full inline-flex items-center justify-center px-5 py-3 text-sm font-semibold text-white bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg transition-colors cursor-pointer"
+                    >
+                      {service.ctaButtonLabel}
+                    </button>
+                  </div>
                 </div>
-
-                <div className="space-y-2">
-                  <p className="text-xs font-semibold text-blue-400">
-                    {copy.serviceDetail.ctaEyebrow}
-                  </p>
-                  <p className="text-lg font-bold text-white leading-snug">
-                    {service.ctaTitle}
-                  </p>
-                  <p className="text-sm text-slate-300 leading-relaxed">
-                    {service.ctaSubtitle}
-                  </p>
-                </div>
-              </div>
-
-              <div className="space-y-3">
-                <a
-                  href={buildWhatsAppUrl(
-                    CONTACT_PHONES[0].international,
-                    activeScenario.whatsappMessage,
-                  )}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 text-sm font-semibold text-white bg-emerald-700 hover:bg-emerald-600 rounded-lg transition-colors"
-                >
-                  <MessageCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
-                  <span>{copy.serviceDetail.askScenarioWhatsapp}</span>
-                </a>
-
-                <button
-                  type="button"
-                  onClick={() =>
-                    onRequestServiceConsultation(
-                      `${service.title} — ${activeScenario.tabLabel}`,
-                    )
-                  }
-                  className="w-full inline-flex items-center justify-center px-5 py-3 text-sm font-semibold text-white bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg transition-colors cursor-pointer"
-                >
-                  {service.ctaButtonLabel}
-                </button>
-              </div>
-            </div>
-          </div>
+              </motion.div>
+            </AnimatePresence>
+          </ScrollReveal>
         </div>
       </section>
 
@@ -389,7 +427,7 @@ export function ServiceDetailPage({
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
           {/* Before vs After Contrast */}
           <div className="space-y-6">
-            <div className="max-w-3xl space-y-2">
+            <ScrollReveal className="max-w-3xl space-y-2">
               <p className="text-sm font-semibold text-[#0052cc] dark:text-blue-400">
                 {copy.serviceDetail.problemEyebrow}
               </p>
@@ -399,10 +437,13 @@ export function ServiceDetailPage({
               <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
                 {service.problemStatement}
               </p>
-            </div>
+            </ScrollReveal>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-              <div className="rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 sm:p-7 space-y-3">
+            <StaggerContainer
+              staggerDelay={0.1}
+              className="grid grid-cols-1 md:grid-cols-2 gap-5"
+            >
+              <StaggerItem className="rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 sm:p-7 space-y-3">
                 <div className="flex items-center gap-2.5 text-amber-700 dark:text-amber-400">
                   <AlertTriangle className="w-5 h-5 shrink-0" aria-hidden="true" />
                   <span className="text-sm font-bold">
@@ -412,9 +453,9 @@ export function ServiceDetailPage({
                 <p className="text-sm sm:text-base text-slate-700 dark:text-slate-300 leading-relaxed">
                   {showcase.beforePoint}
                 </p>
-              </div>
+              </StaggerItem>
 
-              <div className="rounded-xl bg-slate-950 dark:bg-slate-900 border border-slate-800 dark:border-blue-500/40 p-6 sm:p-7 space-y-3 text-white">
+              <StaggerItem className="rounded-xl bg-slate-950 dark:bg-slate-900 border border-slate-800 dark:border-blue-500/40 p-6 sm:p-7 space-y-3 text-white">
                 <div className="flex items-center gap-2.5 text-blue-400">
                   <Sparkles className="w-5 h-5 shrink-0" aria-hidden="true" />
                   <span className="text-sm font-bold">
@@ -424,24 +465,27 @@ export function ServiceDetailPage({
                 <p className="text-sm sm:text-base text-slate-200 leading-relaxed">
                   {showcase.afterPoint}
                 </p>
-              </div>
-            </div>
+              </StaggerItem>
+            </StaggerContainer>
           </div>
 
           {/* Scope of Work — Clean 2x2 Numbered Grid */}
           <div className="space-y-6 pt-6 border-t border-slate-200 dark:border-slate-800">
-            <div className="max-w-2xl space-y-2">
+            <ScrollReveal className="max-w-2xl space-y-2">
               <p className="text-sm font-semibold text-[#0052cc] dark:text-blue-400">
                 {copy.serviceDetail.scopeEyebrow}
               </p>
               <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-950 dark:text-white">
                 {copy.serviceDetail.scopeHeading(service.shortTitle)}
               </h2>
-            </div>
+            </ScrollReveal>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <StaggerContainer
+              staggerDelay={0.07}
+              className="grid grid-cols-1 md:grid-cols-2 gap-5"
+            >
               {service.includes.map((point, idx) => (
-                <div
+                <StaggerItem
                   key={point}
                   className="rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 flex items-start gap-4"
                 >
@@ -454,9 +498,9 @@ export function ServiceDetailPage({
                   <p className="text-sm sm:text-base text-slate-700 dark:text-slate-200 leading-relaxed pt-1">
                     {point}
                   </p>
-                </div>
+                </StaggerItem>
               ))}
-            </div>
+            </StaggerContainer>
           </div>
         </div>
       </section>
@@ -464,20 +508,30 @@ export function ServiceDetailPage({
       {/* 5) How We Execute It */}
       <section className="py-14 lg:py-20 bg-slate-50 dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-2xl space-y-2 mb-10">
+          <ScrollReveal className="max-w-2xl space-y-2 mb-8">
             <p className="text-sm font-semibold text-[#0052cc] dark:text-blue-400">
               {copy.serviceDetail.stepsEyebrow}
             </p>
             <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-950 dark:text-white">
               {copy.serviceDetail.stepsHeading}
             </h2>
-          </div>
+          </ScrollReveal>
 
-          <ol className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <AnimatedHairline
+            isRtl={isRtl}
+            className="hidden lg:block h-px w-full bg-gradient-to-r from-[#0052cc]/60 via-blue-400/50 to-slate-200 dark:to-slate-800 mb-6"
+          />
+
+          <StaggerContainer
+            as="ol"
+            staggerDelay={0.09}
+            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"
+          >
             {service.executionSteps.map((step) => (
-              <li
+              <StaggerItem
                 key={step.number}
-                className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-3"
+                as="li"
+                className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-3 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0052cc]/50 dark:hover:border-blue-500/50"
               >
                 <span
                   dir="ltr"
@@ -491,16 +545,16 @@ export function ServiceDetailPage({
                 <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
                   {step.description}
                 </p>
-              </li>
+              </StaggerItem>
             ))}
-          </ol>
+          </StaggerContainer>
         </div>
       </section>
 
       {/* 6 & 7) Why Us for This Service + Service FAQs */}
       <section className="py-14 lg:py-20 bg-white dark:bg-slate-900/40 border-b border-slate-200 dark:border-slate-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-          <div className="lg:col-span-5 space-y-5">
+          <ScrollReveal className="lg:col-span-5 space-y-5">
             <div className="space-y-2">
               <p className="text-sm font-semibold text-[#0052cc] dark:text-blue-400">
                 {copy.serviceDetail.whyEyebrow}
@@ -524,9 +578,9 @@ export function ServiceDetailPage({
                 </li>
               ))}
             </ul>
-          </div>
+          </ScrollReveal>
 
-          <div className="lg:col-span-7 space-y-5">
+          <ScrollReveal delay={0.09} className="lg:col-span-7 space-y-5">
             <div className="space-y-2">
               <p className="text-sm font-semibold text-[#0052cc] dark:text-blue-400">
                 {copy.serviceDetail.faqEyebrow}
@@ -536,80 +590,82 @@ export function ServiceDetailPage({
               </h2>
             </div>
             <FaqAccordion items={service.faqs} idPrefix={`faq-${service.slug}`} />
-          </div>
+          </ScrollReveal>
         </div>
       </section>
 
       {/* 8) Dedicated Service CTA + Visual Related Services */}
       <section className="py-14 lg:py-20 bg-slate-50 dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="rounded-xl bg-slate-950 dark:bg-black border border-slate-800 p-8 sm:p-10 lg:p-12 text-white grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-            <div className="lg:col-span-7 space-y-3">
-              <p className="text-sm font-semibold text-blue-400">
-                {copy.serviceDetail.ctaEyebrow}
-              </p>
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-white leading-snug">
-                {service.ctaTitle}
-              </h2>
-              <p className="text-sm sm:text-base text-slate-300 leading-relaxed max-w-2xl">
-                {service.ctaSubtitle}
-              </p>
-            </div>
-
-            <div className="lg:col-span-5 flex flex-col gap-3">
-              <button
-                type="button"
-                onClick={() => onRequestServiceConsultation(service.title)}
-                className="w-full inline-flex items-center justify-center px-6 py-3.5 text-sm sm:text-base font-semibold text-white bg-[#0052cc] hover:bg-blue-600 rounded-lg transition-colors cursor-pointer"
-              >
-                {service.ctaButtonLabel}
-              </button>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                {CONTACT_PHONES.map((contact) => (
-                  <a
-                    key={contact.display}
-                    href={buildWhatsAppUrl(
-                      contact.international,
-                      service.whatsappPrefill,
-                    )}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-lg text-xs sm:text-sm font-semibold bg-emerald-700 hover:bg-emerald-600 text-white transition-colors whitespace-nowrap"
-                  >
-                    <MessageCircle
-                      className="w-4 h-4 shrink-0"
-                      aria-hidden="true"
-                    />
-                    <span dir="ltr" className="tabular-nums">
-                      {contact.display}
-                    </span>
-                  </a>
-                ))}
+          <ScrollReveal>
+            <div className="rounded-xl bg-slate-950 dark:bg-black border border-slate-800 p-8 sm:p-10 lg:p-12 text-white grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+              <div className="lg:col-span-7 space-y-3">
+                <p className="text-sm font-semibold text-blue-400">
+                  {copy.serviceDetail.ctaEyebrow}
+                </p>
+                <h2 className="text-2xl sm:text-3xl font-extrabold text-white leading-snug">
+                  {service.ctaTitle}
+                </h2>
+                <p className="text-sm sm:text-base text-slate-300 leading-relaxed max-w-2xl">
+                  {service.ctaSubtitle}
+                </p>
               </div>
 
-              <div className="pt-1 flex items-center justify-center gap-5 text-xs text-slate-400">
-                {CONTACT_PHONES.map((contact) => (
-                  <a
-                    key={contact.display}
-                    href={`tel:${contact.display}`}
-                    dir="ltr"
-                    className="inline-flex items-center gap-1.5 tabular-nums hover:text-white transition-colors"
-                  >
-                    <Phone
-                      className="w-3.5 h-3.5 text-blue-400"
-                      aria-hidden="true"
-                    />
-                    <span>{contact.display}</span>
-                  </a>
-                ))}
+              <div className="lg:col-span-5 flex flex-col gap-3">
+                <button
+                  type="button"
+                  onClick={() => onRequestServiceConsultation(service.title)}
+                  className="w-full inline-flex items-center justify-center px-6 py-3.5 text-sm sm:text-base font-semibold text-white bg-[#0052cc] hover:bg-blue-600 rounded-lg transition-colors cursor-pointer"
+                >
+                  {service.ctaButtonLabel}
+                </button>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  {CONTACT_PHONES.map((contact) => (
+                    <a
+                      key={contact.display}
+                      href={buildWhatsAppUrl(
+                        contact.international,
+                        service.whatsappPrefill,
+                      )}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-lg text-xs sm:text-sm font-semibold bg-emerald-700 hover:bg-emerald-600 text-white transition-colors whitespace-nowrap"
+                    >
+                      <MessageCircle
+                        className="w-4 h-4 shrink-0"
+                        aria-hidden="true"
+                      />
+                      <span dir="ltr" className="tabular-nums">
+                        {contact.display}
+                      </span>
+                    </a>
+                  ))}
+                </div>
+
+                <div className="pt-1 flex items-center justify-center gap-5 text-xs text-slate-400">
+                  {CONTACT_PHONES.map((contact) => (
+                    <a
+                      key={contact.display}
+                      href={`tel:${contact.display}`}
+                      dir="ltr"
+                      className="inline-flex items-center gap-1.5 tabular-nums hover:text-white transition-colors"
+                    >
+                      <Phone
+                        className="w-3.5 h-3.5 text-blue-400"
+                        aria-hidden="true"
+                      />
+                      <span>{contact.display}</span>
+                    </a>
+                  ))}
+                </div>
               </div>
             </div>
-          </div>
+          </ScrollReveal>
 
           {/* Visual Related Services */}
           <div className="mt-14 space-y-6">
-            <div className="flex items-center justify-between gap-4">
+            <ScrollReveal className="flex items-center justify-between gap-4">
               <h2 className="text-xl sm:text-2xl font-bold text-slate-950 dark:text-white">
                 {copy.serviceDetail.relatedHeading}
               </h2>
@@ -620,13 +676,17 @@ export function ServiceDetailPage({
               >
                 {copy.serviceDetail.allServicesBtn(allServices.length)}
               </button>
-            </div>
+            </ScrollReveal>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <StaggerContainer
+              staggerDelay={0.08}
+              className="grid grid-cols-1 md:grid-cols-3 gap-6"
+            >
               {relatedServices.map((item) => (
-                <article
+                <StaggerItem
                   key={item.slug}
-                  className="group rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden flex flex-col justify-between transition-colors hover:border-[#0052cc]/60 dark:hover:border-blue-500/60"
+                  as="article"
+                  className="group rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden flex flex-col justify-between transition-all duration-200 hover:-translate-y-1 hover:shadow-lg hover:shadow-slate-900/5 dark:hover:shadow-black/30 hover:border-[#0052cc]/60 dark:hover:border-blue-500/60"
                 >
                   <button
                     type="button"
@@ -671,9 +731,9 @@ export function ServiceDetailPage({
                       <ForwardArrow className="w-4 h-4" aria-hidden="true" />
                     </button>
                   </div>
-                </article>
+                </StaggerItem>
               ))}
-            </div>
+            </StaggerContainer>
           </div>
         </div>
       </section>

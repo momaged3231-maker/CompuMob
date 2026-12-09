@@ -1,4 +1,10 @@
 import type { UiCopy } from '../i18n/types';
+import {
+  AnimatedHairline,
+  ScrollReveal,
+  StaggerContainer,
+  StaggerItem,
+} from './MotionPrimitives';
 
 interface WhyAndProcessSectionProps {
   copy: UiCopy;
@@ -14,7 +20,7 @@ export function WhyAndProcessSection({ copy }: WhyAndProcessSectionProps) {
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
-            <div className="lg:col-span-4 space-y-4">
+            <ScrollReveal className="lg:col-span-4 space-y-4">
               <p className="text-sm font-semibold text-[#0052cc] dark:text-blue-400">
                 {copy.whySection.eyebrow}
               </p>
@@ -24,11 +30,14 @@ export function WhyAndProcessSection({ copy }: WhyAndProcessSectionProps) {
               <p className="text-base text-slate-600 dark:text-slate-400 leading-relaxed">
                 {copy.whySection.subtitle}
               </p>
-            </div>
+            </ScrollReveal>
 
-            <div className="lg:col-span-8 divide-y divide-slate-200 dark:divide-slate-800 border-t border-b border-slate-200 dark:border-slate-800">
+            <StaggerContainer
+              staggerDelay={0.07}
+              className="lg:col-span-8 divide-y divide-slate-200 dark:divide-slate-800 border-t border-b border-slate-200 dark:border-slate-800"
+            >
               {copy.whySection.items.map((item) => (
-                <div
+                <StaggerItem
                   key={item.number}
                   className="py-5 sm:py-6 grid grid-cols-1 sm:grid-cols-12 gap-3 sm:gap-6 items-baseline"
                 >
@@ -46,9 +55,9 @@ export function WhyAndProcessSection({ copy }: WhyAndProcessSectionProps) {
                   <p className="sm:col-span-7 text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
                     {item.description}
                   </p>
-                </div>
+                </StaggerItem>
               ))}
-            </div>
+            </StaggerContainer>
           </div>
         </div>
       </section>
@@ -59,20 +68,28 @@ export function WhyAndProcessSection({ copy }: WhyAndProcessSectionProps) {
         className="scroll-mt-20 py-16 lg:py-24 bg-slate-50 dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-2xl space-y-3 mb-12">
+          <ScrollReveal className="max-w-2xl space-y-3 mb-8">
             <p className="text-sm font-semibold text-[#0052cc] dark:text-blue-400">
               {copy.processSection.eyebrow}
             </p>
             <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-950 dark:text-white tracking-tight">
               {copy.processSection.heading}
             </h2>
-          </div>
+          </ScrollReveal>
 
-          <ol className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-6">
+          {/* Progressive Architectural Step Line */}
+          <AnimatedHairline className="hidden lg:block h-px w-full bg-gradient-to-r from-[#0052cc]/60 via-blue-400/50 to-slate-200 dark:to-slate-800 mb-6" />
+
+          <StaggerContainer
+            as="ol"
+            staggerDelay={0.09}
+            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-6"
+          >
             {copy.processSection.steps.map((step) => (
-              <li
+              <StaggerItem
                 key={step.number}
-                className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 flex flex-col justify-between gap-4"
+                as="li"
+                className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 flex flex-col justify-between gap-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0052cc]/50 dark:hover:border-blue-500/50"
               >
                 <div className="space-y-3">
                   <span className="inline-block text-2xl font-extrabold tabular-nums text-[#0052cc] dark:text-blue-400">
@@ -85,9 +102,9 @@ export function WhyAndProcessSection({ copy }: WhyAndProcessSectionProps) {
                     {step.description}
                   </p>
                 </div>
-              </li>
+              </StaggerItem>
             ))}
-          </ol>
+          </StaggerContainer>
         </div>
       </section>
     </>
