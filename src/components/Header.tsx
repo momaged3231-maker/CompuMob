@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Globe, Menu, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { BRAND_ASSETS } from '../data/services';
+import { PORTFOLIO_UI } from '../data/projects';
 import { SUPPORTED_LOCALES, type Locale, type UiCopy } from '../i18n/types';
 import { PRECISION_EASE, ScrollProgressBar } from './MotionPrimitives';
 
@@ -9,9 +10,10 @@ interface HeaderProps {
   isDark: boolean;
   locale: Locale;
   copy: UiCopy;
-  activeRoute: 'home' | 'service';
+  activeRoute: 'home' | 'service' | 'projects';
   onChangeLocale: (locale: Locale) => void;
   onNavigateHome: (sectionId?: string) => void;
+  onOpenProjects: () => void;
   onRequestConsultation: () => void;
 }
 
@@ -22,20 +24,36 @@ export function Header({
   activeRoute,
   onChangeLocale,
   onNavigateHome,
+  onOpenProjects,
   onRequestConsultation,
 }: HeaderProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  const navItems = [
-    { label: copy.nav.home, sectionId: 'top' },
-    { label: copy.nav.services, sectionId: 'services' },
-    { label: copy.nav.location, sectionId: 'location' },
-    { label: copy.nav.faq, sectionId: 'faq' },
+  const navItems: {
+    id: string;
+    label: string;
+    href: string;
+    isProjects?: boolean;
+  }[] = [
+    { id: 'top', label: copy.nav.home, href: '#top' },
+    { id: 'services', label: copy.nav.services, href: '#services' },
+    {
+      id: 'projects',
+      label: PORTFOLIO_UI[locale].navLabel,
+      href: '#/projects',
+      isProjects: true,
+    },
+    { id: 'location', label: copy.nav.location, href: '#location' },
+    { id: 'faq', label: copy.nav.faq, href: '#faq' },
   ];
 
-  const handleNavClick = (sectionId: string) => {
+  const handleNavClick = (item: (typeof navItems)[number]) => {
     setMobileMenuOpen(false);
-    onNavigateHome(sectionId);
+    if (item.isProjects) {
+      onOpenProjects();
+      return;
+    }
+    onNavigateHome(item.id);
   };
 
   const handleCtaClick = () => {
@@ -51,7 +69,8 @@ export function Header({
           href="#top"
           onClick={(e) => {
             e.preventDefault();
-            handleNavClick('top');
+            setMobileMenuOpen(false);
+            onNavigateHome('top');
           }}
           aria-label={`Compu Mob — ${copy.nav.home}`}
           className="flex items-center shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 rounded-md"
@@ -69,24 +88,30 @@ export function Header({
           aria-label="Primary Navigation"
           className="hidden lg:flex items-center gap-5 xl:gap-7 text-sm font-medium text-slate-600 dark:text-slate-300"
         >
-          {navItems.map((item) => (
-            <a
-              key={item.sectionId}
-              href={`#${item.sectionId}`}
-              onClick={(e) => {
-                e.preventDefault();
-                handleNavClick(item.sectionId);
-              }}
-              aria-current={
-                activeRoute === 'home' && item.sectionId === 'top'
-                  ? 'page'
-                  : undefined
-              }
-              className="whitespace-nowrap shrink-0 py-1 border-b-2 border-transparent hover:border-blue-600 hover:text-slate-950 dark:hover:text-white transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 rounded-xs"
-            >
-              {item.label}
-            </a>
-          ))}
+          {navItems.map((item) => {
+            const isCurrent =
+              (activeRoute === 'home' && item.id === 'top') ||
+              (activeRoute === 'projects' && item.isProjects);
+            return (
+              <a
+                key={item.id}
+                href={item.href}
+                data-testid={`nav-link-${item.id}`}
+                onClick={(e) => {
+                  e.preventDefault();
+                  handleNavClick(item);
+                }}
+                aria-current={isCurrent ? 'page' : undefined}
+                className={`whitespace-nowrap shrink-0 py-1 border-b-2 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 rounded-xs ${
+                  isCurrent
+                    ? 'border-[#0052cc] text-slate-950 dark:text-white font-semibold'
+                    : 'border-transparent hover:border-blue-600 hover:text-slate-950 dark:hover:text-white'
+                }`}
+              >
+                {item.label}
+              </a>
+            );
+          })}
         </nav>
 
         {/* Zone 3: Language Switcher + Primary Action + Mobile Menu Trigger */}
@@ -154,11 +179,11 @@ export function Header({
             >
               {navItems.map((item) => (
                 <a
-                  key={item.sectionId}
-                  href={`#${item.sectionId}`}
+                  key={item.id}
+                  href={item.href}
                   onClick={(e) => {
                     e.preventDefault();
-                    handleNavClick(item.sectionId);
+                    handleNavClick(item);
                   }}
                   className="px-3 py-3 rounded-lg text-base font-medium text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-900 transition-colors"
                 >

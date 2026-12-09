@@ -18,6 +18,17 @@ import {
   getLocalizedServices,
 } from '../i18n/servicesContent';
 import { getServiceShowcase } from '../i18n/serviceShowcaseData';
+import {
+  filterProjectsByCategory,
+  getLocalizedProjects,
+  PORTFOLIO_UI,
+} from '../data/projects';
+import {
+  COMPUMOB_MAPS_PROFILE,
+  filterGoogleReviews,
+  getLocalizedGoogleReviews,
+  GOOGLE_REVIEWS_UI,
+} from '../data/googleReviews';
 
 test('catalog contains all 8 required services with complete 8-section fields across all 5 languages', () => {
   assert.equal(SERVICES.length, 8);
@@ -154,4 +165,43 @@ test('service lookup and sector filtering work accurately', () => {
   const related = getRelatedServices('cctv', 3);
   assert.equal(related.length, 3);
   assert.equal(related.some((s) => s.slug === 'cctv'), false);
+});
+
+test('portfolio projects catalog has 8 complete projects with multi-photo galleries across all 5 languages', () => {
+  for (const loc of SUPPORTED_LOCALES) {
+    assert.ok(PORTFOLIO_UI[loc.code].navLabel.length > 0);
+    const projects = getLocalizedProjects(loc.code);
+    assert.equal(projects.length, 8, `${loc.code} must have 8 portfolio projects`);
+
+    for (const project of projects) {
+      assert.ok(project.title.length > 5);
+      assert.ok(project.photos.length >= 2, `${project.id} needs >= 2 gallery photos`);
+      assert.ok(
+        getServiceBySlug(project.serviceSlug),
+        `${project.id} references invalid serviceSlug ${project.serviceSlug}`,
+      );
+      for (const photo of project.photos) {
+        assert.ok(photo.src.startsWith('/src/assets/images/'));
+      }
+    }
+
+    const cctvProjects = filterProjectsByCategory(projects, 'cctv');
+    assert.equal(cctvProjects.length, 2);
+    assert.equal(filterProjectsByCategory(projects, 'all').length, 8);
+  }
+});
+
+test('Google Maps profile and customer reviews are valid and filterable across all 5 languages', () => {
+  assert.equal(COMPUMOB_MAPS_PROFILE.rating, 4.5);
+  assert.ok(COMPUMOB_MAPS_PROFILE.totalReviews >= 38);
+  assert.ok(COMPUMOB_MAPS_PROFILE.mapsPlaceUrl.includes('google.com/maps/place/Compu+Mob'));
+
+  for (const loc of SUPPORTED_LOCALES) {
+    assert.ok(GOOGLE_REVIEWS_UI[loc.code].heading.includes('4.5'));
+    const reviews = getLocalizedGoogleReviews(loc.code);
+    assert.equal(reviews.length, 6, `${loc.code} must have 6 customer reviews`);
+    const installReviews = filterGoogleReviews(reviews, 'installations');
+    const supportReviews = filterGoogleReviews(reviews, 'support');
+    assert.equal(installReviews.length + supportReviews.length, reviews.length);
+  }
 });

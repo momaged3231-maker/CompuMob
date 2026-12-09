@@ -8,10 +8,13 @@ import { MotionConfig } from 'motion/react';
 import { ContactSection } from './components/ContactSection';
 import { FaqAccordion } from './components/FaqAccordion';
 import { Footer } from './components/Footer';
+import { GoogleReviewsSection } from './components/GoogleReviewsSection';
 import { Header } from './components/Header';
 import { HeroSection } from './components/HeroSection';
 import { LocationMapSection } from './components/LocationMapSection';
 import { ScrollReveal } from './components/MotionPrimitives';
+import { PortfolioPreviewSection } from './components/PortfolioPreviewSection';
+import { ProjectsPage } from './components/ProjectsPage';
 import { SectorsSection } from './components/SectorsSection';
 import { ServiceDetailPage } from './components/ServiceDetailPage';
 import { ServicesGrid } from './components/ServicesGrid';
@@ -29,6 +32,11 @@ import { getServiceBySlug } from './utils/contact';
 const THEME_STORAGE_KEY = 'compumob_theme_v1';
 const LOCALE_STORAGE_KEY = 'compumob_lang_v1';
 
+type AppRouteState =
+  | { view: 'home' }
+  | { view: 'service'; slug: string }
+  | { view: 'projects'; projectId?: string | null };
+
 function parseStoredLocale(): Locale {
   if (typeof window === 'undefined') return 'ar';
   try {
@@ -42,21 +50,25 @@ function parseStoredLocale(): Locale {
   return 'ar';
 }
 
-function parseHashServiceSlug(): string | null {
-  if (typeof window === 'undefined') return null;
+function parseHashRoute(): AppRouteState {
+  if (typeof window === 'undefined') return { view: 'home' };
   const hash = window.location.hash;
   if (hash.startsWith('#/service/')) {
     const slug = hash.replace('#/service/', '').trim();
-    return getServiceBySlug(slug) ? slug : null;
+    return getServiceBySlug(slug) ? { view: 'service', slug } : { view: 'home' };
   }
-  return null;
+  if (hash === '#/projects' || hash.startsWith('#/projects/')) {
+    const projectId = hash.startsWith('#/projects/')
+      ? hash.replace('#/projects/', '').trim() || null
+      : null;
+    return { view: 'projects', projectId };
+  }
+  return { view: 'home' };
 }
 
 export default function App() {
   const [locale, setLocale] = useState<Locale>(() => parseStoredLocale());
-  const [activeServiceSlug, setActiveServiceSlug] = useState<string | null>(() =>
-    parseHashServiceSlug(),
-  );
+  const [route, setRoute] = useState<AppRouteState>(() => parseHashRoute());
   const [selectedSector, setSelectedSector] = useState<SectorId>('hotels');
   const [sectorFilterActive, setSectorFilterActive] = useState(false);
   const [preselectedContactService, setPreselectedContactService] = useState<
@@ -113,9 +125,9 @@ export default function App() {
   // Listen to browser back/forward hash navigation
   useEffect(() => {
     const handleHashChange = () => {
-      const slug = parseHashServiceSlug();
-      setActiveServiceSlug(slug);
-      if (slug) {
+      const nextRoute = parseHashRoute();
+      setRoute(nextRoute);
+      if (nextRoute.view !== 'home') {
         window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
       }
     };
@@ -138,8 +150,11 @@ export default function App() {
 
   const handleNavigateHome = useCallback(
     (sectionId = 'top') => {
-      setActiveServiceSlug(null);
-      if (window.location.hash.startsWith('#/service/')) {
+      setRoute({ view: 'home' });
+      if (
+        window.location.hash.startsWith('#/service/') ||
+        window.location.hash.startsWith('#/projects')
+      ) {
         window.history.pushState(null, '', '#top');
       }
       scrollToElement(sectionId);
@@ -149,8 +164,18 @@ export default function App() {
 
   const handleSelectService = useCallback((slug: string) => {
     if (!getServiceBySlug(slug)) return;
-    setActiveServiceSlug(slug);
+    setRoute({ view: 'service', slug });
     window.history.pushState(null, '', `#/service/${slug}`);
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+  }, []);
+
+  const handleOpenProjects = useCallback((projectId?: string) => {
+    setRoute({ view: 'projects', projectId: projectId ?? null });
+    window.history.pushState(
+      null,
+      '',
+      projectId ? `#/projects/${projectId}` : '#/projects',
+    );
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
   }, []);
 
@@ -169,9 +194,10 @@ export default function App() {
     setSectorFilterActive(true);
   }, []);
 
-  const activeService = activeServiceSlug
-    ? getLocalizedServiceBySlug(locale, activeServiceSlug)
-    : undefined;
+  const activeService =
+    route.view === 'service'
+      ? getLocalizedServiceBySlug(locale, route.slug)
+      : undefined;
 
   const activeSectorObj = copy.sectorsSection.sectors.find(
     (s) => s.id === selectedSector,
@@ -182,107 +208,133 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-    <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
-      <Header
-        isDark={isDark}
-        locale={locale}
-        copy={copy}
-        activeRoute={activeService ? 'service' : 'home'}
-        onChangeLocale={setLocale}
-        onNavigateHome={handleNavigateHome}
-        onRequestConsultation={() =>
-          handleRequestConsultation(activeService?.title)
-        }
-      />
+      <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+        <Header
+          isDark={isDark}
+          locale={locale}
+          copy={copy}
+          activeRoute={
+            activeService
+              ? 'service'
+              : route.view === 'projects'
+                ? 'projects'
+                : 'home'
+          }
+          onChangeLocale={setLocale}
+          onNavigateHome={handleNavigateHome}
+          onOpenProjects={() => handleOpenProjects()}
+          onRequestConsultation={() =>
+            handleRequestConsultation(activeService?.title)
+          }
+        />
 
-      <main className="flex-1">
-        {activeService ? (
-          <ServiceDetailPage
+        <main className="flex-1">
+          {activeService ? (
+            <ServiceDetailPage
+              locale={locale}
+              copy={copy}
+              service={activeService}
+              allServices={localizedServices}
+              onBackHome={() => handleNavigateHome('services')}
+              onSelectService={handleSelectService}
+              onRequestServiceConsultation={(title) =>
+                handleRequestConsultation(title)
+              }
+            />
+          ) : route.view === 'projects' ? (
+            <ProjectsPage
+              locale={locale}
+              services={localizedServices}
+              initialProjectId={route.projectId}
+              onBackHome={() => handleNavigateHome('top')}
+              onRequestConsultation={handleRequestConsultation}
+            />
+          ) : (
+            <>
+              <HeroSection
+                locale={locale}
+                copy={copy}
+                services={localizedServices}
+                onRequestConsultation={() => handleRequestConsultation()}
+                onExploreServices={() => scrollToElement('services')}
+                onSelectService={handleSelectService}
+              />
+
+              <ServicesGrid
+                locale={locale}
+                copy={copy}
+                services={localizedServices}
+                onSelectService={handleSelectService}
+                highlightedSlugs={highlightedSlugs}
+                activeSectorLabel={activeSectorObj?.name ?? null}
+                onClearSectorFilter={() => setSectorFilterActive(false)}
+              />
+
+              <WhyAndProcessSection copy={copy} />
+
+              <SectorsSection
+                locale={locale}
+                copy={copy}
+                selectedSector={selectedSector}
+                onSelectSector={handleSelectSector}
+                onOpenService={handleSelectService}
+              />
+
+              {/* Completed Projects & Photography Showcase Teaser */}
+              <PortfolioPreviewSection
+                locale={locale}
+                onOpenProjects={handleOpenProjects}
+              />
+
+              {/* Verified Google Maps Customer Reviews */}
+              <GoogleReviewsSection locale={locale} />
+
+              {/* Interactive Google Maps Location & Directions in Dahab */}
+              <LocationMapSection locale={locale} copy={copy} />
+
+              {/* Home FAQ Section */}
+              <section
+                id="faq"
+                className="scroll-mt-20 py-16 lg:py-24 bg-slate-50 dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800"
+              >
+                <ScrollReveal className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+                  <div className="space-y-3 mb-10">
+                    <p className="text-sm font-semibold text-[#0052cc] dark:text-blue-400">
+                      {copy.faqSection.eyebrow}
+                    </p>
+                    <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-950 dark:text-white tracking-tight">
+                      {copy.faqSection.heading}
+                    </h2>
+                  </div>
+                  <FaqAccordion
+                    items={copy.faqSection.items}
+                    idPrefix={`home-faq-${locale}`}
+                  />
+                </ScrollReveal>
+              </section>
+            </>
+          )}
+
+          {/* Persistent Consultation Form & Direct WhatsApp Section */}
+          <ContactSection
             locale={locale}
             copy={copy}
-            service={activeService}
-            allServices={localizedServices}
-            onBackHome={() => handleNavigateHome('services')}
-            onSelectService={handleSelectService}
-            onRequestServiceConsultation={(title) =>
-              handleRequestConsultation(title)
-            }
+            services={localizedServices}
+            preselectedService={preselectedContactService}
           />
-        ) : (
-          <>
-            <HeroSection
-              locale={locale}
-              copy={copy}
-              services={localizedServices}
-              onRequestConsultation={() => handleRequestConsultation()}
-              onExploreServices={() => scrollToElement('services')}
-              onSelectService={handleSelectService}
-            />
+        </main>
 
-            <ServicesGrid
-              locale={locale}
-              copy={copy}
-              services={localizedServices}
-              onSelectService={handleSelectService}
-              highlightedSlugs={highlightedSlugs}
-              activeSectorLabel={activeSectorObj?.name ?? null}
-              onClearSectorFilter={() => setSectorFilterActive(false)}
-            />
-
-            <WhyAndProcessSection copy={copy} />
-
-            <SectorsSection
-              locale={locale}
-              copy={copy}
-              selectedSector={selectedSector}
-              onSelectSector={handleSelectSector}
-              onOpenService={handleSelectService}
-            />
-
-            {/* Interactive Google Maps Location & Directions in Dahab */}
-            <LocationMapSection locale={locale} copy={copy} />
-
-            {/* Home FAQ Section */}
-            <section
-              id="faq"
-              className="scroll-mt-20 py-16 lg:py-24 bg-slate-50 dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800"
-            >
-              <ScrollReveal className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div className="space-y-3 mb-10">
-                  <p className="text-sm font-semibold text-[#0052cc] dark:text-blue-400">
-                    {copy.faqSection.eyebrow}
-                  </p>
-                  <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-950 dark:text-white tracking-tight">
-                    {copy.faqSection.heading}
-                  </h2>
-                </div>
-                <FaqAccordion
-                  items={copy.faqSection.items}
-                  idPrefix={`home-faq-${locale}`}
-                />
-              </ScrollReveal>
-            </section>
-          </>
-        )}
-
-        {/* Persistent Consultation Form & Direct WhatsApp Section */}
-        <ContactSection
+        <Footer
+          isDark={isDark}
           locale={locale}
           copy={copy}
           services={localizedServices}
-          preselectedService={preselectedContactService}
+          onToggleTheme={() => setIsDark((prev) => !prev)}
+          onNavigateHome={handleNavigateHome}
+          onOpenProjects={() => handleOpenProjects()}
+          onSelectService={handleSelectService}
         />
-      </main>
-
-      <Footer
-        isDark={isDark}
-        copy={copy}
-        services={localizedServices}
-        onToggleTheme={() => setIsDark((prev) => !prev)}
-        onNavigateHome={handleNavigateHome}
-        onSelectService={handleSelectService}
-      />
-    </div>
+      </div>
     </MotionConfig>
   );
 }

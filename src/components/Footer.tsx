@@ -1,27 +1,33 @@
 import { MessageCircle, Moon, Phone, Sun } from 'lucide-react';
+import { COMPUMOB_MAPS_PROFILE, GOOGLE_REVIEWS_UI } from '../data/googleReviews';
+import { PORTFOLIO_UI } from '../data/projects';
 import {
   BRAND_ASSETS,
   CONTACT_PHONES,
   type ServiceItem,
 } from '../data/services';
-import type { UiCopy } from '../i18n/types';
+import type { Locale, UiCopy } from '../i18n/types';
 import { buildWhatsAppUrl } from '../utils/contact';
 
 interface FooterProps {
   isDark: boolean;
+  locale: Locale;
   copy: UiCopy;
   services: ServiceItem[];
   onToggleTheme: () => void;
   onNavigateHome: (sectionId?: string) => void;
+  onOpenProjects: () => void;
   onSelectService: (slug: string) => void;
 }
 
 export function Footer({
   isDark,
+  locale,
   copy,
   services,
   onToggleTheme,
   onNavigateHome,
+  onOpenProjects,
   onSelectService,
 }: FooterProps) {
   return (
@@ -48,6 +54,27 @@ export function Footer({
             <p className="text-sm text-slate-400 leading-relaxed max-w-sm">
               {copy.footer.about}
             </p>
+            <div className="flex flex-wrap items-center gap-4 pt-1 text-xs font-semibold">
+              <button
+                type="button"
+                onClick={onOpenProjects}
+                className="text-blue-400 hover:text-blue-300 transition-colors cursor-pointer"
+              >
+                {PORTFOLIO_UI[locale].projectsCrumb}
+              </button>
+              <span aria-hidden="true" className="text-slate-700">
+                ·
+              </span>
+              <a
+                href={COMPUMOB_MAPS_PROFILE.mapsPlaceUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-amber-400 hover:text-amber-300 transition-colors tabular-nums"
+              >
+                {COMPUMOB_MAPS_PROFILE.rating.toFixed(1)} ★{' '}
+                {GOOGLE_REVIEWS_UI[locale].verifiedOnMapsLabel}
+              </a>
+            </div>
           </div>
 
           {/* All 8 Services Links */}

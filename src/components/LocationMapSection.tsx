@@ -9,7 +9,9 @@ import {
   Navigation,
   Phone,
   Search,
+  Star,
 } from 'lucide-react';
+import { COMPUMOB_MAPS_PROFILE } from '../data/googleReviews';
 import { CONTACT_PHONES } from '../data/services';
 import type { Locale, UiCopy } from '../i18n/types';
 import { buildWhatsAppUrl } from '../utils/contact';
@@ -30,7 +32,7 @@ const MAP_VIEW_LABELS: Record<Locale, { standard: string; satellite: string }> =
   ru: { standard: 'Карта', satellite: 'Спутник' },
 };
 
-const COMPUMOB_QUERY = 'Compu Mob Dahab, Peace Rd, South Sinai, Egypt';
+const COMPUMOB_QUERY = COMPUMOB_MAPS_PROFILE.address;
 
 export function LocationMapSection({ locale, copy }: LocationMapSectionProps) {
   const [mapView, setMapView] = useState<MapViewType>('m');
@@ -50,13 +52,7 @@ export function LocationMapSection({ locale, copy }: LocationMapSectionProps) {
     return `https://maps.google.com/maps?${params.toString()}`;
   }, [locale, mapView]);
 
-  const placeLink = useMemo(() => {
-    const params = new URLSearchParams({
-      api: '1',
-      query: 'Compu Mob Dahab',
-    });
-    return `https://www.google.com/maps/search/?${params.toString()}`;
-  }, []);
+  const placeLink = COMPUMOB_MAPS_PROFILE.mapsPlaceUrl;
 
   const directionsLink = useMemo(() => {
     const params = new URLSearchParams({
@@ -152,6 +148,24 @@ export function LocationMapSection({ locale, copy }: LocationMapSectionProps) {
                   <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
                     {COMPUMOB_QUERY}
                   </p>
+                  <a
+                    href="#reviews"
+                    className="inline-flex items-center gap-1.5 pt-0.5 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:text-[#0052cc] dark:hover:text-blue-400 transition-colors"
+                  >
+                    <Star
+                      className="w-3.5 h-3.5 fill-amber-400 text-amber-400"
+                      aria-hidden="true"
+                    />
+                    <span className="tabular-nums">
+                      {COMPUMOB_MAPS_PROFILE.rating.toFixed(1)}
+                    </span>
+                    <span aria-hidden="true" className="text-slate-400">
+                      ·
+                    </span>
+                    <span className="tabular-nums text-slate-500 dark:text-slate-400">
+                      {COMPUMOB_MAPS_PROFILE.totalReviews}+ Google Maps
+                    </span>
+                  </a>
                 </div>
               </div>
 

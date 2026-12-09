@@ -193,11 +193,12 @@ export function ScrollParallaxFrame({
 
   return (
     <div ref={ref} className={`relative ${className ?? ''}`.trim()}>
-      <motion.div style={{ y }}>
+      <motion.div style={{ y }} className="w-full h-full">
         <motion.div
           initial={{ opacity: 0, scale: 0.985 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.65, ease: PRECISION_EASE }}
+          className="w-full h-full"
         >
           {children}
         </motion.div>
