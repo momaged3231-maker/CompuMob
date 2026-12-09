@@ -69,11 +69,7 @@ export function ServiceDetailPage({
       data-testid={`service-detail-${service.slug}`}
     >
       {/* 1) Theme-Coherent Editorial Hero with Bespoke Photography & Technical Specs Strip */}
-      <section className="relative bg-white dark:bg-slate-950 text-slate-950 dark:text-white border-b border-slate-200 dark:border-slate-800 overflow-hidden">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,_rgba(0,82,204,0.06),_transparent_60%)] dark:bg-[radial-gradient(ellipse_at_top,_rgba(37,99,235,0.16),_transparent_60%)]"
-        />
+      <section className="relative tech-bg-hero text-slate-950 dark:text-white border-b border-slate-200 dark:border-slate-800 overflow-hidden">
 
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-10 sm:pt-8 sm:pb-12 lg:pt-12 lg:pb-16">
           {/* Top Breadcrumb & Back Row */}
@@ -269,7 +265,7 @@ export function ServiceDetailPage({
       {/* 3) Interactive "Tailored to Your Place in Dahab" Scenario Configurator */}
       <section
         data-testid="service-scenarios-section"
-        className="py-12 sm:py-14 lg:py-20 bg-slate-50 dark:bg-slate-900/50 border-b border-slate-200 dark:border-slate-800"
+        className="py-12 sm:py-14 lg:py-20 tech-bg-band border-b border-slate-200 dark:border-slate-800"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-7 sm:space-y-8">
           <ScrollReveal className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 sm:gap-6">
@@ -427,7 +423,7 @@ export function ServiceDetailPage({
       </section>
 
       {/* 4) Visual Before → After Contrast + Full Scope of Work */}
-      <section className="py-12 sm:py-14 lg:py-20 bg-white dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800">
+      <section className="py-12 sm:py-14 lg:py-20 tech-bg-surface border-b border-slate-200 dark:border-slate-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10 sm:space-y-12">
           {/* Before vs After Contrast */}
           <div className="space-y-6">
@@ -510,7 +506,7 @@ export function ServiceDetailPage({
       </section>
 
       {/* 5) How We Execute It */}
-      <section className="py-12 sm:py-14 lg:py-20 bg-slate-50 dark:bg-slate-900/50 border-b border-slate-200 dark:border-slate-800">
+      <section className="py-12 sm:py-14 lg:py-20 tech-bg-band border-b border-slate-200 dark:border-slate-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <ScrollReveal className="max-w-2xl space-y-2 mb-8">
             <p className="text-sm font-semibold text-[#0052cc] dark:text-blue-400">
@@ -556,7 +552,7 @@ export function ServiceDetailPage({
       </section>
 
       {/* 6 & 7) Why Us for This Service + Service FAQs */}
-      <section className="py-12 sm:py-14 lg:py-20 bg-white dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800">
+      <section className="py-12 sm:py-14 lg:py-20 tech-bg-surface border-b border-slate-200 dark:border-slate-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
           <ScrollReveal className="lg:col-span-5 space-y-5">
             <div className="space-y-2">
@@ -599,7 +595,7 @@ export function ServiceDetailPage({
       </section>
 
       {/* 8) Dedicated Service CTA */}
-      <section className="py-12 sm:py-14 lg:py-20 bg-slate-50 dark:bg-slate-900/50 border-b border-slate-200 dark:border-slate-800">
+      <section className="py-12 sm:py-14 lg:py-20 tech-bg-band border-b border-slate-200 dark:border-slate-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <ScrollReveal>
             <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 sm:p-10 lg:p-12 grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-8 items-center">
@@ -670,7 +666,7 @@ export function ServiceDetailPage({
       </section>
 
       {/* 9) Visual Related Services — Cleanly Alternates Into Contact Section */}
-      <section className="py-12 sm:py-14 lg:py-20 bg-white dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800">
+      <section className="py-12 sm:py-14 lg:py-20 tech-bg-surface border-b border-slate-200 dark:border-slate-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
           <ScrollReveal className="flex items-center justify-between gap-4">
             <h2 className="text-xl sm:text-2xl font-bold text-slate-950 dark:text-white">

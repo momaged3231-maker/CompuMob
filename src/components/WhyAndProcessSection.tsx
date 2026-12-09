@@ -16,7 +16,7 @@ export function WhyAndProcessSection({ copy }: WhyAndProcessSectionProps) {
       {/* 3) Why Compu Mob */}
       <section
         id="why-us"
-        className="scroll-mt-20 py-12 sm:py-16 lg:py-24 bg-white dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800"
+        className="scroll-mt-20 py-12 sm:py-16 lg:py-24 tech-bg-surface border-b border-slate-200 dark:border-slate-800"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-start">
@@ -65,7 +65,7 @@ export function WhyAndProcessSection({ copy }: WhyAndProcessSectionProps) {
       {/* 4) How We Work (4 Steps) */}
       <section
         id="process"
-        className="scroll-mt-20 py-12 sm:py-16 lg:py-24 bg-slate-50 dark:bg-slate-900/50 border-b border-slate-200 dark:border-slate-800"
+        className="scroll-mt-20 py-12 sm:py-16 lg:py-24 tech-bg-band border-b border-slate-200 dark:border-slate-800"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <ScrollReveal className="max-w-2xl space-y-2.5 sm:space-y-3 mb-7 sm:mb-8">

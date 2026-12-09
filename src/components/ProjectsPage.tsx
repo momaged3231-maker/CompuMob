@@ -126,7 +126,7 @@ export function ProjectsPage({
       className="bg-slate-50 dark:bg-slate-950"
     >
       {/* Editorial Split Hero */}
-      <section className="bg-white dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800">
+      <section className="tech-bg-hero border-b border-slate-200 dark:border-slate-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-10 sm:pt-8 sm:pb-12 lg:pt-12 lg:pb-16">
           {/* Breadcrumb */}
           <nav
@@ -286,7 +286,7 @@ export function ProjectsPage({
       </section>
 
       {/* Filterable Portfolio Gallery Section */}
-      <section className="py-12 sm:py-14 lg:py-20 bg-slate-50 dark:bg-slate-900/50 border-b border-slate-200 dark:border-slate-800">
+      <section className="py-12 sm:py-14 lg:py-20 tech-bg-band border-b border-slate-200 dark:border-slate-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Interactive Category Filter Segmented Control */}
           <ScrollReveal className="mb-8 sm:mb-10 -mx-4 px-4 sm:mx-0 sm:px-0 overflow-x-auto no-scrollbar">

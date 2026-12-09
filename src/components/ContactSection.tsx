@@ -110,7 +110,7 @@ export function ContactSection({
   return (
     <section
       id="contact"
-      className="scroll-mt-20 py-12 sm:py-16 lg:py-24 bg-slate-50 dark:bg-slate-900/50"
+      className="scroll-mt-20 py-12 sm:py-16 lg:py-24 tech-bg-band"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-start">

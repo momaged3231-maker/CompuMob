@@ -168,3 +168,77 @@
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
+
+/* ==========================================================================
+   Compu Mob Architectural Blueprint Grid + Subtle Blue Ambient Tech System
+   Pure sRGB HEX/RGBA CSS — 100% compatible with all mobile & desktop browsers
+   ========================================================================== */
+
+.tech-bg-hero {
+  background-color: #ffffff;
+  background-image:
+    radial-gradient(ellipse 80% 55% at 50% -8%, rgba(0, 82, 204, 0.14) 0%, rgba(14, 165, 233, 0.05) 45%, rgba(255, 255, 255, 0) 75%),
+    radial-gradient(circle at 86% 24%, rgba(56, 189, 248, 0.10) 0%, rgba(255, 255, 255, 0) 42%),
+    radial-gradient(circle at 0 0, rgba(0, 82, 204, 0.22) 1.25px, transparent 1.25px),
+    linear-gradient(to right, rgba(0, 82, 204, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 82, 204, 0.07) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 44px 44px, 44px 44px, 44px 44px;
+}
+
+html.dark .tech-bg-hero {
+  background-color: #020617;
+  background-image:
+    radial-gradient(ellipse 80% 58% at 50% -8%, rgba(37, 99, 235, 0.28) 0%, rgba(14, 165, 233, 0.09) 48%, rgba(2, 6, 23, 0) 78%),
+    radial-gradient(circle at 86% 22%, rgba(56, 189, 248, 0.13) 0%, rgba(2, 6, 23, 0) 40%),
+    radial-gradient(circle at 0 0, rgba(96, 165, 250, 0.30) 1.25px, transparent 1.25px),
+    linear-gradient(to right, rgba(96, 165, 250, 0.085) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(96, 165, 250, 0.085) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 44px 44px, 44px 44px, 44px 44px;
+}
+
+.tech-bg-surface {
+  background-color: #ffffff;
+  background-image:
+    radial-gradient(ellipse 62% 46% at 12% 0%, rgba(0, 82, 204, 0.07) 0%, rgba(255, 255, 255, 0) 70%),
+    linear-gradient(to right, rgba(0, 82, 204, 0.048) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 82, 204, 0.048) 1px, transparent 1px);
+  background-size: 100% 100%, 48px 48px, 48px 48px;
+}
+
+html.dark .tech-bg-surface {
+  background-color: #020617;
+  background-image:
+    radial-gradient(ellipse 62% 46% at 12% 0%, rgba(37, 99, 235, 0.15) 0%, rgba(2, 6, 23, 0) 70%),
+    linear-gradient(to right, rgba(96, 165, 250, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(96, 165, 250, 0.06) 1px, transparent 1px);
+  background-size: 100% 100%, 48px 48px, 48px 48px;
+}
+
+.tech-bg-band {
+  background-color: #f4f7fc;
+  background-image:
+    radial-gradient(ellipse 72% 55% at 88% 100%, rgba(0, 82, 204, 0.095) 0%, rgba(14, 165, 233, 0.03) 48%, rgba(244, 247, 252, 0) 75%),
+    radial-gradient(circle, rgba(0, 82, 204, 0.16) 1px, transparent 1px),
+    linear-gradient(to right, rgba(0, 82, 204, 0.038) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 82, 204, 0.038) 1px, transparent 1px);
+  background-size: 100% 100%, 28px 28px, 112px 112px, 112px 112px;
+}
+
+html.dark .tech-bg-band {
+  background-color: #0a1224;
+  background-image:
+    radial-gradient(ellipse 72% 55% at 88% 100%, rgba(37, 99, 235, 0.19) 0%, rgba(14, 165, 233, 0.05) 48%, rgba(10, 18, 36, 0) 75%),
+    radial-gradient(circle, rgba(96, 165, 250, 0.21) 1px, transparent 1px),
+    linear-gradient(to right, rgba(96, 165, 250, 0.052) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(96, 165, 250, 0.052) 1px, transparent 1px);
+  background-size: 100% 100%, 28px 28px, 112px 112px, 112px 112px;
+}
+
+.tech-bg-footer {
+  background-color: #020617;
+  background-image:
+    radial-gradient(ellipse 70% 48% at 50% 0%, rgba(37, 99, 235, 0.18) 0%, rgba(2, 6, 23, 0) 72%),
+    linear-gradient(to right, rgba(96, 165, 250, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(96, 165, 250, 0.055) 1px, transparent 1px);
+  background-size: 100% 100%, 44px 44px, 44px 44px;
+}

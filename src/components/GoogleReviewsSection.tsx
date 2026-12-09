@@ -96,7 +96,7 @@ export function GoogleReviewsSection({ locale }: GoogleReviewsSectionProps) {
     <section
       id="reviews"
       data-testid="google-reviews-section"
-      className="scroll-mt-20 py-12 sm:py-16 lg:py-24 bg-white dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800"
+      className="scroll-mt-20 py-12 sm:py-16 lg:py-24 tech-bg-surface border-b border-slate-200 dark:border-slate-800"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
