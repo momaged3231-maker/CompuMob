@@ -242,3 +242,79 @@ html.dark .tech-bg-band {
     linear-gradient(to bottom, rgba(96, 165, 250, 0.055) 1px, transparent 1px);
   background-size: 100% 100%, 44px 44px, 44px 44px;
 }
+
+/* Admin-selectable background pattern: Technical Dots */
+html[data-bg-pattern="dots"] .tech-bg-hero {
+  background-image:
+    radial-gradient(ellipse 80% 55% at 50% -8%, rgba(0, 82, 204, 0.13) 0%, rgba(255, 255, 255, 0) 75%),
+    radial-gradient(circle, rgba(0, 82, 204, 0.22) 1.2px, transparent 1.2px);
+  background-size: 100% 100%, 24px 24px;
+}
+
+html.dark[data-bg-pattern="dots"] .tech-bg-hero {
+  background-image:
+    radial-gradient(ellipse 80% 55% at 50% -8%, rgba(37, 99, 235, 0.24) 0%, rgba(2, 6, 23, 0) 75%),
+    radial-gradient(circle, rgba(96, 165, 250, 0.26) 1.2px, transparent 1.2px);
+  background-size: 100% 100%, 24px 24px;
+}
+
+html[data-bg-pattern="dots"] .tech-bg-surface,
+html[data-bg-pattern="dots"] .tech-bg-band {
+  background-image: radial-gradient(circle, rgba(0, 82, 204, 0.14) 1px, transparent 1px);
+  background-size: 26px 26px;
+}
+
+html.dark[data-bg-pattern="dots"] .tech-bg-surface,
+html.dark[data-bg-pattern="dots"] .tech-bg-band {
+  background-image: radial-gradient(circle, rgba(96, 165, 250, 0.18) 1px, transparent 1px);
+  background-size: 26px 26px;
+}
+
+/* Admin-selectable background pattern: Clean Minimal */
+html[data-bg-pattern="minimal"] .tech-bg-hero,
+html[data-bg-pattern="minimal"] .tech-bg-surface,
+html[data-bg-pattern="minimal"] .tech-bg-band,
+html[data-bg-pattern="minimal"] .tech-bg-footer {
+  background-image: none;
+}
+
+/* Admin-selectable brand accent color overrides (pure HEX) */
+html[data-accent="#0f766e"] .bg-\[\#0052cc\] {
+  background-color: #0f766e !important;
+}
+html[data-accent="#0f766e"] .hover\:bg-\[\#003d99\]:hover {
+  background-color: #115e59 !important;
+}
+html[data-accent="#0f766e"] .text-\[\#0052cc\] {
+  color: #0f766e !important;
+}
+html[data-accent="#0f766e"] .border-\[\#0052cc\] {
+  border-color: #0f766e !important;
+}
+
+html[data-accent="#1d4ed8"] .bg-\[\#0052cc\] {
+  background-color: #1d4ed8 !important;
+}
+html[data-accent="#1d4ed8"] .hover\:bg-\[\#003d99\]:hover {
+  background-color: #1e40af !important;
+}
+html[data-accent="#1d4ed8"] .text-\[\#0052cc\] {
+  color: #1d4ed8 !important;
+}
+html[data-accent="#1d4ed8"] .border-\[\#0052cc\] {
+  border-color: #1d4ed8 !important;
+}
+
+html[data-accent="#b91c1c"] .bg-\[\#0052cc\] {
+  background-color: #b91c1c !important;
+}
+html[data-accent="#b91c1c"] .hover\:bg-\[\#003d99\]:hover {
+  background-color: #991b1b !important;
+}
+html[data-accent="#b91c1c"] .text-\[\#0052cc\] {
+  color: #b91c1c !important;
+}
+html[data-accent="#b91c1c"] .border-\[\#0052cc\] {
+  border-color: #b91c1c !important;
+}
+

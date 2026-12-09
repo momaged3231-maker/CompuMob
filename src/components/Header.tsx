@@ -10,7 +10,7 @@ interface HeaderProps {
   isDark: boolean;
   locale: Locale;
   copy: UiCopy;
-  activeRoute: 'home' | 'service' | 'projects';
+  activeRoute: 'home' | 'service' | 'projects' | 'admin';
   onToggleTheme: () => void;
   onChangeLocale: (locale: Locale) => void;
   onNavigateHome: (sectionId?: string) => void;

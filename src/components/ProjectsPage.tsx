@@ -9,6 +9,7 @@ import {
   ExternalLink,
   MapPin,
   MessageCircle,
+  Upload,
   X,
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
@@ -24,6 +25,11 @@ import { CONTACT_PHONES, type ServiceItem } from '../data/services';
 import type { Locale } from '../i18n/types';
 import { buildWhatsAppUrl } from '../utils/contact';
 import {
+  mergePortfolioProjects,
+  type CmsProjectRecord,
+  type PortfolioDisplayMode,
+} from '../utils/cmsValidation';
+import {
   PRECISION_EASE,
   ScrollParallaxFrame,
   ScrollReveal,
@@ -35,7 +41,10 @@ interface ProjectsPageProps {
   locale: Locale;
   services: ServiceItem[];
   initialProjectId?: string | null;
+  customProjects?: CmsProjectRecord[];
+  portfolioDisplayMode?: PortfolioDisplayMode;
   onBackHome: () => void;
+  onOpenAdmin: () => void;
   onRequestConsultation: (serviceTitle?: string) => void;
 }
 
@@ -52,12 +61,22 @@ export function ProjectsPage({
   locale,
   services,
   initialProjectId,
+  customProjects = [],
+  portfolioDisplayMode = 'combined',
   onBackHome,
+  onOpenAdmin,
   onRequestConsultation,
 }: ProjectsPageProps) {
   const isRtl = locale === 'ar';
   const ui = PORTFOLIO_UI[locale];
-  const allProjects = useMemo(() => getLocalizedProjects(locale), [locale]);
+  const allProjects = useMemo(() => {
+    const builtIn = getLocalizedProjects(locale);
+    return mergePortfolioProjects(
+      customProjects,
+      builtIn,
+      portfolioDisplayMode,
+    );
+  }, [locale, customProjects, portfolioDisplayMode]);
 
   const [activeCategory, setActiveCategory] = useState<ProjectCategoryId>('all');
   const [selectedProjectId, setSelectedProjectId] = useState<string | null>(
@@ -182,6 +201,15 @@ export function ProjectsPage({
                 >
                   <BackArrow className="w-4 h-4" aria-hidden="true" />
                   <span>{ui.backHomeBtn}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={onOpenAdmin}
+                  data-testid="projects-open-admin"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-3.5 sm:py-3 rounded-xl sm:rounded-lg text-sm font-semibold text-[#0052cc] dark:text-blue-400 bg-blue-50 hover:bg-blue-100 dark:bg-blue-950/60 dark:hover:bg-blue-900/60 border border-blue-200 dark:border-blue-800 transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  <Upload className="w-4 h-4" aria-hidden="true" />
+                  <span>{locale === 'ar' ? 'رفع وإدارة الأعمال' : 'Manage Projects'}</span>
                 </button>
               </div>
             </motion.div>

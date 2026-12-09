@@ -3,9 +3,13 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { onAuthStateChanged, type User } from 'firebase/auth';
 import { MotionConfig } from 'motion/react';
+import { AdminDashboard } from './components/AdminDashboard';
+import { ArticlesSection } from './components/ArticlesSection';
 import { ContactSection } from './components/ContactSection';
+import { ErrorBoundary } from './components/ErrorBoundary';
 import { FaqAccordion } from './components/FaqAccordion';
 import { Footer } from './components/Footer';
 import { GoogleReviewsSection } from './components/GoogleReviewsSection';
@@ -20,6 +24,7 @@ import { ServiceDetailPage } from './components/ServiceDetailPage';
 import { ServicesGrid } from './components/ServicesGrid';
 import { WhyAndProcessSection } from './components/WhyAndProcessSection';
 import type { SectorId } from './data/services';
+import { auth, isVerifiedAdminUser } from './firebase';
 import {
   getLocalizedServiceBySlug,
   getLocalizedServices,
@@ -27,6 +32,18 @@ import {
 } from './i18n/servicesContent';
 import { SUPPORTED_LOCALES, type Locale } from './i18n/types';
 import { UI_COPY } from './i18n/uiCopy';
+import {
+  fetchPublicArticles,
+  fetchPublicProjects,
+  fetchSiteLayoutConfig,
+} from './utils/cmsService';
+import {
+  DEFAULT_SITE_LAYOUT,
+  type CmsArticleRecord,
+  type CmsProjectRecord,
+  type HomeSectionId,
+  type SiteLayoutConfig,
+} from './utils/cmsValidation';
 import { getServiceBySlug } from './utils/contact';
 
 const THEME_STORAGE_KEY = 'compumob_theme_v1';
@@ -35,7 +52,8 @@ const LOCALE_STORAGE_KEY = 'compumob_lang_v1';
 type AppRouteState =
   | { view: 'home' }
   | { view: 'service'; slug: string }
-  | { view: 'projects'; projectId?: string | null };
+  | { view: 'projects'; projectId?: string | null }
+  | { view: 'admin' };
 
 function parseStoredLocale(): Locale {
   if (typeof window === 'undefined') return 'ar';
@@ -53,6 +71,9 @@ function parseStoredLocale(): Locale {
 function parseHashRoute(): AppRouteState {
   if (typeof window === 'undefined') return { view: 'home' };
   const hash = window.location.hash;
+  if (hash === '#/admin' || hash.startsWith('#/admin/')) {
+    return { view: 'admin' };
+  }
   if (hash.startsWith('#/service/')) {
     const slug = hash.replace('#/service/', '').trim();
     return getServiceBySlug(slug) ? { view: 'service', slug } : { view: 'home' };
@@ -66,7 +87,7 @@ function parseHashRoute(): AppRouteState {
   return { view: 'home' };
 }
 
-export default function App() {
+function AppContent() {
   const [locale, setLocale] = useState<Locale>(() => parseStoredLocale());
   const [route, setRoute] = useState<AppRouteState>(() => parseHashRoute());
   const [selectedSector, setSelectedSector] = useState<SectorId>('hotels');
@@ -83,6 +104,17 @@ export default function App() {
     }
   });
 
+  // Firebase Auth & CMS state
+  const [authReady, setAuthReady] = useState(false);
+  const [authUser, setAuthUser] = useState<User | null>(null);
+  const [customProjects, setCustomProjects] = useState<CmsProjectRecord[]>([]);
+  const [publicArticles, setPublicArticles] = useState<CmsArticleRecord[]>([]);
+  const [layoutConfig, setLayoutConfig] = useState<SiteLayoutConfig>(
+    DEFAULT_SITE_LAYOUT,
+  );
+
+  const isAdmin = useMemo(() => isVerifiedAdminUser(authUser), [authUser]);
+
   const copy = UI_COPY[locale];
   const localeMeta = useMemo(
     () =>
@@ -93,6 +125,44 @@ export default function App() {
     () => getLocalizedServices(locale),
     [locale],
   );
+
+  // Subscribe to Firebase Authentication state
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
+      setAuthUser(user);
+      setAuthReady(true);
+    });
+    return () => unsubscribe();
+  }, []);
+
+  // Load public CMS data (projects, articles, site layout config) from Firestore
+  const refreshCmsData = useCallback(async () => {
+    const [projectsRes, articlesRes, layoutRes] = await Promise.allSettled([
+      fetchPublicProjects(),
+      fetchPublicArticles(),
+      fetchSiteLayoutConfig(),
+    ]);
+    if (projectsRes.status === 'fulfilled') {
+      setCustomProjects(projectsRes.value);
+    }
+    if (articlesRes.status === 'fulfilled') {
+      setPublicArticles(articlesRes.value);
+    }
+    if (layoutRes.status === 'fulfilled') {
+      setLayoutConfig(layoutRes.value);
+    }
+  }, []);
+
+  useEffect(() => {
+    void refreshCmsData();
+  }, [refreshCmsData]);
+
+  // Sync admin-controlled background pattern & brand accent on <html>
+  useEffect(() => {
+    const root = document.documentElement;
+    root.dataset.bgPattern = layoutConfig.bgPattern;
+    root.dataset.accent = layoutConfig.accentColor;
+  }, [layoutConfig.bgPattern, layoutConfig.accentColor]);
 
   // Sync <html lang>, <html dir>, and <title> on locale changes
   useEffect(() => {
@@ -153,7 +223,8 @@ export default function App() {
       setRoute({ view: 'home' });
       if (
         window.location.hash.startsWith('#/service/') ||
-        window.location.hash.startsWith('#/projects')
+        window.location.hash.startsWith('#/projects') ||
+        window.location.hash.startsWith('#/admin')
       ) {
         window.history.pushState(null, '', '#top');
       }
@@ -179,14 +250,24 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
   }, []);
 
+  const handleOpenAdmin = useCallback(() => {
+    setRoute({ view: 'admin' });
+    window.history.pushState(null, '', '#/admin');
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+  }, []);
+
   const handleRequestConsultation = useCallback(
     (serviceTitle?: string) => {
       if (serviceTitle) {
         setPreselectedContactService(serviceTitle);
       }
+      if (route.view === 'admin') {
+        setRoute({ view: 'home' });
+        window.history.pushState(null, '', '#contact');
+      }
       scrollToElement('contact');
     },
-    [scrollToElement],
+    [route.view, scrollToElement],
   );
 
   const handleSelectSector = useCallback((sectorId: SectorId) => {
@@ -206,9 +287,129 @@ export default function App() {
     ? getLocalizedServicesForSector(locale, selectedSector).map((s) => s.slug)
     : undefined;
 
+  const renderHomeSection = (sectionId: HomeSectionId): ReactNode => {
+    if (
+      sectionId !== 'hero' &&
+      layoutConfig.hiddenSections.includes(sectionId)
+    ) {
+      return null;
+    }
+
+    switch (sectionId) {
+      case 'hero':
+        return (
+          <HeroSection
+            key="hero"
+            isDark={isDark}
+            locale={locale}
+            copy={copy}
+            services={localizedServices}
+            headlineOverride={
+              locale === 'ar' ? layoutConfig.heroHeadlineOverride : undefined
+            }
+            subtitleOverride={
+              locale === 'ar' ? layoutConfig.heroSubtitleOverride : undefined
+            }
+            onRequestConsultation={() => handleRequestConsultation()}
+            onExploreServices={() => scrollToElement('services')}
+            onSelectService={handleSelectService}
+          />
+        );
+      case 'services':
+        return (
+          <ServicesGrid
+            key="services"
+            locale={locale}
+            copy={copy}
+            services={localizedServices}
+            onSelectService={handleSelectService}
+            highlightedSlugs={highlightedSlugs}
+            activeSectorLabel={activeSectorObj?.name ?? null}
+            onClearSectorFilter={() => setSectorFilterActive(false)}
+          />
+        );
+      case 'whyProcess':
+        return <WhyAndProcessSection key="whyProcess" copy={copy} />;
+      case 'sectors':
+        return (
+          <SectorsSection
+            key="sectors"
+            locale={locale}
+            copy={copy}
+            selectedSector={selectedSector}
+            onSelectSector={handleSelectSector}
+            onOpenService={handleSelectService}
+          />
+        );
+      case 'portfolio':
+        return (
+          <PortfolioPreviewSection
+            key="portfolio"
+            locale={locale}
+            customProjects={customProjects}
+            portfolioDisplayMode={layoutConfig.portfolioDisplayMode}
+            onOpenProjects={handleOpenProjects}
+          />
+        );
+      case 'articles':
+        return (
+          <ArticlesSection
+            key="articles"
+            locale={locale}
+            articles={publicArticles}
+          />
+        );
+      case 'reviews':
+        return <GoogleReviewsSection key="reviews" locale={locale} />;
+      case 'location':
+        return <LocationMapSection key="location" locale={locale} copy={copy} />;
+      case 'faq':
+        return (
+          <section
+            key="faq"
+            id="faq"
+            className="scroll-mt-20 py-12 sm:py-16 lg:py-24 tech-bg-surface border-b border-slate-200 dark:border-slate-800"
+          >
+            <ScrollReveal className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+              <div className="space-y-3 mb-8 sm:mb-10">
+                <p className="text-sm font-semibold text-[#0052cc] dark:text-blue-400">
+                  {copy.faqSection.eyebrow}
+                </p>
+                <h2 className="text-2xl sm:text-4xl font-extrabold text-slate-950 dark:text-white tracking-tight">
+                  {copy.faqSection.heading}
+                </h2>
+              </div>
+              <FaqAccordion
+                items={copy.faqSection.items}
+                idPrefix={`home-faq-${locale}`}
+              />
+            </ScrollReveal>
+          </section>
+        );
+      case 'contact':
+        return (
+          <ContactSection
+            key="contact"
+            locale={locale}
+            copy={copy}
+            services={localizedServices}
+            preselectedService={preselectedContactService}
+          />
+        );
+      default:
+        return null;
+    }
+  };
+
   return (
     <MotionConfig reducedMotion="user">
       <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+        {layoutConfig.announcementText.trim() && route.view !== 'admin' && (
+          <div className="bg-[#0052cc] text-white text-xs sm:text-sm font-semibold text-center px-4 py-2">
+            {layoutConfig.announcementText}
+          </div>
+        )}
+
         <Header
           isDark={isDark}
           locale={locale}
@@ -218,7 +419,9 @@ export default function App() {
               ? 'service'
               : route.view === 'projects'
                 ? 'projects'
-                : 'home'
+                : route.view === 'admin'
+                  ? 'admin'
+                  : 'home'
           }
           onToggleTheme={() => setIsDark((prev) => !prev)}
           onChangeLocale={setLocale}
@@ -230,100 +433,59 @@ export default function App() {
         />
 
         <main className="flex-1">
-          {activeService ? (
-            <ServiceDetailPage
-              locale={locale}
-              copy={copy}
-              service={activeService}
-              allServices={localizedServices}
-              onBackHome={() => handleNavigateHome('services')}
-              onSelectService={handleSelectService}
-              onRequestServiceConsultation={(title) =>
-                handleRequestConsultation(title)
-              }
-            />
-          ) : route.view === 'projects' ? (
-            <ProjectsPage
-              locale={locale}
-              services={localizedServices}
-              initialProjectId={route.projectId}
+          {route.view === 'admin' ? (
+            <AdminDashboard
+              authReady={authReady}
+              authUser={authUser}
+              isAdmin={isAdmin}
+              layoutConfig={layoutConfig}
+              onLayoutSaved={setLayoutConfig}
+              onDataChanged={refreshCmsData}
               onBackHome={() => handleNavigateHome('top')}
-              onRequestConsultation={handleRequestConsultation}
+              onOpenProjects={() => handleOpenProjects()}
             />
-          ) : (
+          ) : activeService ? (
             <>
-              <HeroSection
-                isDark={isDark}
+              <ServiceDetailPage
+                locale={locale}
+                copy={copy}
+                service={activeService}
+                allServices={localizedServices}
+                onBackHome={() => handleNavigateHome('services')}
+                onSelectService={handleSelectService}
+                onRequestServiceConsultation={(title) =>
+                  handleRequestConsultation(title)
+                }
+              />
+              <ContactSection
                 locale={locale}
                 copy={copy}
                 services={localizedServices}
-                onRequestConsultation={() => handleRequestConsultation()}
-                onExploreServices={() => scrollToElement('services')}
-                onSelectService={handleSelectService}
+                preselectedService={preselectedContactService}
               />
-
-              <ServicesGrid
-                locale={locale}
-                copy={copy}
-                services={localizedServices}
-                onSelectService={handleSelectService}
-                highlightedSlugs={highlightedSlugs}
-                activeSectorLabel={activeSectorObj?.name ?? null}
-                onClearSectorFilter={() => setSectorFilterActive(false)}
-              />
-
-              <WhyAndProcessSection copy={copy} />
-
-              <SectorsSection
-                locale={locale}
-                copy={copy}
-                selectedSector={selectedSector}
-                onSelectSector={handleSelectSector}
-                onOpenService={handleSelectService}
-              />
-
-              {/* Completed Projects & Photography Showcase Teaser */}
-              <PortfolioPreviewSection
-                locale={locale}
-                onOpenProjects={handleOpenProjects}
-              />
-
-              {/* Verified Google Maps Customer Reviews */}
-              <GoogleReviewsSection locale={locale} />
-
-              {/* Interactive Google Maps Location & Directions in Dahab */}
-              <LocationMapSection locale={locale} copy={copy} />
-
-              {/* Home FAQ Section */}
-              <section
-                id="faq"
-                className="scroll-mt-20 py-12 sm:py-16 lg:py-24 tech-bg-surface border-b border-slate-200 dark:border-slate-800"
-              >
-                <ScrollReveal className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-                  <div className="space-y-3 mb-8 sm:mb-10">
-                    <p className="text-sm font-semibold text-[#0052cc] dark:text-blue-400">
-                      {copy.faqSection.eyebrow}
-                    </p>
-                    <h2 className="text-2xl sm:text-4xl font-extrabold text-slate-950 dark:text-white tracking-tight">
-                      {copy.faqSection.heading}
-                    </h2>
-                  </div>
-                  <FaqAccordion
-                    items={copy.faqSection.items}
-                    idPrefix={`home-faq-${locale}`}
-                  />
-                </ScrollReveal>
-              </section>
             </>
+          ) : route.view === 'projects' ? (
+            <>
+              <ProjectsPage
+                locale={locale}
+                services={localizedServices}
+                initialProjectId={route.projectId}
+                customProjects={customProjects}
+                portfolioDisplayMode={layoutConfig.portfolioDisplayMode}
+                onBackHome={() => handleNavigateHome('top')}
+                onOpenAdmin={handleOpenAdmin}
+                onRequestConsultation={handleRequestConsultation}
+              />
+              <ContactSection
+                locale={locale}
+                copy={copy}
+                services={localizedServices}
+                preselectedService={preselectedContactService}
+              />
+            </>
+          ) : (
+            <>{layoutConfig.sectionOrder.map((id) => renderHomeSection(id))}</>
           )}
-
-          {/* Persistent Consultation Form & Direct WhatsApp Section */}
-          <ContactSection
-            locale={locale}
-            copy={copy}
-            services={localizedServices}
-            preselectedService={preselectedContactService}
-          />
         </main>
 
         <Footer
@@ -332,9 +494,18 @@ export default function App() {
           services={localizedServices}
           onNavigateHome={handleNavigateHome}
           onOpenProjects={() => handleOpenProjects()}
+          onOpenAdmin={handleOpenAdmin}
           onSelectService={handleSelectService}
         />
       </div>
     </MotionConfig>
+  );
+}
+
+export default function App() {
+  return (
+    <ErrorBoundary>
+      <AppContent />
+    </ErrorBoundary>
   );
 }

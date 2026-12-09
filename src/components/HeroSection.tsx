@@ -19,6 +19,8 @@ interface HeroSectionProps {
   locale: Locale;
   copy: UiCopy;
   services: ServiceItem[];
+  headlineOverride?: string;
+  subtitleOverride?: string;
   onRequestConsultation: () => void;
   onExploreServices: () => void;
   onSelectService: (slug: string) => void;
@@ -29,6 +31,8 @@ export function HeroSection({
   locale,
   copy,
   services,
+  headlineOverride,
+  subtitleOverride,
   onRequestConsultation,
   onExploreServices,
   onSelectService,
@@ -69,11 +73,11 @@ export function HeroSection({
               </div>
 
               <h1 className="text-[1.95rem] sm:text-5xl lg:text-[3.35rem] font-extrabold tracking-tight text-slate-950 dark:text-white leading-[1.18] sm:leading-[1.14] max-w-2xl">
-                {copy.hero.headline}
+                {headlineOverride?.trim() || copy.hero.headline}
               </h1>
 
               <p className="text-[15px] sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed max-w-2xl">
-                {copy.hero.subtitle}
+                {subtitleOverride?.trim() || copy.hero.subtitle}
               </p>
 
               <div className="grid grid-cols-1 sm:flex sm:flex-wrap items-center gap-3 sm:gap-4 pt-1 sm:pt-2">

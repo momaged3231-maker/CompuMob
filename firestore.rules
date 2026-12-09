@@ -1,0 +1,244 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global Safety Net — default deny everything
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. Global Hardened Primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerifiedUser() && request.auth.token.email == 'mohamed.maged.ali.salem@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin() || (
+        isVerifiedUser() && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // 3. Entity Validation Blueprints (Anti-Update-Gap + Strict Key & Boundary Checks)
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['email', 'role', 'createdAt'])
+        && data.keys().hasOnly(['email', 'displayName', 'role', 'createdAt'])
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 200
+        && (!('displayName' in data) || (data.displayName is string && data.displayName.size() <= 120))
+        && data.role == 'admin'
+        && data.createdAt is timestamp;
+    }
+
+    function isValidPhotoEntry(photo) {
+      return photo is map
+        && photo.keys().hasAll(['src', 'alt', 'caption'])
+        && photo.keys().hasOnly(['src', 'alt', 'caption'])
+        && photo.src is string && photo.src.size() >= 1 && photo.src.size() <= 600
+        && photo.alt is string && photo.alt.size() <= 240
+        && photo.caption is string && photo.caption.size() <= 320;
+    }
+
+    function isValidProject(data) {
+      return data.keys().hasAll([
+          'title', 'category', 'serviceSlug', 'location', 'clientType',
+          'year', 'duration', 'specsLine', 'summary', 'challenge', 'solution',
+          'deliverables', 'photos', 'sortOrder', 'published', 'authorUid',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'title', 'category', 'serviceSlug', 'location', 'clientType',
+          'year', 'duration', 'specsLine', 'summary', 'challenge', 'solution',
+          'deliverables', 'photos', 'sortOrder', 'published', 'authorUid',
+          'createdAt', 'updatedAt'
+        ])
+        && data.title is string && data.title.size() >= 2 && data.title.size() <= 180
+        && data.category in ['cctv', 'networking', 'smart-security', 'audio-pos', 'ups-it']
+        && data.serviceSlug in ['cctv', 'networking', 'smart-security', 'it-support', 'audio-pa', 'pos', 'printing-office', 'ups-power']
+        && data.location is string && data.location.size() >= 2 && data.location.size() <= 120
+        && data.clientType is string && data.clientType.size() >= 2 && data.clientType.size() <= 100
+        && data.year is string && data.year.size() == 4 && data.year.matches('^20[0-9]{2}$')
+        && data.duration is string && data.duration.size() >= 1 && data.duration.size() <= 60
+        && data.specsLine is string && data.specsLine.size() >= 2 && data.specsLine.size() <= 160
+        && data.summary is string && data.summary.size() >= 5 && data.summary.size() <= 600
+        && data.challenge is string && data.challenge.size() <= 1200
+        && data.solution is string && data.solution.size() <= 1200
+        && data.deliverables is list && data.deliverables.size() <= 10
+        && (data.deliverables.size() == 0 || (data.deliverables[0] is string && data.deliverables[0].size() <= 240))
+        && data.photos is list && data.photos.size() >= 1 && data.photos.size() <= 8
+        && isValidPhotoEntry(data.photos[0])
+        && data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 10000
+        && data.published is bool
+        && data.authorUid is string && isValidId(data.authorUid)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidArticle(data) {
+      return data.keys().hasAll([
+          'title', 'category', 'summary', 'body', 'coverImage',
+          'readTime', 'sortOrder', 'published', 'authorUid',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'title', 'category', 'summary', 'body', 'coverImage',
+          'readTime', 'sortOrder', 'published', 'authorUid',
+          'createdAt', 'updatedAt'
+        ])
+        && data.title is string && data.title.size() >= 3 && data.title.size() <= 200
+        && data.category is string && data.category.size() >= 2 && data.category.size() <= 60
+        && data.summary is string && data.summary.size() >= 10 && data.summary.size() <= 500
+        && data.body is string && data.body.size() >= 20 && data.body.size() <= 12000
+        && data.coverImage is string && data.coverImage.size() <= 600
+        && data.readTime is string && data.readTime.size() <= 40
+        && data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 10000
+        && data.published is bool
+        && data.authorUid is string && isValidId(data.authorUid)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSiteLayout(data) {
+      return data.keys().hasAll([
+          'sectionOrder', 'hiddenSections', 'bgPattern', 'accentColor',
+          'portfolioDisplayMode', 'announcementText', 'heroHeadlineOverride',
+          'heroSubtitleOverride', 'updatedByUid', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'sectionOrder', 'hiddenSections', 'bgPattern', 'accentColor',
+          'portfolioDisplayMode', 'announcementText', 'heroHeadlineOverride',
+          'heroSubtitleOverride', 'updatedByUid', 'updatedAt'
+        ])
+        && data.sectionOrder is list && data.sectionOrder.size() >= 1 && data.sectionOrder.size() <= 12
+        && data.sectionOrder.hasOnly([
+          'hero', 'services', 'whyProcess', 'sectors', 'portfolio',
+          'articles', 'reviews', 'location', 'faq', 'contact'
+        ])
+        && data.hiddenSections is list && data.hiddenSections.size() <= 12
+        && data.hiddenSections.hasOnly([
+          'hero', 'services', 'whyProcess', 'sectors', 'portfolio',
+          'articles', 'reviews', 'location', 'faq', 'contact'
+        ])
+        && data.bgPattern in ['blueprint', 'dots', 'minimal']
+        && data.accentColor in ['#0052cc', '#0f766e', '#1d4ed8', '#b91c1c']
+        && data.portfolioDisplayMode in ['combined', 'customOnly']
+        && data.announcementText is string && data.announcementText.size() <= 240
+        && data.heroHeadlineOverride is string && data.heroHeadlineOverride.size() <= 180
+        && data.heroSubtitleOverride is string && data.heroSubtitleOverride.size() <= 500
+        && data.updatedByUid is string && isValidId(data.updatedByUid)
+        && data.updatedAt is timestamp;
+    }
+
+    // 4. Collection Rules
+
+    // Admins (PII Isolated — strictly verified admins only)
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(adminId)
+        && isValidAdminUser(incoming())
+        && incoming().createdAt == request.time
+        && isBootstrappedAdmin();
+      allow update: if isValidId(adminId)
+        && isValidAdminUser(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email'])
+        && isBootstrappedAdmin();
+      allow delete: if isValidId(adminId) && isBootstrappedAdmin();
+    }
+
+    // Portfolio Projects (Publicly readable when published; Admin manages all)
+    match /projects/{projectId} {
+      allow get: if isValidId(projectId) && ((resource != null && existing().published == true) || isAdmin());
+      allow list: if existing().published == true || isAdmin();
+      allow create: if isVerifiedUser()
+        && isValidId(projectId)
+        && isValidProject(incoming())
+        && incoming().authorUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow update: if isVerifiedUser()
+        && isValidId(projectId)
+        && isValidProject(incoming())
+        && incoming().authorUid == existing().authorUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'category', 'serviceSlug', 'location', 'clientType',
+          'year', 'duration', 'specsLine', 'summary', 'challenge', 'solution',
+          'deliverables', 'photos', 'sortOrder', 'published', 'updatedAt'
+        ])
+        && isAdmin();
+      allow delete: if isVerifiedUser() && isValidId(projectId) && isAdmin();
+    }
+
+    // Technical Articles & Topics (Publicly readable when published; Admin manages all)
+    match /articles/{articleId} {
+      allow get: if isValidId(articleId) && ((resource != null && existing().published == true) || isAdmin());
+      allow list: if existing().published == true || isAdmin();
+      allow create: if isVerifiedUser()
+        && isValidId(articleId)
+        && isValidArticle(incoming())
+        && incoming().authorUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow update: if isVerifiedUser()
+        && isValidId(articleId)
+        && isValidArticle(incoming())
+        && incoming().authorUid == existing().authorUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'category', 'summary', 'body', 'coverImage',
+          'readTime', 'sortOrder', 'published', 'updatedAt'
+        ])
+        && isAdmin();
+      allow delete: if isVerifiedUser() && isValidId(articleId) && isAdmin();
+    }
+
+    // Site Layout & Styling Config (Single public doc: layout)
+    match /siteConfig/{configId} {
+      allow get: if isValidId(configId) && configId == 'layout';
+      allow list: if false;
+      allow create: if isVerifiedUser()
+        && isValidId(configId)
+        && configId == 'layout'
+        && isValidSiteLayout(incoming())
+        && incoming().updatedByUid == request.auth.uid
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow update: if isVerifiedUser()
+        && isValidId(configId)
+        && configId == 'layout'
+        && isValidSiteLayout(incoming())
+        && incoming().updatedByUid == request.auth.uid
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'sectionOrder', 'hiddenSections', 'bgPattern', 'accentColor',
+          'portfolioDisplayMode', 'announcementText', 'heroHeadlineOverride',
+          'heroSubtitleOverride', 'updatedByUid', 'updatedAt'
+        ])
+        && isAdmin();
+      allow delete: if false;
+    }
+  }
+}

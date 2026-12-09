@@ -2,23 +2,36 @@ import { useMemo } from 'react';
 import { ArrowLeft, ArrowRight, Camera } from 'lucide-react';
 import { getLocalizedProjects, PORTFOLIO_UI } from '../data/projects';
 import type { Locale } from '../i18n/types';
+import {
+  mergePortfolioProjects,
+  type CmsProjectRecord,
+  type PortfolioDisplayMode,
+} from '../utils/cmsValidation';
 import { ScrollReveal, StaggerContainer, StaggerItem } from './MotionPrimitives';
 
 interface PortfolioPreviewSectionProps {
   locale: Locale;
+  customProjects?: CmsProjectRecord[];
+  portfolioDisplayMode?: PortfolioDisplayMode;
   onOpenProjects: (projectId?: string) => void;
 }
 
 export function PortfolioPreviewSection({
   locale,
+  customProjects = [],
+  portfolioDisplayMode = 'combined',
   onOpenProjects,
 }: PortfolioPreviewSectionProps) {
   const isRtl = locale === 'ar';
   const ui = PORTFOLIO_UI[locale];
-  const featuredThree = useMemo(
-    () => getLocalizedProjects(locale).slice(0, 3),
-    [locale],
-  );
+  const featuredThree = useMemo(() => {
+    const builtIn = getLocalizedProjects(locale);
+    return mergePortfolioProjects(
+      customProjects,
+      builtIn,
+      portfolioDisplayMode,
+    ).slice(0, 3);
+  }, [locale, customProjects, portfolioDisplayMode]);
   const ForwardArrow = isRtl ? ArrowLeft : ArrowRight;
 
   return (

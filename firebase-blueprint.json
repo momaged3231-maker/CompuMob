@@ -1,0 +1,327 @@
+{
+  "entities": {
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized administrator record for the Compu Mob CMS dashboard.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 200,
+          "description": "Verified administrator email address."
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Administrator display name."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin"],
+          "description": "Administrator role."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when admin entry was created."
+        }
+      },
+      "required": ["email", "role", "createdAt"]
+    },
+    "PortfolioProject": {
+      "title": "PortfolioProject",
+      "description": "Custom real-world project uploaded by the Compu Mob admin for the Our Work portfolio page.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 180,
+          "description": "Project headline."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["cctv", "networking", "smart-security", "audio-pos", "ups-it"],
+          "description": "Portfolio category filter key."
+        },
+        "serviceSlug": {
+          "type": "string",
+          "enum": [
+            "cctv",
+            "networking",
+            "smart-security",
+            "it-support",
+            "audio-pa",
+            "pos",
+            "printing-office",
+            "ups-power"
+          ],
+          "description": "Matching service detail slug."
+        },
+        "location": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120,
+          "description": "Area or site location in Dahab / South Sinai."
+        },
+        "clientType": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Type of client (Hotel, Villa, Cafe, Dive Center, etc.)."
+        },
+        "year": {
+          "type": "string",
+          "pattern": "^20[0-9]{2}$",
+          "maxLength": 4,
+          "description": "Project completion year."
+        },
+        "duration": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Execution duration label."
+        },
+        "specsLine": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 160,
+          "description": "Compact technical highlights line shown on photo footer."
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 600,
+          "description": "Short project summary shown on card."
+        },
+        "challenge": {
+          "type": "string",
+          "maxLength": 1200,
+          "description": "Site challenge description."
+        },
+        "solution": {
+          "type": "string",
+          "maxLength": 1200,
+          "description": "Implemented solution description."
+        },
+        "deliverables": {
+          "type": "array",
+          "description": "Bounded list of up to 10 key deliverables."
+        },
+        "photos": {
+          "type": "array",
+          "description": "Bounded list of 1 to 8 project photo objects ({ src, alt, caption })."
+        },
+        "sortOrder": {
+          "type": "number",
+          "description": "Numeric ordering priority (lower shows first)."
+        },
+        "published": {
+          "type": "boolean",
+          "description": "Whether visible to public visitors."
+        },
+        "authorUid": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128,
+          "description": "UID of the admin who created this project."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-update timestamp."
+        }
+      },
+      "required": [
+        "title",
+        "category",
+        "serviceSlug",
+        "location",
+        "clientType",
+        "year",
+        "duration",
+        "specsLine",
+        "summary",
+        "challenge",
+        "solution",
+        "deliverables",
+        "photos",
+        "sortOrder",
+        "published",
+        "authorUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ArticlePost": {
+      "title": "ArticlePost",
+      "description": "Technical topic, guide, or company news post written from the Admin Dashboard.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 200,
+          "description": "Article headline."
+        },
+        "category": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60,
+          "description": "Topic category label."
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 500,
+          "description": "Brief summary for card preview."
+        },
+        "body": {
+          "type": "string",
+          "minLength": 20,
+          "maxLength": 12000,
+          "description": "Full article text."
+        },
+        "coverImage": {
+          "type": "string",
+          "maxLength": 600,
+          "description": "Optional uploaded or external cover image URL."
+        },
+        "readTime": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Estimated reading time label."
+        },
+        "sortOrder": {
+          "type": "number",
+          "description": "Numeric ordering priority."
+        },
+        "published": {
+          "type": "boolean",
+          "description": "Whether visible to public visitors."
+        },
+        "authorUid": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128,
+          "description": "UID of the admin who authored this post."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-update timestamp."
+        }
+      },
+      "required": [
+        "title",
+        "category",
+        "summary",
+        "body",
+        "coverImage",
+        "readTime",
+        "sortOrder",
+        "published",
+        "authorUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SiteLayoutConfig": {
+      "title": "SiteLayoutConfig",
+      "description": "Global site presentation, section order, visibility, and visual styling controlled by the Admin Dashboard.",
+      "type": "object",
+      "properties": {
+        "sectionOrder": {
+          "type": "array",
+          "description": "Ordered list of home page section IDs (max 12)."
+        },
+        "hiddenSections": {
+          "type": "array",
+          "description": "List of hidden home page section IDs (max 12)."
+        },
+        "bgPattern": {
+          "type": "string",
+          "enum": ["blueprint", "dots", "minimal"],
+          "description": "Site-wide architectural background pattern."
+        },
+        "accentColor": {
+          "type": "string",
+          "enum": ["#0052cc", "#0f766e", "#1d4ed8", "#b91c1c"],
+          "description": "Primary brand accent color hex."
+        },
+        "portfolioDisplayMode": {
+          "type": "string",
+          "enum": ["combined", "customOnly"],
+          "description": "Whether to combine custom projects with built-in showcases or show only admin-uploaded projects."
+        },
+        "announcementText": {
+          "type": "string",
+          "maxLength": 240,
+          "description": "Optional top announcement banner text."
+        },
+        "heroHeadlineOverride": {
+          "type": "string",
+          "maxLength": 180,
+          "description": "Optional custom hero headline override."
+        },
+        "heroSubtitleOverride": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Optional custom hero subtitle override."
+        },
+        "updatedByUid": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128,
+          "description": "UID of admin who last updated site layout."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last layout update."
+        }
+      },
+      "required": [
+        "sectionOrder",
+        "hiddenSections",
+        "bgPattern",
+        "accentColor",
+        "portfolioDisplayMode",
+        "announcementText",
+        "heroHeadlineOverride",
+        "heroSubtitleOverride",
+        "updatedByUid",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Private admin allowlist keyed by Firebase Auth UID. Readable and writable strictly by verified admins."
+    },
+    "/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/PortfolioProject" },
+      "description": "Compu Mob uploaded portfolio projects. Published projects are publicly readable; drafts and all writes require verified admin."
+    },
+    "/articles/{articleId}": {
+      "schema": { "$ref": "#/entities/ArticlePost" },
+      "description": "Compu Mob technical articles and topics. Published articles are publicly readable; drafts and all writes require verified admin."
+    },
+    "/siteConfig/{configId}": {
+      "schema": { "$ref": "#/entities/SiteLayoutConfig" },
+      "description": "Site layout and styling configuration (document ID: layout). Publicly readable for rendering; writable strictly by verified admin."
+    }
+  }
+}

@@ -15,6 +15,7 @@ interface FooterProps {
   services: ServiceItem[];
   onNavigateHome: (sectionId?: string) => void;
   onOpenProjects: () => void;
+  onOpenAdmin: () => void;
   onSelectService: (slug: string) => void;
 }
 
@@ -24,6 +25,7 @@ export function Footer({
   services,
   onNavigateHome,
   onOpenProjects,
+  onOpenAdmin,
   onSelectService,
 }: FooterProps) {
   return (
@@ -70,6 +72,17 @@ export function Footer({
                 {COMPUMOB_MAPS_PROFILE.rating.toFixed(1)} ★{' '}
                 {GOOGLE_REVIEWS_UI[locale].verifiedOnMapsLabel}
               </a>
+              <span aria-hidden="true" className="text-slate-700">
+                ·
+              </span>
+              <button
+                type="button"
+                onClick={onOpenAdmin}
+                data-testid="footer-open-admin"
+                className="text-slate-400 hover:text-white transition-colors cursor-pointer"
+              >
+                {locale === 'ar' ? 'لوحة التحكم' : 'Admin Dashboard'}
+              </button>
             </div>
           </div>
 
