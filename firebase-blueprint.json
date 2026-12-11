@@ -460,6 +460,143 @@
         "updatedByUid",
         "updatedAt"
       ]
+    },
+    "SocialHubConfig": {
+      "title": "SocialHubConfig",
+      "description": "Standalone QR digital contact card and social media directory settings controlled from the Admin Dashboard.",
+      "type": "object",
+      "properties": {
+        "configVersion": {
+          "type": "number",
+          "description": "Schema version identifier (1)."
+        },
+        "brandName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Display brand name shown on the QR contact hub and exported vCard."
+        },
+        "taglineAr": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Arabic tagline."
+        },
+        "taglineEn": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "English tagline."
+        },
+        "bioAr": {
+          "type": "string",
+          "maxLength": 360,
+          "description": "Arabic short business bio."
+        },
+        "bioEn": {
+          "type": "string",
+          "maxLength": 360,
+          "description": "English short business bio."
+        },
+        "addressAr": {
+          "type": "string",
+          "maxLength": 140,
+          "description": "Arabic street address."
+        },
+        "addressEn": {
+          "type": "string",
+          "maxLength": 140,
+          "description": "English street address."
+        },
+        "hoursAr": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "Arabic working hours label."
+        },
+        "hoursEn": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "English working hours label."
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Optional public contact email."
+        },
+        "whatsappPrefillAr": {
+          "type": "string",
+          "maxLength": 240,
+          "description": "Default Arabic WhatsApp greeting."
+        },
+        "whatsappPrefillEn": {
+          "type": "string",
+          "maxLength": 240,
+          "description": "Default English WhatsApp greeting."
+        },
+        "customShareUrl": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Optional custom domain URL encoded into the QR code."
+        },
+        "qrColor": {
+          "type": "string",
+          "enum": ["#0f172a", "#0052cc", "#0f766e", "#b91c1c"],
+          "description": "Foreground color for the generated QR code."
+        },
+        "showVCardButton": {
+          "type": "boolean",
+          "description": "Toggle the one-tap Save Contact (vCard) button."
+        },
+        "showQuickSiteActions": {
+          "type": "boolean",
+          "description": "Toggle quick links back to the main site, cost estimator, and portfolio."
+        },
+        "showQrCardOnPublicPage": {
+          "type": "boolean",
+          "description": "Toggle the shareable QR code panel on the public #/connect page."
+        },
+        "phones": {
+          "type": "array",
+          "description": "Bounded list of up to 6 direct phone / WhatsApp numbers."
+        },
+        "socials": {
+          "type": "array",
+          "description": "Bounded list of up to 12 social media and external contact links."
+        },
+        "updatedByUid": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128,
+          "description": "UID of admin who last updated the Social & QR Hub."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        }
+      },
+      "required": [
+        "configVersion",
+        "brandName",
+        "taglineAr",
+        "taglineEn",
+        "bioAr",
+        "bioEn",
+        "addressAr",
+        "addressEn",
+        "hoursAr",
+        "hoursEn",
+        "email",
+        "whatsappPrefillAr",
+        "whatsappPrefillEn",
+        "customShareUrl",
+        "qrColor",
+        "showVCardButton",
+        "showQuickSiteActions",
+        "showQrCardOnPublicPage",
+        "phones",
+        "socials",
+        "updatedByUid",
+        "updatedAt"
+      ]
     }
   },
   "firestore": {
@@ -477,7 +614,7 @@
     },
     "/siteConfig/{configId}": {
       "schema": { "$ref": "#/entities/SiteLayoutConfig" },
-      "description": "Site configuration documents ('layout' for SiteLayoutConfig, 'estimator' for CostEstimatorConfig). Publicly readable for rendering; writable strictly by verified admin."
+      "description": "Site configuration documents ('layout' for SiteLayoutConfig, 'estimator' for CostEstimatorConfig, 'socialHub' for SocialHubConfig). Publicly readable for rendering; writable strictly by verified admin."
     }
   }
 }

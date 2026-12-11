@@ -36,6 +36,10 @@ import {
   sanitizeEstimatorConfig,
   type CostEstimatorConfig,
 } from './costEstimator';
+import {
+  sanitizeSocialHubConfig,
+  type SocialHubConfig,
+} from './socialHub';
 
 function timestampToMs(value: unknown): number | undefined {
   if (value instanceof Timestamp) {
@@ -440,6 +444,37 @@ export async function saveCostEstimatorConfig(
   const docPath = 'siteConfig/estimator';
   try {
     await setDoc(doc(db, 'siteConfig', 'estimator'), {
+      ...clean,
+      updatedByUid: uid,
+      updatedAt: serverTimestamp(),
+    });
+    return clean;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, docPath);
+  }
+}
+
+export async function fetchSocialHubConfig(): Promise<SocialHubConfig> {
+  const docPath = 'siteConfig/socialHub';
+  try {
+    const snap = await getDoc(doc(db, 'siteConfig', 'socialHub'));
+    if (!snap.exists()) {
+      return sanitizeSocialHubConfig(null);
+    }
+    return sanitizeSocialHubConfig(snap.data() as Partial<SocialHubConfig>);
+  } catch (error) {
+    handleFirestoreError(error, OperationType.GET, docPath);
+  }
+}
+
+export async function saveSocialHubConfig(
+  config: SocialHubConfig,
+  uid: string,
+): Promise<SocialHubConfig> {
+  const clean = sanitizeSocialHubConfig(config);
+  const docPath = 'siteConfig/socialHub';
+  try {
+    await setDoc(doc(db, 'siteConfig', 'socialHub'), {
       ...clean,
       updatedByUid: uid,
       updatedAt: serverTimestamp(),

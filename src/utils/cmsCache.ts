@@ -8,6 +8,10 @@ import {
   sanitizeEstimatorConfig,
   type CostEstimatorConfig,
 } from './costEstimator';
+import {
+  sanitizeSocialHubConfig,
+  type SocialHubConfig,
+} from './socialHub';
 
 export const PUBLIC_CMS_CACHE_KEY = 'compumob_public_cms_v1';
 export const PUBLIC_CMS_MAX_AGE_MS = 1000 * 60 * 60 * 6; // 6 hours max stale window
@@ -16,6 +20,7 @@ export interface CachedPublicCmsPayload {
   savedAt: number;
   layout: SiteLayoutConfig;
   estimatorConfig: CostEstimatorConfig;
+  socialHubConfig: SocialHubConfig;
   projects: CmsProjectRecord[];
   articles: CmsArticleRecord[];
 }
@@ -54,6 +59,7 @@ export function readCachedPublicCms(
       savedAt: parsed.savedAt,
       layout: sanitizeSiteLayoutConfig(parsed.layout),
       estimatorConfig: sanitizeEstimatorConfig(parsed.estimatorConfig),
+      socialHubConfig: sanitizeSocialHubConfig(parsed.socialHubConfig),
       projects: Array.isArray(parsed.projects) ? parsed.projects : [],
       articles: Array.isArray(parsed.articles) ? parsed.articles : [],
     };
@@ -63,8 +69,12 @@ export function readCachedPublicCms(
 }
 
 export function writeCachedPublicCms(
-  payload: Omit<CachedPublicCmsPayload, 'savedAt' | 'estimatorConfig'> & {
+  payload: Omit<
+    CachedPublicCmsPayload,
+    'savedAt' | 'estimatorConfig' | 'socialHubConfig'
+  > & {
     estimatorConfig?: CostEstimatorConfig;
+    socialHubConfig?: SocialHubConfig;
   },
   storage: StorageLike | null = getDefaultStorage(),
   nowMs = Date.now(),
@@ -75,6 +85,7 @@ export function writeCachedPublicCms(
       savedAt: nowMs,
       layout: sanitizeSiteLayoutConfig(payload.layout),
       estimatorConfig: sanitizeEstimatorConfig(payload.estimatorConfig),
+      socialHubConfig: sanitizeSocialHubConfig(payload.socialHubConfig),
       projects: payload.projects,
       articles: payload.articles,
     };

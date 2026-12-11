@@ -15,6 +15,7 @@ interface FooterProps {
   services: ServiceItem[];
   onNavigateHome: (sectionId?: string) => void;
   onOpenProjects: () => void;
+  onOpenSocialHub: () => void;
   onOpenAdmin: () => void;
   onSelectService: (slug: string) => void;
 }
@@ -25,6 +26,7 @@ export function Footer({
   services,
   onNavigateHome,
   onOpenProjects,
+  onOpenSocialHub,
   onOpenAdmin,
   onSelectService,
 }: FooterProps) {
@@ -76,6 +78,17 @@ export function Footer({
                 {COMPUMOB_MAPS_PROFILE.rating.toFixed(1)} ★{' '}
                 {GOOGLE_REVIEWS_UI[locale].verifiedOnMapsLabel}
               </a>
+              <span aria-hidden="true" className="text-slate-700">
+                ·
+              </span>
+              <button
+                type="button"
+                onClick={onOpenSocialHub}
+                data-testid="footer-open-social-hub"
+                className="text-emerald-400 hover:text-emerald-300 transition-colors cursor-pointer"
+              >
+                {locale === 'ar' ? 'بطاقة التواصل و QR' : 'Social & QR Card'}
+              </button>
               <span aria-hidden="true" className="text-slate-700">
                 ·
               </span>

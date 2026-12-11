@@ -9,6 +9,7 @@ import {
 } from './cmsCache';
 import { DEFAULT_SITE_LAYOUT } from './cmsValidation';
 import { DEFAULT_ESTIMATOR_CONFIG } from './costEstimator';
+import { DEFAULT_SOCIAL_HUB_CONFIG } from './socialHub';
 
 function createMemoryStorage(): StorageLike {
   const map = new Map<string, string>();
@@ -23,7 +24,7 @@ function createMemoryStorage(): StorageLike {
   };
 }
 
-test('writeCachedPublicCms and readCachedPublicCms round-trip fresh layout and estimator config', () => {
+test('writeCachedPublicCms and readCachedPublicCms round-trip fresh layout, estimator, and socialHub config', () => {
   const store = createMemoryStorage();
   const baseTime = 1_700_000_000_000;
 
@@ -41,6 +42,10 @@ test('writeCachedPublicCms and readCachedPublicCms round-trip fresh layout and e
           bundleDiscountPercent: 12,
         },
       },
+      socialHubConfig: {
+        ...DEFAULT_SOCIAL_HUB_CONFIG,
+        qrColor: '#0052cc',
+      },
       projects: [],
       articles: [],
     },
@@ -53,6 +58,7 @@ test('writeCachedPublicCms and readCachedPublicCms round-trip fresh layout and e
   assert.equal(fresh?.layout.bgPattern, 'topographic');
   assert.equal(fresh?.layout.bgOverlay, 'aurora');
   assert.equal(fresh?.estimatorConfig.pricingRules.bundleDiscountPercent, 12);
+  assert.equal(fresh?.socialHubConfig.qrColor, '#0052cc');
 
   const expired = readCachedPublicCms(
     store,

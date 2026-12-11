@@ -70,6 +70,11 @@ const ServiceDetailPage = lazy(() =>
     default: m.ServiceDetailPage,
   })),
 );
+const SocialQrHubPage = lazy(() =>
+  import('./components/SocialQrHubPage').then((m) => ({
+    default: m.SocialQrHubPage,
+  })),
+);
 const WhyAndProcessSection = lazy(() =>
   import('./components/WhyAndProcessSection').then((m) => ({
     default: m.WhyAndProcessSection,
@@ -103,6 +108,11 @@ import {
   DEFAULT_ESTIMATOR_CONFIG,
   type CostEstimatorConfig,
 } from './utils/costEstimator';
+import {
+  DEFAULT_SOCIAL_HUB_CONFIG,
+  isSocialHubHash,
+  type SocialHubConfig,
+} from './utils/socialHub';
 
 const THEME_STORAGE_KEY = 'compumob_theme_v1';
 const LOCALE_STORAGE_KEY = 'compumob_lang_v1';
@@ -111,6 +121,7 @@ type AppRouteState =
   | { view: 'home' }
   | { view: 'service'; slug: string }
   | { view: 'projects'; projectId?: string | null }
+  | { view: 'connect' }
   | { view: 'admin' };
 
 function parseStoredLocale(): Locale {
@@ -131,6 +142,9 @@ function parseHashRoute(): AppRouteState {
   const hash = window.location.hash;
   if (hash === '#/admin' || hash.startsWith('#/admin/')) {
     return { view: 'admin' };
+  }
+  if (isSocialHubHash(hash)) {
+    return { view: 'connect' };
   }
   if (hash.startsWith('#/service/')) {
     const slug = hash.replace('#/service/', '').trim();
@@ -183,6 +197,9 @@ function AppContent() {
   );
   const [estimatorConfig, setEstimatorConfig] = useState<CostEstimatorConfig>(
     () => initialCmsCache?.estimatorConfig ?? DEFAULT_ESTIMATOR_CONFIG,
+  );
+  const [socialHubConfig, setSocialHubConfig] = useState<SocialHubConfig>(
+    () => initialCmsCache?.socialHubConfig ?? DEFAULT_SOCIAL_HUB_CONFIG,
   );
   const [previewLayout, setPreviewLayout] = useState<SiteLayoutConfig | null>(
     null,
@@ -246,12 +263,13 @@ function AppContent() {
   // Load public CMS data asynchronously after initial render and update local SWR cache
   const refreshCmsData = useCallback(async () => {
     const publicCms = await import('./utils/publicCms');
-    const [projectsRes, articlesRes, layoutRes, estimatorRes] =
+    const [projectsRes, articlesRes, layoutRes, estimatorRes, socialHubRes] =
       await Promise.allSettled([
         publicCms.fetchPublicProjects(),
         publicCms.fetchPublicArticles(),
         publicCms.fetchSiteLayoutConfig(),
         publicCms.fetchCostEstimatorConfig(),
+        publicCms.fetchSocialHubConfig(),
       ]);
     const existingCache = readCachedPublicCms();
     const nextProjects =
@@ -270,6 +288,10 @@ function AppContent() {
       estimatorRes.status === 'fulfilled'
         ? estimatorRes.value
         : (existingCache?.estimatorConfig ?? DEFAULT_ESTIMATOR_CONFIG);
+    const nextSocialHub =
+      socialHubRes.status === 'fulfilled'
+        ? socialHubRes.value
+        : (existingCache?.socialHubConfig ?? DEFAULT_SOCIAL_HUB_CONFIG);
 
     if (projectsRes.status === 'fulfilled') {
       setCustomProjects(nextProjects);
@@ -283,18 +305,23 @@ function AppContent() {
     if (estimatorRes.status === 'fulfilled') {
       setEstimatorConfig(nextEstimator);
     }
+    if (socialHubRes.status === 'fulfilled') {
+      setSocialHubConfig(nextSocialHub);
+    }
 
     if (
       projectsRes.status === 'fulfilled' ||
       articlesRes.status === 'fulfilled' ||
       layoutRes.status === 'fulfilled' ||
-      estimatorRes.status === 'fulfilled'
+      estimatorRes.status === 'fulfilled' ||
+      socialHubRes.status === 'fulfilled'
     ) {
       writeCachedPublicCms({
         projects: nextProjects,
         articles: nextArticles,
         layout: nextLayout,
         estimatorConfig: nextEstimator,
+        socialHubConfig: nextSocialHub,
       });
     }
   }, []);
@@ -380,7 +407,8 @@ function AppContent() {
       if (
         window.location.hash.startsWith('#/service/') ||
         window.location.hash.startsWith('#/projects') ||
-        window.location.hash.startsWith('#/admin')
+        window.location.hash.startsWith('#/admin') ||
+        isSocialHubHash(window.location.hash)
       ) {
         window.history.pushState(null, '', '#top');
       }
@@ -403,6 +431,12 @@ function AppContent() {
       '',
       projectId ? `#/projects/${projectId}` : '#/projects',
     );
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+  }, []);
+
+  const handleOpenSocialHub = useCallback(() => {
+    setRoute({ view: 'connect' });
+    window.history.pushState(null, '', '#/connect');
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
   }, []);
 
@@ -584,6 +618,24 @@ function AppContent() {
     }
   };
 
+  if (route.view === 'connect') {
+    return (
+      <MotionConfig reducedMotion="user">
+        <Suspense fallback={<RouteLoadingFallback />}>
+          <SocialQrHubPage
+            config={socialHubConfig}
+            locale={locale}
+            isDark={isDark}
+            onToggleTheme={() => setIsDark((prev) => !prev)}
+            onChangeLocale={setLocale}
+            onNavigateHome={handleNavigateHome}
+            onOpenProjects={() => handleOpenProjects()}
+          />
+        </Suspense>
+      </MotionConfig>
+    );
+  }
+
   return (
     <MotionConfig reducedMotion="user">
       <div className="relative min-h-screen flex flex-col bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-100">
@@ -634,6 +686,7 @@ function AppContent() {
                 isDark={isDark}
                 layoutConfig={layoutConfig}
                 estimatorConfig={estimatorConfig}
+                socialHubConfig={socialHubConfig}
                 onPreviewLayout={setPreviewLayout}
                 onLayoutSaved={(next) => {
                   setLayoutConfig(next);
@@ -641,6 +694,7 @@ function AppContent() {
                   writeCachedPublicCms({
                     layout: next,
                     estimatorConfig,
+                    socialHubConfig,
                     projects: customProjects,
                     articles: publicArticles,
                   });
@@ -650,6 +704,17 @@ function AppContent() {
                   writeCachedPublicCms({
                     layout: layoutConfig,
                     estimatorConfig: next,
+                    socialHubConfig,
+                    projects: customProjects,
+                    articles: publicArticles,
+                  });
+                }}
+                onSocialHubSaved={(next) => {
+                  setSocialHubConfig(next);
+                  writeCachedPublicCms({
+                    layout: layoutConfig,
+                    estimatorConfig,
+                    socialHubConfig: next,
                     projects: customProjects,
                     articles: publicArticles,
                   });
@@ -657,6 +722,7 @@ function AppContent() {
                 onDataChanged={refreshCmsData}
                 onBackHome={() => handleNavigateHome('top')}
                 onOpenProjects={() => handleOpenProjects()}
+                onOpenSocialHub={handleOpenSocialHub}
               />
             </Suspense>
           ) : activeService ? (
@@ -714,6 +780,7 @@ function AppContent() {
             services={localizedServices}
             onNavigateHome={handleNavigateHome}
             onOpenProjects={() => handleOpenProjects()}
+            onOpenSocialHub={handleOpenSocialHub}
             onOpenAdmin={handleOpenAdmin}
             onSelectService={handleSelectService}
           />

@@ -265,6 +265,62 @@ service cloud.firestore {
         && data.updatedAt is timestamp;
     }
 
+    function isValidSocialHubConfig(data) {
+      return data.keys().hasAll([
+          'configVersion', 'brandName', 'taglineAr', 'taglineEn', 'bioAr', 'bioEn',
+          'addressAr', 'addressEn', 'hoursAr', 'hoursEn', 'email',
+          'whatsappPrefillAr', 'whatsappPrefillEn', 'customShareUrl', 'qrColor',
+          'showVCardButton', 'showQuickSiteActions', 'showQrCardOnPublicPage',
+          'phones', 'socials', 'updatedByUid', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'configVersion', 'brandName', 'taglineAr', 'taglineEn', 'bioAr', 'bioEn',
+          'addressAr', 'addressEn', 'hoursAr', 'hoursEn', 'email',
+          'whatsappPrefillAr', 'whatsappPrefillEn', 'customShareUrl', 'qrColor',
+          'showVCardButton', 'showQuickSiteActions', 'showQrCardOnPublicPage',
+          'phones', 'socials', 'updatedByUid', 'updatedAt'
+        ])
+        && data.configVersion == 1
+        && data.brandName is string && data.brandName.size() >= 1 && data.brandName.size() <= 80
+        && data.taglineAr is string && data.taglineAr.size() <= 160
+        && data.taglineEn is string && data.taglineEn.size() <= 160
+        && data.bioAr is string && data.bioAr.size() <= 360
+        && data.bioEn is string && data.bioEn.size() <= 360
+        && data.addressAr is string && data.addressAr.size() <= 140
+        && data.addressEn is string && data.addressEn.size() <= 140
+        && data.hoursAr is string && data.hoursAr.size() <= 100
+        && data.hoursEn is string && data.hoursEn.size() <= 100
+        && data.email is string && data.email.size() <= 160
+        && data.whatsappPrefillAr is string && data.whatsappPrefillAr.size() <= 240
+        && data.whatsappPrefillEn is string && data.whatsappPrefillEn.size() <= 240
+        && data.customShareUrl is string && data.customShareUrl.size() <= 300
+        && data.qrColor in ['#0f172a', '#0052cc', '#0f766e', '#b91c1c']
+        && data.showVCardButton is bool
+        && data.showQuickSiteActions is bool
+        && data.showQrCardOnPublicPage is bool
+        && data.phones is list && data.phones.size() <= 6
+        && (
+          data.phones.size() == 0 || (
+            data.phones[0] is map
+            && data.phones[0].keys().hasOnly([
+              'id', 'display', 'international', 'labelAr', 'labelEn',
+              'enableCall', 'enableWhatsApp', 'enabled'
+            ])
+          )
+        )
+        && data.socials is list && data.socials.size() <= 12
+        && (
+          data.socials.size() == 0 || (
+            data.socials[0] is map
+            && data.socials[0].keys().hasOnly([
+              'id', 'platform', 'titleAr', 'titleEn', 'handle', 'url', 'enabled'
+            ])
+          )
+        )
+        && data.updatedByUid is string && isValidId(data.updatedByUid)
+        && data.updatedAt is timestamp;
+    }
+
     // 4. Collection Rules
 
     // Admins (PII Isolated — strictly verified admins; users may only check their own email doc)
@@ -336,9 +392,11 @@ service cloud.firestore {
       allow delete: if isVerifiedUser() && isValidId(articleId) && isAdmin();
     }
 
-    // Site Layout, Styling & Cost Estimator Config (Public docs: layout, estimator)
+    // Site Layout, Styling, Cost Estimator & Social/QR Hub Config (Public docs: layout, estimator, socialHub)
     match /siteConfig/{configId} {
-      allow get: if isValidId(configId) && (configId == 'layout' || configId == 'estimator');
+      allow get: if isValidId(configId) && (
+        configId == 'layout' || configId == 'estimator' || configId == 'socialHub'
+      );
       allow list: if false;
       allow create: if isVerifiedUser()
         && isValidId(configId)
@@ -347,7 +405,8 @@ service cloud.firestore {
         && isAdmin()
         && (
           (configId == 'layout' && isValidSiteLayout(incoming())) ||
-          (configId == 'estimator' && isValidEstimatorConfig(incoming()))
+          (configId == 'estimator' && isValidEstimatorConfig(incoming())) ||
+          (configId == 'socialHub' && isValidSocialHubConfig(incoming()))
         );
       allow update: if isVerifiedUser()
         && isValidId(configId)
@@ -371,6 +430,16 @@ service cloud.firestore {
               'limits', 'cameraTiers', 'nvrPrices', 'storagePrices',
               'networkTiers', 'poeSwitchPrices', 'cablingLabor', 'upsConfig',
               'copyOverrides', 'presets', 'updatedByUid', 'updatedAt'
+            ])
+          ) || (
+            configId == 'socialHub'
+            && isValidSocialHubConfig(incoming())
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'configVersion', 'brandName', 'taglineAr', 'taglineEn', 'bioAr', 'bioEn',
+              'addressAr', 'addressEn', 'hoursAr', 'hoursEn', 'email',
+              'whatsappPrefillAr', 'whatsappPrefillEn', 'customShareUrl', 'qrColor',
+              'showVCardButton', 'showQuickSiteActions', 'showQrCardOnPublicPage',
+              'phones', 'socials', 'updatedByUid', 'updatedAt'
             ])
           )
         );

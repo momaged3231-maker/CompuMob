@@ -19,6 +19,7 @@ import {
   Palette,
   Pencil,
   Plus,
+  QrCode,
   RotateCcw,
   Save,
   ShieldAlert,
@@ -31,6 +32,7 @@ import {
 import { getBackgroundPatternById } from '../data/backgroundPatterns';
 import { AdminBackgroundStudio } from './AdminBackgroundStudio';
 import { AdminEstimatorSettings } from './AdminEstimatorSettings';
+import { AdminSocialHubSettings } from './AdminSocialHubSettings';
 import type { ProjectCategoryId, ProjectPhoto } from '../data/projects';
 import {
   BOOTSTRAPPED_ADMIN_EMAILS,
@@ -50,6 +52,7 @@ import {
   saveCmsProject,
   saveCostEstimatorConfig,
   saveSiteLayoutConfig,
+  saveSocialHubConfig,
   uploadAdminImage,
   type AdminAccountRecord,
 } from '../utils/cmsService';
@@ -72,6 +75,11 @@ import {
   sanitizeEstimatorConfig,
   type CostEstimatorConfig,
 } from '../utils/costEstimator';
+import {
+  DEFAULT_SOCIAL_HUB_CONFIG,
+  sanitizeSocialHubConfig,
+  type SocialHubConfig,
+} from '../utils/socialHub';
 
 interface AdminDashboardProps {
   authReady: boolean;
@@ -81,15 +89,24 @@ interface AdminDashboardProps {
   isDark: boolean;
   layoutConfig: SiteLayoutConfig;
   estimatorConfig: CostEstimatorConfig;
+  socialHubConfig: SocialHubConfig;
   onPreviewLayout?: (draft: SiteLayoutConfig | null) => void;
   onLayoutSaved: (next: SiteLayoutConfig) => void;
   onEstimatorConfigSaved: (next: CostEstimatorConfig) => void;
+  onSocialHubSaved: (next: SocialHubConfig) => void;
   onDataChanged: () => Promise<void>;
   onBackHome: () => void;
   onOpenProjects: () => void;
+  onOpenSocialHub: () => void;
 }
 
-type AdminTab = 'projects' | 'articles' | 'layout' | 'backgrounds' | 'estimator';
+type AdminTab =
+  | 'projects'
+  | 'articles'
+  | 'layout'
+  | 'backgrounds'
+  | 'estimator'
+  | 'socialHub';
 
 const CATEGORY_OPTIONS: { value: ProjectCategoryId; label: string }[] = [
   { value: 'cctv', label: 'كاميرات المراقبة (CCTV / Tiandy)' },
@@ -208,12 +225,15 @@ export function AdminDashboard({
   isDark,
   layoutConfig,
   estimatorConfig,
+  socialHubConfig,
   onPreviewLayout,
   onLayoutSaved,
   onEstimatorConfigSaved,
+  onSocialHubSaved,
   onDataChanged,
   onBackHome,
   onOpenProjects,
+  onOpenSocialHub,
 }: AdminDashboardProps) {
   const [activeTab, setActiveTab] = useState<AdminTab>('projects');
   const [authError, setAuthError] = useState<{
@@ -285,6 +305,15 @@ export function AdminDashboard({
     text: string;
   } | null>(null);
 
+  // Social & QR Hub settings state
+  const [socialHubDraft, setSocialHubDraft] =
+    useState<SocialHubConfig>(socialHubConfig);
+  const [savingSocialHub, setSavingSocialHub] = useState(false);
+  const [socialHubFeedback, setSocialHubFeedback] = useState<{
+    type: 'success' | 'error';
+    text: string;
+  } | null>(null);
+
   useEffect(() => {
     setLayoutDraft(layoutConfig);
   }, [layoutConfig]);
@@ -292,6 +321,10 @@ export function AdminDashboard({
   useEffect(() => {
     setEstimatorDraft(estimatorConfig);
   }, [estimatorConfig]);
+
+  useEffect(() => {
+    setSocialHubDraft(socialHubConfig);
+  }, [socialHubConfig]);
 
   // Live preview of draft background & accent while working inside the Admin Dashboard
   useEffect(() => {
@@ -773,6 +806,34 @@ export function AdminDashboard({
     setEstimatorFeedback(null);
   };
 
+  // --- Social & QR Hub handlers ---
+  const handleSaveSocialHub = async () => {
+    if (!authUser) return;
+    setSavingSocialHub(true);
+    setSocialHubFeedback(null);
+    try {
+      const saved = await saveSocialHubConfig(socialHubDraft, authUser.uid);
+      setSocialHubDraft(saved);
+      onSocialHubSaved(saved);
+      setSocialHubFeedback({
+        type: 'success',
+        text: 'تم حفظ بيانات صفحة السوشيال ميديا وكود الـ QR وتحديثها مباشرة!',
+      });
+    } catch {
+      setSocialHubFeedback({
+        type: 'error',
+        text: 'تعذر حفظ إعدادات صفحة الـ QR، تأكد من اتصال الإنترنت وحاول مرة أخرى.',
+      });
+    } finally {
+      setSavingSocialHub(false);
+    }
+  };
+
+  const handleResetSocialHub = () => {
+    setSocialHubDraft(sanitizeSocialHubConfig(DEFAULT_SOCIAL_HUB_CONFIG));
+    setSocialHubFeedback(null);
+  };
+
   // --- Gate 1: Loading Auth ---
   if (!authReady) {
     return (
@@ -990,6 +1051,14 @@ export function AdminDashboard({
           <div className="flex flex-wrap items-center gap-2.5">
             <button
               type="button"
+              onClick={onOpenSocialHub}
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 transition-colors cursor-pointer"
+            >
+              <QrCode className="w-4 h-4" />
+              <span>صفحة QR والتواصل</span>
+            </button>
+            <button
+              type="button"
               onClick={onOpenProjects}
               className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-[#0052cc] dark:text-blue-400 bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800 hover:bg-blue-100 dark:hover:bg-blue-900/60 transition-colors cursor-pointer"
             >
@@ -1095,6 +1164,22 @@ export function AdminDashboard({
           >
             <Calculator className="w-4 h-4" />
             <span>إعدادات الحاسبة</span>
+          </button>
+
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'socialHub'}
+            data-testid="admin-tab-social-hub"
+            onClick={() => setActiveTab('socialHub')}
+            className={`flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-3 rounded-xl text-xs sm:text-sm font-bold transition-colors cursor-pointer ${
+              activeTab === 'socialHub'
+                ? 'bg-[#0052cc] text-white'
+                : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+            }`}
+          >
+            <QrCode className="w-4 h-4" />
+            <span>بطاقة QR والسوشيال</span>
           </button>
         </div>
 
@@ -2472,6 +2557,24 @@ export function AdminDashboard({
             }}
             onSave={() => void handleSaveEstimator()}
             onResetDefault={handleResetEstimator}
+          />
+        )}
+
+        {/* ================================================================
+            TAB 6: QR DIGITAL CONTACT CARD & SOCIAL MEDIA HUB STUDIO
+            ================================================================ */}
+        {activeTab === 'socialHub' && (
+          <AdminSocialHubSettings
+            draft={socialHubDraft}
+            saving={savingSocialHub}
+            feedback={socialHubFeedback}
+            onChange={(next) => {
+              setSocialHubFeedback(null);
+              setSocialHubDraft(next);
+            }}
+            onSave={() => void handleSaveSocialHub()}
+            onResetDefaults={handleResetSocialHub}
+            onOpenPublicHub={onOpenSocialHub}
           />
         )}
       </div>

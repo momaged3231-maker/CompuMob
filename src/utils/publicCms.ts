@@ -19,6 +19,10 @@ import {
   sanitizeEstimatorConfig,
   type CostEstimatorConfig,
 } from './costEstimator';
+import {
+  sanitizeSocialHubConfig,
+  type SocialHubConfig,
+} from './socialHub';
 
 function timestampToMs(value: unknown): number | undefined {
   if (value instanceof Timestamp) {
@@ -107,4 +111,12 @@ export async function fetchCostEstimatorConfig(): Promise<CostEstimatorConfig> {
     return sanitizeEstimatorConfig(null);
   }
   return sanitizeEstimatorConfig(snap.data() as Partial<CostEstimatorConfig>);
+}
+
+export async function fetchSocialHubConfig(): Promise<SocialHubConfig> {
+  const snap = await getDoc(doc(db, 'siteConfig', 'socialHub'));
+  if (!snap.exists()) {
+    return sanitizeSocialHubConfig(null);
+  }
+  return sanitizeSocialHubConfig(snap.data() as Partial<SocialHubConfig>);
 }
