@@ -10,6 +10,7 @@ import {
   useEffect,
   useMemo,
   useState,
+  type ComponentType,
   type ReactNode,
 } from 'react';
 import { Analytics } from '@vercel/analytics/react';
@@ -31,6 +32,7 @@ import {
 import { PortfolioPreviewSection } from './components/PortfolioPreviewSection';
 import { ServicesGrid } from './components/ServicesGrid';
 import { SiteBackgroundEngine } from './components/SiteBackgroundEngine';
+import { SocialQrHubPage } from './components/SocialQrHubPage';
 import type { SectorId } from './data/services';
 import {
   getLocalizedServiceBySlug,
@@ -40,42 +42,55 @@ import {
 import { SUPPORTED_LOCALES, type Locale } from './i18n/types';
 import { UI_COPY } from './i18n/uiCopy';
 
-const AdminDashboard = lazy(() =>
+function lazyWithRetry<T extends ComponentType<any>>(
+  importer: () => Promise<{ default: T }>,
+) {
+  return lazy(async () => {
+    try {
+      return await importer();
+    } catch (firstError) {
+      // Retry once after a brief delay (recovers from transient Vite dep re-optimization or network hiccup)
+      await new Promise((resolve) => window.setTimeout(resolve, 350));
+      try {
+        return await importer();
+      } catch {
+        throw firstError;
+      }
+    }
+  });
+}
+
+const AdminDashboard = lazyWithRetry(() =>
   import('./components/AdminDashboard').then((m) => ({
     default: m.AdminDashboard,
   })),
 );
-const ArticlesSection = lazy(() =>
+const ArticlesSection = lazyWithRetry(() =>
   import('./components/ArticlesSection').then((m) => ({
     default: m.ArticlesSection,
   })),
 );
-const FaqAccordion = lazy(() =>
+const FaqAccordion = lazyWithRetry(() =>
   import('./components/FaqAccordion').then((m) => ({
     default: m.FaqAccordion,
   })),
 );
-const ProjectsPage = lazy(() =>
+const ProjectsPage = lazyWithRetry(() =>
   import('./components/ProjectsPage').then((m) => ({
     default: m.ProjectsPage,
   })),
 );
-const SectorsSection = lazy(() =>
+const SectorsSection = lazyWithRetry(() =>
   import('./components/SectorsSection').then((m) => ({
     default: m.SectorsSection,
   })),
 );
-const ServiceDetailPage = lazy(() =>
+const ServiceDetailPage = lazyWithRetry(() =>
   import('./components/ServiceDetailPage').then((m) => ({
     default: m.ServiceDetailPage,
   })),
 );
-const SocialQrHubPage = lazy(() =>
-  import('./components/SocialQrHubPage').then((m) => ({
-    default: m.SocialQrHubPage,
-  })),
-);
-const WhyAndProcessSection = lazy(() =>
+const WhyAndProcessSection = lazyWithRetry(() =>
   import('./components/WhyAndProcessSection').then((m) => ({
     default: m.WhyAndProcessSection,
   })),
@@ -621,17 +636,15 @@ function AppContent() {
   if (route.view === 'connect') {
     return (
       <MotionConfig reducedMotion="user">
-        <Suspense fallback={<RouteLoadingFallback />}>
-          <SocialQrHubPage
-            config={socialHubConfig}
-            locale={locale}
-            isDark={isDark}
-            onToggleTheme={() => setIsDark((prev) => !prev)}
-            onChangeLocale={setLocale}
-            onNavigateHome={handleNavigateHome}
-            onOpenProjects={() => handleOpenProjects()}
-          />
-        </Suspense>
+        <SocialQrHubPage
+          config={socialHubConfig}
+          locale={locale}
+          isDark={isDark}
+          onToggleTheme={() => setIsDark((prev) => !prev)}
+          onChangeLocale={setLocale}
+          onNavigateHome={handleNavigateHome}
+          onOpenProjects={() => handleOpenProjects()}
+        />
       </MotionConfig>
     );
   }
