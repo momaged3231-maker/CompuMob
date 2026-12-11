@@ -18,7 +18,6 @@ import type { Locale, UiCopy } from '../i18n/types';
 import { buildWhatsAppUrl } from '../utils/contact';
 import { FaqAccordion } from './FaqAccordion';
 import {
-  AnimatedHairline,
   PRECISION_EASE,
   ScrollParallaxFrame,
   ScrollReveal,
@@ -116,36 +115,15 @@ export function ServiceDetailPage({
               transition={{ duration: 0.55, delay: 0.05, ease: PRECISION_EASE }}
               className="lg:col-span-6 space-y-4 sm:space-y-5"
             >
-              {/* Unboxed Metadata Line (Zero-Pill Discipline) */}
-              <div className="flex flex-wrap items-center gap-x-2.5 sm:gap-x-3 gap-y-2 text-xs sm:text-sm text-slate-600 dark:text-slate-300">
-                <span className="w-9 h-9 rounded-lg bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-[#0052cc] dark:text-blue-400 flex items-center justify-center shrink-0">
-                  <ServiceIcon icon={service.icon} className="w-4 h-4" />
-                </span>
-                <span className="font-bold tabular-nums text-[#0052cc] dark:text-blue-400">
-                  {copy.serviceDetail.serviceOf(
-                    service.index,
-                    String(allServices.length).padStart(2, '0'),
-                  )}
-                </span>
-                <span aria-hidden="true" className="text-slate-300 dark:text-slate-600">
-                  ·
-                </span>
-                <span>{copy.serviceDetail.dahabTag}</span>
-                {service.partnerLabel && (
-                  <>
-                    <span aria-hidden="true" className="text-slate-300 dark:text-slate-600">
-                      ·
-                    </span>
-                    <span className="inline-flex items-center gap-1.5 font-bold text-[#0052cc] dark:text-blue-300">
-                      <ShieldCheck
-                        className="w-4 h-4 text-[#0052cc] dark:text-blue-400 shrink-0"
-                        aria-hidden="true"
-                      />
-                      <span>{service.partnerLabel}</span>
-                    </span>
-                  </>
-                )}
-              </div>
+              {service.partnerLabel && (
+                <div className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#0052cc] dark:text-blue-300">
+                  <ShieldCheck
+                    className="w-4 h-4 text-[#0052cc] dark:text-blue-400 shrink-0"
+                    aria-hidden="true"
+                  />
+                  <span>{service.partnerLabel}</span>
+                </div>
+              )}
 
               {/* Service H1 */}
               <h1 className="text-[1.8rem] sm:text-4xl lg:text-[2.65rem] font-extrabold text-slate-950 dark:text-white leading-[1.18] tracking-tight text-balance">
@@ -505,54 +483,8 @@ export function ServiceDetailPage({
         </div>
       </section>
 
-      {/* 5) How We Execute It */}
+      {/* 5 & 6) Why Us for This Service + Service FAQs */}
       <section className="py-12 sm:py-14 lg:py-20 tech-bg-band border-b border-slate-200 dark:border-slate-800">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <ScrollReveal className="max-w-2xl space-y-2 mb-8">
-            <p className="text-sm font-semibold text-[#0052cc] dark:text-blue-400">
-              {copy.serviceDetail.stepsEyebrow}
-            </p>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-950 dark:text-white">
-              {copy.serviceDetail.stepsHeading}
-            </h2>
-          </ScrollReveal>
-
-          <AnimatedHairline
-            isRtl={isRtl}
-            className="hidden lg:block h-px w-full bg-gradient-to-r from-[#0052cc]/60 via-blue-400/50 to-slate-200 dark:to-slate-800 mb-6"
-          />
-
-          <StaggerContainer
-            as="ol"
-            staggerDelay={0.09}
-            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"
-          >
-            {service.executionSteps.map((step) => (
-              <StaggerItem
-                key={step.number}
-                as="li"
-                className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-3 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0052cc]/50 dark:hover:border-blue-500/50"
-              >
-                <span
-                  dir="ltr"
-                  className="inline-block text-2xl font-extrabold tabular-nums text-[#0052cc] dark:text-blue-400"
-                >
-                  {step.number}
-                </span>
-                <h3 className="text-lg font-bold text-slate-950 dark:text-white">
-                  {step.title}
-                </h3>
-                <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                  {step.description}
-                </p>
-              </StaggerItem>
-            ))}
-          </StaggerContainer>
-        </div>
-      </section>
-
-      {/* 6 & 7) Why Us for This Service + Service FAQs */}
-      <section className="py-12 sm:py-14 lg:py-20 tech-bg-surface border-b border-slate-200 dark:border-slate-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
           <ScrollReveal className="lg:col-span-5 space-y-5">
             <div className="space-y-2">
@@ -594,8 +526,8 @@ export function ServiceDetailPage({
         </div>
       </section>
 
-      {/* 8) Dedicated Service CTA */}
-      <section className="py-12 sm:py-14 lg:py-20 tech-bg-band border-b border-slate-200 dark:border-slate-800">
+      {/* 7) Dedicated Service CTA */}
+      <section className="py-12 sm:py-14 lg:py-20 tech-bg-surface border-b border-slate-200 dark:border-slate-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <ScrollReveal>
             <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 sm:p-10 lg:p-12 grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-8 items-center">
@@ -701,6 +633,7 @@ export function ServiceDetailPage({
                     slug={item.slug}
                     alt={item.title}
                     variant="card"
+                    minimal
                   />
                 </button>
 

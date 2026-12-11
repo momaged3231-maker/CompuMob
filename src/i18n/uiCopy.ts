@@ -29,7 +29,7 @@ export const UI_COPY: Record<Locale, UiCopy> = {
       primaryCta: 'اطلب استشارة مجانية',
       secondaryCta: 'استكشف خدماتنا',
       directContactLabel: 'تواصل مباشر هاتف / واتساب:',
-      showcasePrompt: 'تخصصات المركز الثمانية في دهب — اختر خدمة لمعاينة نطاقها:',
+      showcasePrompt: 'تخصصات المركز في دهب — اختر خدمة لمعاينة نطاقها:',
       viewFullDetails: 'عرض تفاصيل الخدمة الكاملة',
       proof: {
         sinceValue: 'منذ 2006',
@@ -44,7 +44,7 @@ export const UI_COPY: Record<Locale, UiCopy> = {
     },
     servicesSection: {
       eyebrow: 'خدمات المركز التقني والأمني',
-      heading: 'ثماني خدمات مهنية تغطي كل احتياجاتك التقنية في دهب',
+      heading: 'خدمات مهنية تغطي كل احتياجاتك التقنية في دهب',
       subtitle:
         'من تصميم الأنظمة الأمنية والشبكات وحلول الطاقة UPS وحتى الصيانة الدورية والخدمات المكتبية — لكل خدمة فريق متخصص وخطة تنفيذ واضحة.',
       recommendedFor: 'الخدمات الموصى بها لقطاع',
@@ -236,7 +236,7 @@ export const UI_COPY: Record<Locale, UiCopy> = {
     },
     servicesSection: {
       eyebrow: 'Technical & Security Center Services',
-      heading: 'Eight professional services covering every tech need in Dahab',
+      heading: 'Professional services covering every tech need in Dahab',
       subtitle:
         'From security camera systems, reliable WiFi coverage, and UPS power protection to IT maintenance and fast printing — each service has a dedicated plan.',
       recommendedFor: 'Recommended services for',
@@ -538,7 +538,7 @@ export const UI_COPY: Record<Locale, UiCopy> = {
     },
     servicesSection: {
       eyebrow: 'Leistungen unseres Technikzentrums',
-      heading: 'Acht professionelle Leistungen für Ihren Technikbedarf in Dahab',
+      heading: 'Professionelle Leistungen für Ihren Technikbedarf in Dahab',
       subtitle:
         'Von professioneller Videoüberwachung, stabilem WLAN und USV-Anlagen bis zu PC-Service und Druckservice — strukturiert geplant und sauber umgesetzt.',
       recommendedFor: 'Empfohlene Leistungen für',
@@ -838,7 +838,7 @@ export const UI_COPY: Record<Locale, UiCopy> = {
     },
     servicesSection: {
       eyebrow: 'Services du Centre Technique',
-      heading: 'Huit services professionnels pour tous vos besoins à Dahab',
+      heading: 'Des services professionnels pour tous vos besoins à Dahab',
       subtitle:
         'De la vidéosurveillance, couverture WiFi et protection UPS jusqu’au dépannage informatique et l’impression rapide — chaque projet suit un plan rigoureux.',
       recommendedFor: 'Services recommandés pour',
@@ -1139,7 +1139,7 @@ export const UI_COPY: Record<Locale, UiCopy> = {
     },
     servicesSection: {
       eyebrow: 'Услуги технического центра',
-      heading: 'Восемь профессиональных направлений для любых задач в Дахабе',
+      heading: 'Профессиональные направления для любых задач в Дахабе',
       subtitle:
         'От систем видеонаблюдения, бесшовного WiFi и защиты питания UPS до ремонта техники и быстрой печати — чёткий план и гарантия на работу.',
       recommendedFor: 'Рекомендуемые услуги для сектора:',
