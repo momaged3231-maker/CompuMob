@@ -109,6 +109,10 @@ const SECTION_LABELS: Record<HomeSectionId, { title: string; desc: string }> = {
     title: 'خدماتنا الـ 8 المتكاملة',
     desc: 'شبكة بطاقات خدمات Compu Mob في دهب',
   },
+  estimator: {
+    title: 'حاسبة تكلفة الكاميرات والشبكات',
+    desc: 'الأداة التفاعلية لحساب التكلفة التقديرية للعملاء في دهب',
+  },
   whyProcess: {
     title: 'لماذا Compu Mob وخطوات التنفيذ',
     desc: 'مميزات الشركة وآلية المعاينة والتسليم',

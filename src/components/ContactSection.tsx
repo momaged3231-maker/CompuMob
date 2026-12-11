@@ -26,6 +26,7 @@ interface ContactSectionProps {
   copy: UiCopy;
   services: ServiceItem[];
   preselectedService?: string;
+  prefilledMessage?: { text: string; nonce: number } | null;
 }
 
 export function ContactSection({
@@ -33,6 +34,7 @@ export function ContactSection({
   copy,
   services,
   preselectedService,
+  prefilledMessage,
 }: ContactSectionProps) {
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
@@ -53,6 +55,13 @@ export function ContactSection({
       setService(preselectedService);
     }
   }, [preselectedService]);
+
+  useEffect(() => {
+    if (prefilledMessage?.text) {
+      setMessage(prefilledMessage.text);
+      setErrors((prev) => ({ ...prev, message: undefined }));
+    }
+  }, [prefilledMessage]);
 
   // Keep selected service title valid if the user switches languages
   useEffect(() => {

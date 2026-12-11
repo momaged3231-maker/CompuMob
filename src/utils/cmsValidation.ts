@@ -13,6 +13,7 @@ export type { BgIntensityLevel, BgOverlayMode, BgPatternMode };
 export type HomeSectionId =
   | 'hero'
   | 'services'
+  | 'estimator'
   | 'whyProcess'
   | 'sectors'
   | 'portfolio'
@@ -65,6 +66,7 @@ export interface CmsArticleRecord {
 export const ALL_HOME_SECTIONS: HomeSectionId[] = [
   'hero',
   'services',
+  'estimator',
   'whyProcess',
   'sectors',
   'portfolio',
@@ -313,6 +315,13 @@ export function sanitizeSiteLayoutConfig(
   }
   for (const fallbackId of ALL_HOME_SECTIONS) {
     if (!validUniqueOrder.includes(fallbackId)) {
+      if (fallbackId === 'estimator') {
+        const servicesIdx = validUniqueOrder.indexOf('services');
+        if (servicesIdx !== -1) {
+          validUniqueOrder.splice(servicesIdx + 1, 0, fallbackId);
+          continue;
+        }
+      }
       validUniqueOrder.push(fallbackId);
     }
   }

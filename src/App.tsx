@@ -16,6 +16,7 @@ import { Analytics } from '@vercel/analytics/react';
 import type { User } from 'firebase/auth';
 import { MotionConfig } from 'motion/react';
 import { ContactSection } from './components/ContactSection';
+import { CostEstimatorSection } from './components/CostEstimatorSection';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Footer } from './components/Footer';
 import { GoogleReviewsSection } from './components/GoogleReviewsSection';
@@ -148,6 +149,10 @@ function AppContent() {
   const [preselectedContactService, setPreselectedContactService] = useState<
     string | undefined
   >(undefined);
+  const [prefilledContactMessage, setPrefilledContactMessage] = useState<{
+    text: string;
+    nonce: number;
+  } | null>(null);
   const [isDark, setIsDark] = useState<boolean>(() => {
     if (typeof window === 'undefined') return false;
     try {
@@ -408,6 +413,18 @@ function AppContent() {
     setSectorFilterActive(true);
   }, []);
 
+  const handleBookFromEstimator = useCallback(
+    (serviceSlug: 'cctv' | 'networking', summaryText: string) => {
+      const target = localizedServices.find((s) => s.slug === serviceSlug);
+      if (target) {
+        setPreselectedContactService(target.title);
+      }
+      setPrefilledContactMessage({ text: summaryText, nonce: Date.now() });
+      scrollToElement('contact');
+    },
+    [localizedServices, scrollToElement],
+  );
+
   const activeService =
     route.view === 'service'
       ? getLocalizedServiceBySlug(locale, route.slug)
@@ -459,6 +476,14 @@ function AppContent() {
             highlightedSlugs={highlightedSlugs}
             activeSectorLabel={activeSectorObj?.name ?? null}
             onClearSectorFilter={() => setSectorFilterActive(false)}
+          />
+        );
+      case 'estimator':
+        return (
+          <CostEstimatorSection
+            key="estimator"
+            locale={locale}
+            onBookWithEstimate={handleBookFromEstimator}
           />
         );
       case 'whyProcess':
@@ -532,6 +557,7 @@ function AppContent() {
             copy={copy}
             services={localizedServices}
             preselectedService={preselectedContactService}
+            prefilledMessage={prefilledContactMessage}
           />
         );
       default:

@@ -31,6 +31,14 @@ export function Header({
 }: HeaderProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
+  const estimatorNavLabels: Record<Locale, string> = {
+    ar: 'حاسبة التكلفة',
+    en: 'Cost Estimator',
+    de: 'Kostenrechner',
+    fr: 'Estimateur',
+    ru: 'Калькулятор',
+  };
+
   const navItems: {
     id: string;
     label: string;
@@ -39,6 +47,7 @@ export function Header({
   }[] = [
     { id: 'top', label: copy.nav.home, href: '#top' },
     { id: 'services', label: copy.nav.services, href: '#services' },
+    { id: 'estimator', label: estimatorNavLabels[locale], href: '#estimator' },
     {
       id: 'projects',
       label: PORTFOLIO_UI[locale].navLabel,

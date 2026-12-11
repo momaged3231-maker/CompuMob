@@ -863,6 +863,9 @@ html[data-accent="#0f766e"] .text-\[\#0052cc\] {
 html[data-accent="#0f766e"] .border-\[\#0052cc\] {
   border-color: #0f766e !important;
 }
+html[data-accent="#0f766e"] .accent-\[\#0052cc\] {
+  accent-color: #0f766e !important;
+}
 
 html[data-accent="#1d4ed8"] .bg-\[\#0052cc\] {
   background-color: #1d4ed8 !important;
@@ -876,6 +879,9 @@ html[data-accent="#1d4ed8"] .text-\[\#0052cc\] {
 html[data-accent="#1d4ed8"] .border-\[\#0052cc\] {
   border-color: #1d4ed8 !important;
 }
+html[data-accent="#1d4ed8"] .accent-\[\#0052cc\] {
+  accent-color: #1d4ed8 !important;
+}
 
 html[data-accent="#b91c1c"] .bg-\[\#0052cc\] {
   background-color: #b91c1c !important;
@@ -888,6 +894,9 @@ html[data-accent="#b91c1c"] .text-\[\#0052cc\] {
 }
 html[data-accent="#b91c1c"] .border-\[\#0052cc\] {
   border-color: #b91c1c !important;
+}
+html[data-accent="#b91c1c"] .accent-\[\#0052cc\] {
+  accent-color: #b91c1c !important;
 }
 
 /* ==========================================================================

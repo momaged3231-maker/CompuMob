@@ -152,14 +152,14 @@ service cloud.firestore {
           'accentColor', 'portfolioDisplayMode', 'announcementText',
           'heroHeadlineOverride', 'heroSubtitleOverride', 'updatedByUid', 'updatedAt'
         ])
-        && data.sectionOrder is list && data.sectionOrder.size() >= 1 && data.sectionOrder.size() <= 12
+        && data.sectionOrder is list && data.sectionOrder.size() >= 1 && data.sectionOrder.size() <= 15
         && data.sectionOrder.hasOnly([
-          'hero', 'services', 'whyProcess', 'sectors', 'portfolio',
+          'hero', 'services', 'estimator', 'whyProcess', 'sectors', 'portfolio',
           'articles', 'reviews', 'location', 'faq', 'contact'
         ])
-        && data.hiddenSections is list && data.hiddenSections.size() <= 12
+        && data.hiddenSections is list && data.hiddenSections.size() <= 15
         && data.hiddenSections.hasOnly([
-          'hero', 'services', 'whyProcess', 'sectors', 'portfolio',
+          'hero', 'services', 'estimator', 'whyProcess', 'sectors', 'portfolio',
           'articles', 'reviews', 'location', 'faq', 'contact'
         ])
         && isValidBgPatternName(data.bgPattern)
