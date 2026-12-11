@@ -4,6 +4,7 @@ import {
   ArrowDown,
   ArrowRight,
   ArrowUp,
+  Calculator,
   CheckCircle2,
   Copy,
   ExternalLink,
@@ -29,6 +30,7 @@ import {
 } from 'lucide-react';
 import { getBackgroundPatternById } from '../data/backgroundPatterns';
 import { AdminBackgroundStudio } from './AdminBackgroundStudio';
+import { AdminEstimatorSettings } from './AdminEstimatorSettings';
 import type { ProjectCategoryId, ProjectPhoto } from '../data/projects';
 import {
   BOOTSTRAPPED_ADMIN_EMAILS,
@@ -46,6 +48,7 @@ import {
   removeAdminEmail,
   saveCmsArticle,
   saveCmsProject,
+  saveCostEstimatorConfig,
   saveSiteLayoutConfig,
   uploadAdminImage,
   type AdminAccountRecord,
@@ -64,6 +67,11 @@ import {
   type ProjectFormInput,
   type SiteLayoutConfig,
 } from '../utils/cmsValidation';
+import {
+  DEFAULT_ESTIMATOR_CONFIG,
+  sanitizeEstimatorConfig,
+  type CostEstimatorConfig,
+} from '../utils/costEstimator';
 
 interface AdminDashboardProps {
   authReady: boolean;
@@ -72,14 +80,16 @@ interface AdminDashboardProps {
   isOwner?: boolean;
   isDark: boolean;
   layoutConfig: SiteLayoutConfig;
+  estimatorConfig: CostEstimatorConfig;
   onPreviewLayout?: (draft: SiteLayoutConfig | null) => void;
   onLayoutSaved: (next: SiteLayoutConfig) => void;
+  onEstimatorConfigSaved: (next: CostEstimatorConfig) => void;
   onDataChanged: () => Promise<void>;
   onBackHome: () => void;
   onOpenProjects: () => void;
 }
 
-type AdminTab = 'projects' | 'articles' | 'layout' | 'backgrounds';
+type AdminTab = 'projects' | 'articles' | 'layout' | 'backgrounds' | 'estimator';
 
 const CATEGORY_OPTIONS: { value: ProjectCategoryId; label: string }[] = [
   { value: 'cctv', label: 'كاميرات المراقبة (CCTV / Tiandy)' },
@@ -197,8 +207,10 @@ export function AdminDashboard({
   isOwner = false,
   isDark,
   layoutConfig,
+  estimatorConfig,
   onPreviewLayout,
   onLayoutSaved,
+  onEstimatorConfigSaved,
   onDataChanged,
   onBackHome,
   onOpenProjects,
@@ -264,9 +276,22 @@ export function AdminDashboard({
     text: string;
   } | null>(null);
 
+  // Cost Estimator settings state
+  const [estimatorDraft, setEstimatorDraft] =
+    useState<CostEstimatorConfig>(estimatorConfig);
+  const [savingEstimator, setSavingEstimator] = useState(false);
+  const [estimatorFeedback, setEstimatorFeedback] = useState<{
+    type: 'success' | 'error';
+    text: string;
+  } | null>(null);
+
   useEffect(() => {
     setLayoutDraft(layoutConfig);
   }, [layoutConfig]);
+
+  useEffect(() => {
+    setEstimatorDraft(estimatorConfig);
+  }, [estimatorConfig]);
 
   // Live preview of draft background & accent while working inside the Admin Dashboard
   useEffect(() => {
@@ -720,6 +745,34 @@ export function AdminDashboard({
     setLayoutFeedback(null);
   };
 
+  // --- Estimator Settings handlers ---
+  const handleSaveEstimator = async () => {
+    if (!authUser) return;
+    setSavingEstimator(true);
+    setEstimatorFeedback(null);
+    try {
+      const saved = await saveCostEstimatorConfig(estimatorDraft, authUser.uid);
+      setEstimatorDraft(saved);
+      onEstimatorConfigSaved(saved);
+      setEstimatorFeedback({
+        type: 'success',
+        text: 'تم حفظ إعدادات حاسبة التكلفة وتطبيقها مباشرة على الموقع!',
+      });
+    } catch {
+      setEstimatorFeedback({
+        type: 'error',
+        text: 'تعذر حفظ إعدادات الحاسبة، تأكد من اتصال الإنترنت وحاول مرة أخرى.',
+      });
+    } finally {
+      setSavingEstimator(false);
+    }
+  };
+
+  const handleResetEstimator = () => {
+    setEstimatorDraft(sanitizeEstimatorConfig(DEFAULT_ESTIMATOR_CONFIG));
+    setEstimatorFeedback(null);
+  };
+
   // --- Gate 1: Loading Auth ---
   if (!authReady) {
     return (
@@ -1026,6 +1079,22 @@ export function AdminDashboard({
           >
             <Palette className="w-4 h-4" />
             <span>استوديو الخلفيات (25)</span>
+          </button>
+
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'estimator'}
+            data-testid="admin-tab-estimator"
+            onClick={() => setActiveTab('estimator')}
+            className={`flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-3 rounded-xl text-xs sm:text-sm font-bold transition-colors cursor-pointer ${
+              activeTab === 'estimator'
+                ? 'bg-[#0052cc] text-white'
+                : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+            }`}
+          >
+            <Calculator className="w-4 h-4" />
+            <span>إعدادات الحاسبة</span>
           </button>
         </div>
 
@@ -2387,6 +2456,22 @@ export function AdminDashboard({
                 bgIntensity: DEFAULT_SITE_LAYOUT.bgIntensity,
               }));
             }}
+          />
+        )}
+        {/* ================================================================
+            TAB 5: COST ESTIMATOR FULL SETTINGS STUDIO
+            ================================================================ */}
+        {activeTab === 'estimator' && (
+          <AdminEstimatorSettings
+            config={estimatorDraft}
+            saving={savingEstimator}
+            feedback={estimatorFeedback}
+            onChange={(next) => {
+              setEstimatorFeedback(null);
+              setEstimatorDraft(next);
+            }}
+            onSave={() => void handleSaveEstimator()}
+            onResetDefault={handleResetEstimator}
           />
         )}
       </div>

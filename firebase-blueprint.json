@@ -368,6 +368,98 @@
         "updatedByUid",
         "updatedAt"
       ]
+    },
+    "CostEstimatorConfig": {
+      "title": "CostEstimatorConfig",
+      "description": "Full pricing, hardware tiers, limits, discounts, presets, feature toggles, and copy configuration for the interactive Dahab CCTV & Networking Cost Estimator.",
+      "type": "object",
+      "properties": {
+        "configVersion": {
+          "type": "number",
+          "description": "Schema version identifier (1)."
+        },
+        "enabledFeatures": {
+          "type": "object",
+          "description": "Feature flags toggling modes (bundle/cctv/networking), UPS, presets, breakdown, and CTAs."
+        },
+        "defaults": {
+          "type": "object",
+          "description": "Default estimator input values shown on initial load."
+        },
+        "pricingRules": {
+          "type": "object",
+          "description": "Bundle discount percent, variance percent, rounding step, outside-Dahab mobilization fee, currency labels, WhatsApp number, and property complexity multipliers."
+        },
+        "limits": {
+          "type": "object",
+          "description": "Upper bounds for camera counts, rooms, floors, and outdoor WiFi zones."
+        },
+        "cameraTiers": {
+          "type": "object",
+          "description": "Indoor/outdoor unit prices, labels, storage GB/day, and NVR multipliers per Tiandy tier."
+        },
+        "nvrPrices": {
+          "type": "object",
+          "description": "Base NVR prices for 4, 8, 16, and 32 channel recorders."
+        },
+        "storagePrices": {
+          "type": "object",
+          "description": "Surveillance HDD prices for 1TB through 16TB tiers."
+        },
+        "networkTiers": {
+          "type": "object",
+          "description": "Indoor/outdoor AP prices, router prices, labels, and rooms-per-AP density per networking tier."
+        },
+        "poeSwitchPrices": {
+          "type": "object",
+          "description": "PoE switch prices for 4, 8, 16, 24, and 48 port models."
+        },
+        "cablingLabor": {
+          "type": "object",
+          "description": "Per-camera, per-AP, and extra-room cabling & installation labor rates."
+        },
+        "upsConfig": {
+          "type": "object",
+          "description": "Small, medium, and heavy UPS pricing and labels."
+        },
+        "copyOverrides": {
+          "type": "object",
+          "description": "Optional Arabic heading, eyebrow, subtitle, inspection notes, and disclaimer overrides."
+        },
+        "presets": {
+          "type": "array",
+          "description": "Bounded list of up to 6 customizable Dahab quick-setup presets."
+        },
+        "updatedByUid": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128,
+          "description": "UID of admin who last updated estimator settings."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last estimator settings update."
+        }
+      },
+      "required": [
+        "configVersion",
+        "enabledFeatures",
+        "defaults",
+        "pricingRules",
+        "limits",
+        "cameraTiers",
+        "nvrPrices",
+        "storagePrices",
+        "networkTiers",
+        "poeSwitchPrices",
+        "cablingLabor",
+        "upsConfig",
+        "copyOverrides",
+        "presets",
+        "updatedByUid",
+        "updatedAt"
+      ]
     }
   },
   "firestore": {
@@ -385,7 +477,7 @@
     },
     "/siteConfig/{configId}": {
       "schema": { "$ref": "#/entities/SiteLayoutConfig" },
-      "description": "Site layout and styling configuration (document ID: layout). Publicly readable for rendering; writable strictly by verified admin."
+      "description": "Site configuration documents ('layout' for SiteLayoutConfig, 'estimator' for CostEstimatorConfig). Publicly readable for rendering; writable strictly by verified admin."
     }
   }
 }

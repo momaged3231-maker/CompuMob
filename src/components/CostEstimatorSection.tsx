@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   BatteryCharging,
   Building2,
@@ -21,11 +21,12 @@ import type { Locale } from '../i18n/types';
 import { buildWhatsAppUrl } from '../utils/contact';
 import {
   calculateSystemEstimate,
-  DAHAB_ESTIMATOR_PRESETS,
-  DEFAULT_ESTIMATOR_INPUT,
+  DEFAULT_ESTIMATOR_CONFIG,
   formatEgp,
   formatEstimatorWhatsAppMessage,
+  getEnabledEstimatorModes,
   type CameraTierId,
+  type CostEstimatorConfig,
   type DahabAreaId,
   type EstimatorInput,
   type EstimatorSystemMode,
@@ -41,6 +42,7 @@ import {
 
 interface CostEstimatorSectionProps {
   locale: Locale;
+  config?: CostEstimatorConfig;
   onBookWithEstimate: (serviceSlug: 'cctv' | 'networking', summaryText: string) => void;
 }
 
@@ -539,36 +541,96 @@ const PROPERTY_ICONS: Record<PropertyTypeId, typeof Home> = {
 
 export function CostEstimatorSection({
   locale,
+  config = DEFAULT_ESTIMATOR_CONFIG,
   onBookWithEstimate,
 }: CostEstimatorSectionProps) {
-  const [input, setInput] = useState<EstimatorInput>(DEFAULT_ESTIMATOR_INPUT);
+  const [input, setInput] = useState<EstimatorInput>(() => ({
+    ...config.defaults,
+  }));
   const [activePresetId, setActivePresetId] = useState<string | null>(
-    'villa_assalah',
+    config.presets[0]?.id ?? null,
   );
   const [copied, setCopied] = useState(false);
+  const userTouchedRef = useRef(false);
+
+  const enabledModes = useMemo(() => getEnabledEstimatorModes(config), [config]);
+
+  // Keep user state valid if admin config loads asynchronously or changes limits/modes
+  useEffect(() => {
+    setInput((prev) => {
+      if (!userTouchedRef.current) {
+        return { ...config.defaults };
+      }
+      const nextMode = enabledModes.includes(prev.mode)
+        ? prev.mode
+        : enabledModes[0];
+      return {
+        ...prev,
+        mode: nextMode,
+        indoorCameras: Math.min(prev.indoorCameras, config.limits.maxIndoorCameras),
+        outdoorCameras: Math.min(
+          prev.outdoorCameras,
+          config.limits.maxOutdoorCameras,
+        ),
+        roomsCount: Math.min(prev.roomsCount, config.limits.maxRooms),
+        floorsCount: Math.min(prev.floorsCount, config.limits.maxFloors),
+        outdoorZones: Math.min(prev.outdoorZones, config.limits.maxOutdoorZones),
+        includeUps: config.enabledFeatures.allowUps ? prev.includeUps : false,
+      };
+    });
+  }, [config, enabledModes]);
 
   const ui = ESTIMATOR_COPY[locale];
   const isRtl = locale === 'ar';
 
+  const effectiveEyebrow =
+    isRtl && config.copyOverrides.eyebrowAr
+      ? config.copyOverrides.eyebrowAr
+      : ui.eyebrow;
+  const effectiveHeading =
+    isRtl && config.copyOverrides.headingAr
+      ? config.copyOverrides.headingAr
+      : ui.heading;
+  const effectiveSubtitle =
+    isRtl && config.copyOverrides.subtitleAr
+      ? config.copyOverrides.subtitleAr
+      : ui.subtitle;
+  const effectiveFreeNote =
+    isRtl && config.copyOverrides.freeInspectionNoteAr
+      ? config.copyOverrides.freeInspectionNoteAr
+      : ui.freeInspectionNote;
+  const effectiveOutsideNote =
+    isRtl && config.copyOverrides.outsideDahabNoteAr
+      ? config.copyOverrides.outsideDahabNoteAr
+      : ui.outsideDahabNote;
+  const effectiveDisclaimer =
+    isRtl && config.copyOverrides.disclaimerAr
+      ? config.copyOverrides.disclaimerAr
+      : ui.disclaimer;
+
   const result = useMemo(
-    () => calculateSystemEstimate(input, locale),
-    [input, locale],
+    () => calculateSystemEstimate(input, locale, config),
+    [input, locale, config],
   );
 
   const whatsappMessage = useMemo(
-    () => formatEstimatorWhatsAppMessage(input, result, locale),
-    [input, result, locale],
+    () => formatEstimatorWhatsAppMessage(input, result, locale, config),
+    [input, result, locale, config],
   );
 
+  const whatsappTarget =
+    config.pricingRules.whatsappNumber || CONTACT_PHONES[0].international;
+
   const whatsappUrl = useMemo(
-    () => buildWhatsAppUrl(CONTACT_PHONES[0].international, whatsappMessage),
-    [whatsappMessage],
+    () => buildWhatsAppUrl(whatsappTarget, whatsappMessage),
+    [whatsappTarget, whatsappMessage],
   );
 
   const updateInput = <K extends keyof EstimatorInput>(
     key: K,
     value: EstimatorInput[K],
   ) => {
+    userTouchedRef.current = true;
     setActivePresetId(null);
     setInput((prev) => {
       const next = { ...prev, [key]: value };
@@ -585,10 +647,17 @@ export function CostEstimatorSection({
   };
 
   const applyPreset = (presetId: string) => {
-    const found = DAHAB_ESTIMATOR_PRESETS.find((p) => p.id === presetId);
+    const found = config.presets.find((p) => p.id === presetId);
     if (!found) return;
+    userTouchedRef.current = true;
     setActivePresetId(presetId);
     setInput({ ...found.input });
+  };
+
+  const resetToDefault = () => {
+    userTouchedRef.current = false;
+    setActivePresetId(config.presets[0]?.id ?? null);
+    setInput({ ...config.defaults });
   };
 
   const handleCopy = async () => {
@@ -608,6 +677,20 @@ export function CostEstimatorSection({
 
   const showCctv = input.mode === 'cctv' || input.mode === 'bundle';
   const showNet = input.mode === 'networking' || input.mode === 'bundle';
+  const isExactPrice = result.minTotalEgp === result.maxTotalEgp;
+
+  const bundleModeNote =
+    config.pricingRules.bundleDiscountPercent > 0
+      ? isRtl
+        ? `خصم تكامل ${config.pricingRules.bundleDiscountPercent}%`
+        : locale === 'de'
+          ? `${config.pricingRules.bundleDiscountPercent} % Rabatt`
+          : locale === 'fr'
+            ? `-${config.pricingRules.bundleDiscountPercent} % intégré`
+            : locale === 'ru'
+              ? `Скидка ${config.pricingRules.bundleDiscountPercent}%`
+              : `Save ${config.pricingRules.bundleDiscountPercent}%`
+      : ui.modes.bundle.note;
 
   return (
     <section
@@ -619,19 +702,19 @@ export function CostEstimatorSection({
         <ScrollReveal className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 mb-8">
           <div className="max-w-2xl space-y-2.5">
             <p className="text-sm font-semibold text-[#0052cc] dark:text-blue-400">
-              {ui.eyebrow}
+              {effectiveEyebrow}
             </p>
             <h2 className="text-2xl sm:text-4xl font-extrabold text-slate-950 dark:text-white tracking-tight text-balance">
-              {ui.heading}
+              {effectiveHeading}
             </h2>
             <p className="text-[15px] sm:text-base text-slate-600 dark:text-slate-400 leading-relaxed">
-              {ui.subtitle}
+              {effectiveSubtitle}
             </p>
           </div>
 
           <button
             type="button"
-            onClick={() => applyPreset('villa_assalah')}
+            onClick={resetToDefault}
             className="self-start lg:self-auto inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-[#0052cc] dark:hover:text-blue-400 transition-colors cursor-pointer"
           >
             <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
@@ -645,80 +728,93 @@ export function CostEstimatorSection({
         />
 
         {/* Quick Dahab Presets Bar */}
-        <div className="mb-7 flex flex-wrap items-center gap-2">
-          <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 me-1">
-            {ui.presetsLabel}
-          </span>
-          {DAHAB_ESTIMATOR_PRESETS.map((preset) => {
-            const isSelected = activePresetId === preset.id;
-            return (
-              <button
-                key={preset.id}
-                type="button"
-                data-testid={`estimator-preset-${preset.id}`}
-                onClick={() => applyPreset(preset.id)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap ${
-                  isSelected
-                    ? 'bg-[#0052cc] text-white border-[#0052cc]'
-                    : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-[#0052cc]/60'
-                }`}
-              >
-                {ui.presets[preset.id]}
-              </button>
-            );
-          })}
-        </div>
+        {config.enabledFeatures.showPresets && config.presets.length > 0 && (
+          <div className="mb-7 flex flex-wrap items-center gap-2">
+            <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 me-1">
+              {ui.presetsLabel}
+            </span>
+            {config.presets.map((preset) => {
+              const isSelected = activePresetId === preset.id;
+              const presetLabel = isRtl
+                ? preset.labelAr
+                : ui.presets[preset.id] || preset.labelEn || preset.labelAr;
+              return (
+                <button
+                  key={preset.id}
+                  type="button"
+                  data-testid={`estimator-preset-${preset.id}`}
+                  onClick={() => applyPreset(preset.id)}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap ${
+                    isSelected
+                      ? 'bg-[#0052cc] text-white border-[#0052cc]'
+                      : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-[#0052cc]/60'
+                  }`}
+                >
+                  {presetLabel}
+                </button>
+              );
+            })}
+          </div>
+        )}
 
         {/* Asymmetric 12-Column Configurator + Sticky Quote Receipt */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-9 items-start">
           {/* Configurator Column */}
           <div className="lg:col-span-7 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-7 space-y-7">
             {/* System Mode Segmented Switcher */}
-            <div
-              role="tablist"
-              aria-label={ui.heading}
-              className="grid grid-cols-1 sm:grid-cols-3 gap-2 p-1.5 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800"
-            >
-              {(
-                [
-                  { id: 'bundle', icon: Layers },
-                  { id: 'cctv', icon: Camera },
-                  { id: 'networking', icon: Wifi },
-                ] as const
-              ).map(({ id, icon: Icon }) => {
-                const active = input.mode === id;
-                return (
-                  <button
-                    key={id}
-                    type="button"
-                    role="tab"
-                    aria-selected={active}
-                    data-testid={`estimator-mode-${id}`}
-                    onClick={() => updateInput('mode', id)}
-                    className={`flex items-center justify-center sm:justify-start gap-2.5 px-3.5 py-2.5 rounded-lg text-start transition-all cursor-pointer ${
-                      active
-                        ? 'bg-white dark:bg-slate-900 text-slate-950 dark:text-white shadow-xs border border-slate-200/80 dark:border-slate-700'
-                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white border border-transparent'
-                    }`}
-                  >
-                    <Icon
-                      className={`w-4 h-4 shrink-0 ${
-                        active ? 'text-[#0052cc] dark:text-blue-400' : ''
-                      }`}
-                      aria-hidden="true"
-                    />
-                    <span className="min-w-0">
-                      <span className="block text-xs sm:text-sm font-bold leading-tight truncate">
-                        {ui.modes[id].label}
-                      </span>
-                      <span className="block text-[11px] text-slate-500 dark:text-slate-400 truncate">
-                        {ui.modes[id].note}
-                      </span>
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
+            {enabledModes.length > 1 && (
+              <div
+                role="tablist"
+                aria-label={effectiveHeading}
+                className={`grid grid-cols-1 gap-2 p-1.5 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800 ${
+                  enabledModes.length === 2 ? 'sm:grid-cols-2' : 'sm:grid-cols-3'
+                }`}
+              >
+                {(
+                  [
+                    { id: 'bundle', icon: Layers },
+                    { id: 'cctv', icon: Camera },
+                    { id: 'networking', icon: Wifi },
+                  ] as const
+                )
+                  .filter(({ id }) => enabledModes.includes(id))
+                  .map(({ id, icon: Icon }) => {
+                    const active = input.mode === id;
+                    const noteText =
+                      id === 'bundle' ? bundleModeNote : ui.modes[id].note;
+                    return (
+                      <button
+                        key={id}
+                        type="button"
+                        role="tab"
+                        aria-selected={active}
+                        data-testid={`estimator-mode-${id}`}
+                        onClick={() => updateInput('mode', id)}
+                        className={`flex items-center justify-center sm:justify-start gap-2.5 px-3.5 py-2.5 rounded-lg text-start transition-all cursor-pointer ${
+                          active
+                            ? 'bg-white dark:bg-slate-900 text-slate-950 dark:text-white shadow-xs border border-slate-200/80 dark:border-slate-700'
+                            : 'text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white border border-transparent'
+                        }`}
+                      >
+                        <Icon
+                          className={`w-4 h-4 shrink-0 ${
+                            active ? 'text-[#0052cc] dark:text-blue-400' : ''
+                          }`}
+                          aria-hidden="true"
+                        />
+                        <span className="min-w-0">
+                          <span className="block text-xs sm:text-sm font-bold leading-tight truncate">
+                            {ui.modes[id].label}
+                          </span>
+                          <span className="block text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                            {noteText}
+                          </span>
+                        </span>
+                      </button>
+                    );
+                  })}
+              </div>
+            )}
 
             {/* Property Type & Dahab Area */}
             <div className="grid grid-cols-1 sm:grid-cols-12 gap-5">
@@ -783,8 +879,8 @@ export function CostEstimatorSection({
                 </select>
                 <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
                   {result.specs.freeInspectionInsideDahab
-                    ? ui.freeInspectionNote
-                    : ui.outsideDahabNote}
+                    ? effectiveFreeNote
+                    : effectiveOutsideNote}
                 </p>
               </div>
             </div>
@@ -814,7 +910,7 @@ export function CostEstimatorSection({
                     label={ui.indoorCamerasLabel}
                     value={input.indoorCameras}
                     min={0}
-                    max={24}
+                    max={config.limits.maxIndoorCameras}
                     onChange={(v) => updateInput('indoorCameras', v)}
                   />
                   <StepperSlider
@@ -822,7 +918,7 @@ export function CostEstimatorSection({
                     label={ui.outdoorCamerasLabel}
                     value={input.outdoorCameras}
                     min={0}
-                    max={32}
+                    max={config.limits.maxOutdoorCameras}
                     onChange={(v) => updateInput('outdoorCameras', v)}
                   />
                 </div>
@@ -840,6 +936,12 @@ export function CostEstimatorSection({
                       ] as CameraTierId[]
                     ).map((tier) => {
                       const active = input.cameraTier === tier;
+                      const tierTitle = isRtl
+                        ? config.cameraTiers[tier].nameAr
+                        : ui.cameraTiers[tier].name;
+                      const tierDesc = isRtl
+                        ? config.cameraTiers[tier].descAr
+                        : ui.cameraTiers[tier].desc;
                       return (
                         <button
                           key={tier}
@@ -853,10 +955,10 @@ export function CostEstimatorSection({
                           }`}
                         >
                           <span className="block text-xs sm:text-sm font-bold text-slate-950 dark:text-white">
-                            <bdi>{ui.cameraTiers[tier].name}</bdi>
+                            <bdi>{tierTitle}</bdi>
                           </span>
                           <span className="block text-[11px] text-slate-600 dark:text-slate-400 mt-1 leading-snug">
-                            {ui.cameraTiers[tier].desc}
+                            {tierDesc}
                           </span>
                         </button>
                       );
@@ -919,7 +1021,7 @@ export function CostEstimatorSection({
                       label={ui.roomsLabel}
                       value={input.roomsCount}
                       min={1}
-                      max={60}
+                      max={config.limits.maxRooms}
                       onChange={(v) => updateInput('roomsCount', v)}
                     />
                   </div>
@@ -928,7 +1030,7 @@ export function CostEstimatorSection({
                     label={ui.floorsLabel}
                     value={input.floorsCount}
                     min={1}
-                    max={5}
+                    max={config.limits.maxFloors}
                     onChange={(v) => updateInput('floorsCount', v)}
                   />
                   <StepperSlider
@@ -936,7 +1038,7 @@ export function CostEstimatorSection({
                     label={ui.outdoorZonesLabel}
                     value={input.outdoorZones}
                     min={0}
-                    max={6}
+                    max={config.limits.maxOutdoorZones}
                     onChange={(v) => updateInput('outdoorZones', v)}
                   />
                 </div>
@@ -954,6 +1056,12 @@ export function CostEstimatorSection({
                       ] as NetworkTierId[]
                     ).map((tier) => {
                       const active = input.networkTier === tier;
+                      const tierTitle = isRtl
+                        ? config.networkTiers[tier].nameAr
+                        : ui.networkTiers[tier].name;
+                      const tierDesc = isRtl
+                        ? config.networkTiers[tier].descAr
+                        : ui.networkTiers[tier].desc;
                       return (
                         <button
                           key={tier}
@@ -967,10 +1075,10 @@ export function CostEstimatorSection({
                           }`}
                         >
                           <span className="block text-xs sm:text-sm font-bold text-slate-950 dark:text-white">
-                            <bdi>{ui.networkTiers[tier].name}</bdi>
+                            <bdi>{tierTitle}</bdi>
                           </span>
                           <span className="block text-[11px] text-slate-600 dark:text-slate-400 mt-1 leading-snug">
-                            {ui.networkTiers[tier].desc}
+                            {tierDesc}
                           </span>
                         </button>
                       );
@@ -981,56 +1089,58 @@ export function CostEstimatorSection({
             )}
 
             {/* Optional UPS Backup Toggle */}
-            <div className="pt-6 border-t border-slate-200/80 dark:border-slate-800">
-              <button
-                type="button"
-                role="switch"
-                aria-checked={input.includeUps}
-                data-testid="estimator-ups-toggle"
-                onClick={() => updateInput('includeUps', !input.includeUps)}
-                className="w-full flex items-center justify-between gap-4 text-start cursor-pointer group"
-              >
-                <div className="flex items-start gap-3 min-w-0">
-                  <BatteryCharging
-                    className={`w-5 h-5 mt-0.5 shrink-0 transition-colors ${
-                      input.includeUps
-                        ? 'text-[#0052cc] dark:text-blue-400'
-                        : 'text-slate-400'
-                    }`}
-                    aria-hidden="true"
-                  />
-                  <div>
-                    <p className="text-sm font-bold text-slate-950 dark:text-white">
-                      {ui.upsTitle}
-                    </p>
-                    <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5 leading-relaxed">
-                      {ui.upsDesc}
-                    </p>
-                  </div>
-                </div>
-
-                <span
-                  aria-hidden="true"
-                  className={`relative inline-flex h-6 w-11 shrink-0 rounded-full transition-colors ${
-                    input.includeUps
-                      ? 'bg-[#0052cc]'
-                      : 'bg-slate-300 dark:bg-slate-700'
-                  }`}
+            {config.enabledFeatures.allowUps && (
+              <div className="pt-6 border-t border-slate-200/80 dark:border-slate-800">
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={input.includeUps}
+                  data-testid="estimator-ups-toggle"
+                  onClick={() => updateInput('includeUps', !input.includeUps)}
+                  className="w-full flex items-center justify-between gap-4 text-start cursor-pointer group"
                 >
+                  <div className="flex items-start gap-3 min-w-0">
+                    <BatteryCharging
+                      className={`w-5 h-5 mt-0.5 shrink-0 transition-colors ${
+                        input.includeUps
+                          ? 'text-[#0052cc] dark:text-blue-400'
+                          : 'text-slate-400'
+                      }`}
+                      aria-hidden="true"
+                    />
+                    <div>
+                      <p className="text-sm font-bold text-slate-950 dark:text-white">
+                        {ui.upsTitle}
+                      </p>
+                      <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5 leading-relaxed">
+                        {ui.upsDesc}
+                      </p>
+                    </div>
+                  </div>
+
                   <span
-                    className={`inline-block h-5 w-5 transform rounded-full bg-white shadow-xs transition-transform mt-0.5 ${
+                    aria-hidden="true"
+                    className={`relative inline-flex h-6 w-11 shrink-0 rounded-full transition-colors ${
                       input.includeUps
-                        ? isRtl
-                          ? '-translate-x-5.5'
-                          : 'translate-x-5.5'
-                        : isRtl
-                          ? '-translate-x-0.5'
-                          : 'translate-x-0.5'
+                        ? 'bg-[#0052cc]'
+                        : 'bg-slate-300 dark:bg-slate-700'
                     }`}
-                  />
-                </span>
-              </button>
-            </div>
+                  >
+                    <span
+                      className={`inline-block h-5 w-5 transform rounded-full bg-white shadow-xs transition-transform mt-0.5 ${
+                        input.includeUps
+                          ? isRtl
+                            ? '-translate-x-5.5'
+                            : 'translate-x-5.5'
+                          : isRtl
+                            ? '-translate-x-0.5'
+                            : 'translate-x-0.5'
+                      }`}
+                    />
+                  </span>
+                </button>
+              </div>
+            )}
           </div>
 
           {/* Sticky Live Quote & Hardware Summary Column */}
@@ -1046,18 +1156,26 @@ export function CostEstimatorSection({
                 data-testid="estimator-price-range"
                 className="pt-1 flex flex-wrap items-baseline gap-x-2 gap-y-1"
               >
-                <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-                  {ui.fromWord}
-                </span>
-                <span className="text-2xl sm:text-3xl font-extrabold tabular-nums text-slate-950 dark:text-white tracking-tight">
-                  {formatEgp(result.minTotalEgp, locale)}
-                </span>
-                <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-                  {ui.toWord}
-                </span>
-                <span className="text-xl sm:text-2xl font-extrabold tabular-nums text-[#0052cc] dark:text-blue-400 tracking-tight">
-                  {formatEgp(result.maxTotalEgp, locale)}
-                </span>
+                {isExactPrice ? (
+                  <span className="text-3xl sm:text-4xl font-extrabold tabular-nums text-[#0052cc] dark:text-blue-400 tracking-tight">
+                    {formatEgp(result.estimatedTotalEgp, locale, config)}
+                  </span>
+                ) : (
+                  <>
+                    <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                      {ui.fromWord}
+                    </span>
+                    <span className="text-2xl sm:text-3xl font-extrabold tabular-nums text-slate-950 dark:text-white tracking-tight">
+                      {formatEgp(result.minTotalEgp, locale, config)}
+                    </span>
+                    <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                      {ui.toWord}
+                    </span>
+                    <span className="text-xl sm:text-2xl font-extrabold tabular-nums text-[#0052cc] dark:text-blue-400 tracking-tight">
+                      {formatEgp(result.maxTotalEgp, locale, config)}
+                    </span>
+                  </>
+                )}
               </div>
             </div>
 
@@ -1099,101 +1217,123 @@ export function CostEstimatorSection({
             </div>
 
             {/* Itemized Breakdown */}
-            <div className="space-y-3">
-              <h3 className="text-xs font-bold text-slate-500 dark:text-slate-400">
-                {ui.breakdownTitle}
-              </h3>
-              <ul className="divide-y divide-slate-100 dark:divide-slate-800/80">
-                {result.lineItems.map((item) => {
-                  const isDiscount = item.amountEgp < 0;
-                  return (
-                    <li
-                      key={item.id}
-                      className="py-2.5 flex items-start justify-between gap-3 text-xs sm:text-sm"
-                    >
-                      <div className="min-w-0 space-y-0.5">
-                        <p
-                          className={`font-semibold leading-snug ${
+            {config.enabledFeatures.showBreakdown && (
+              <div className="space-y-3">
+                <h3 className="text-xs font-bold text-slate-500 dark:text-slate-400">
+                  {ui.breakdownTitle}
+                </h3>
+                <ul className="divide-y divide-slate-100 dark:divide-slate-800/80">
+                  {result.lineItems.map((item) => {
+                    const isDiscount = item.amountEgp < 0;
+                    return (
+                      <li
+                        key={item.id}
+                        className="py-2.5 flex items-start justify-between gap-3 text-xs sm:text-sm"
+                      >
+                        <div className="min-w-0 space-y-0.5">
+                          <p
+                            className={`font-semibold leading-snug ${
+                              isDiscount
+                                ? 'text-emerald-700 dark:text-emerald-400'
+                                : 'text-slate-900 dark:text-slate-100'
+                            }`}
+                          >
+                            {item.label}
+                          </p>
+                          <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
+                            {item.spec}
+                          </p>
+                        </div>
+                        <span
+                          className={`font-bold tabular-nums whitespace-nowrap shrink-0 ${
                             isDiscount
                               ? 'text-emerald-700 dark:text-emerald-400'
-                              : 'text-slate-900 dark:text-slate-100'
+                              : 'text-slate-900 dark:text-white'
                           }`}
                         >
-                          {item.label}
-                        </p>
-                        <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
-                          {item.spec}
-                        </p>
-                      </div>
-                      <span
-                        className={`font-bold tabular-nums whitespace-nowrap shrink-0 ${
-                          isDiscount
-                            ? 'text-emerald-700 dark:text-emerald-400'
-                            : 'text-slate-900 dark:text-white'
-                        }`}
-                      >
-                        {isDiscount
-                          ? `-${formatEgp(Math.abs(item.amountEgp), locale)}`
-                          : formatEgp(item.amountEgp, locale)}
-                      </span>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
+                          {isDiscount
+                            ? `-${formatEgp(Math.abs(item.amountEgp), locale, config)}`
+                            : formatEgp(item.amountEgp, locale, config)}
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            )}
 
             {/* Action Buttons */}
-            <div className="space-y-2.5 pt-2">
-              <MagneticWrap className="w-full">
-                <a
-                  href={whatsappUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  data-testid="estimator-whatsapp-cta"
-                  className="cta-sheen w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl text-sm font-semibold text-white bg-emerald-700 hover:bg-emerald-800 shadow-md shadow-emerald-700/15 transition-all whitespace-nowrap"
-                >
-                  <MessageCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
-                  <span>{ui.sendWhatsAppBtn}</span>
-                </a>
-              </MagneticWrap>
+            {(config.enabledFeatures.showWhatsAppCta ||
+              config.enabledFeatures.showBookingCta ||
+              config.enabledFeatures.showCopyBtn) && (
+              <div className="space-y-2.5 pt-2">
+                {config.enabledFeatures.showWhatsAppCta && (
+                  <MagneticWrap className="w-full">
+                    <a
+                      href={whatsappUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      data-testid="estimator-whatsapp-cta"
+                      className="cta-sheen w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl text-sm font-semibold text-white bg-emerald-700 hover:bg-emerald-800 shadow-md shadow-emerald-700/15 transition-all whitespace-nowrap"
+                    >
+                      <MessageCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
+                      <span>{ui.sendWhatsAppBtn}</span>
+                    </a>
+                  </MagneticWrap>
+                )}
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                <button
-                  type="button"
-                  onClick={handleBookForm}
-                  data-testid="estimator-book-form-btn"
-                  className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-white bg-[#0052cc] hover:bg-[#003d99] transition-colors cursor-pointer whitespace-nowrap"
-                >
-                  <Send className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                  <span>{ui.bookInspectionBtn}</span>
-                </button>
+                {(config.enabledFeatures.showBookingCta ||
+                  config.enabledFeatures.showCopyBtn) && (
+                  <div
+                    className={`grid grid-cols-1 gap-2 ${
+                      config.enabledFeatures.showBookingCta &&
+                      config.enabledFeatures.showCopyBtn
+                        ? 'sm:grid-cols-2'
+                        : ''
+                    }`}
+                  >
+                    {config.enabledFeatures.showBookingCta && (
+                      <button
+                        type="button"
+                        onClick={handleBookForm}
+                        data-testid="estimator-book-form-btn"
+                        className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-white bg-[#0052cc] hover:bg-[#003d99] transition-colors cursor-pointer whitespace-nowrap"
+                      >
+                        <Send className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                        <span>{ui.bookInspectionBtn}</span>
+                      </button>
+                    )}
 
-                <button
-                  type="button"
-                  onClick={() => void handleCopy()}
-                  data-testid="estimator-copy-btn"
-                  className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-200 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition-colors cursor-pointer whitespace-nowrap"
-                >
-                  {copied ? (
-                    <>
-                      <Check
-                        className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0"
-                        aria-hidden="true"
-                      />
-                      <span>{ui.copiedBtn}</span>
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                      <span>{ui.copyQuoteBtn}</span>
-                    </>
-                  )}
-                </button>
+                    {config.enabledFeatures.showCopyBtn && (
+                      <button
+                        type="button"
+                        onClick={() => void handleCopy()}
+                        data-testid="estimator-copy-btn"
+                        className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-200 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition-colors cursor-pointer whitespace-nowrap"
+                      >
+                        {copied ? (
+                          <>
+                            <Check
+                              className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0"
+                              aria-hidden="true"
+                            />
+                            <span>{ui.copiedBtn}</span>
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                            <span>{ui.copyQuoteBtn}</span>
+                          </>
+                        )}
+                      </button>
+                    )}
+                  </div>
+                )}
               </div>
-            </div>
+            )}
 
             <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed pt-1 border-t border-slate-100 dark:border-slate-800/80">
-              {ui.disclaimer}
+              {effectiveDisclaimer}
             </p>
           </aside>
         </div>

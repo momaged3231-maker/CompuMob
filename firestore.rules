@@ -174,6 +174,97 @@ service cloud.firestore {
         && data.updatedAt is timestamp;
     }
 
+    function isValidEstimatorConfig(data) {
+      return data.keys().hasAll([
+          'configVersion', 'enabledFeatures', 'defaults', 'pricingRules',
+          'limits', 'cameraTiers', 'nvrPrices', 'storagePrices',
+          'networkTiers', 'poeSwitchPrices', 'cablingLabor', 'upsConfig',
+          'copyOverrides', 'presets', 'updatedByUid', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'configVersion', 'enabledFeatures', 'defaults', 'pricingRules',
+          'limits', 'cameraTiers', 'nvrPrices', 'storagePrices',
+          'networkTiers', 'poeSwitchPrices', 'cablingLabor', 'upsConfig',
+          'copyOverrides', 'presets', 'updatedByUid', 'updatedAt'
+        ])
+        && data.configVersion == 1
+        && data.enabledFeatures is map
+        && data.enabledFeatures.keys().hasOnly([
+          'allowBundle', 'allowCctv', 'allowNetworking', 'allowUps',
+          'showPresets', 'showBreakdown', 'showWhatsAppCta',
+          'showBookingCta', 'showCopyBtn'
+        ])
+        && data.defaults is map
+        && data.defaults.keys().hasOnly([
+          'mode', 'propertyType', 'dahabArea', 'indoorCameras', 'outdoorCameras',
+          'cameraTier', 'recordingDays', 'roomsCount', 'floorsCount',
+          'outdoorZones', 'networkTier', 'includeUps'
+        ])
+        && data.pricingRules is map
+        && data.pricingRules.keys().hasOnly([
+          'bundleDiscountPercent', 'estimateVariancePercent', 'roundingStep',
+          'outsideDahabFeeEgp', 'currencyLabelAr', 'currencyLabelEn',
+          'whatsappNumber', 'propertyComplexity'
+        ])
+        && data.pricingRules.bundleDiscountPercent is number
+        && data.pricingRules.bundleDiscountPercent >= 0
+        && data.pricingRules.bundleDiscountPercent <= 50
+        && data.pricingRules.estimateVariancePercent is number
+        && data.pricingRules.estimateVariancePercent >= 0
+        && data.pricingRules.estimateVariancePercent <= 30
+        && data.pricingRules.roundingStep in [50, 100, 250, 500]
+        && data.pricingRules.outsideDahabFeeEgp is number
+        && data.pricingRules.outsideDahabFeeEgp >= 0
+        && data.pricingRules.outsideDahabFeeEgp <= 50000
+        && data.pricingRules.currencyLabelAr is string
+        && data.pricingRules.currencyLabelAr.size() >= 1
+        && data.pricingRules.currencyLabelAr.size() <= 16
+        && data.pricingRules.currencyLabelEn is string
+        && data.pricingRules.currencyLabelEn.size() >= 1
+        && data.pricingRules.currencyLabelEn.size() <= 16
+        && data.pricingRules.whatsappNumber is string
+        && data.pricingRules.whatsappNumber.size() <= 24
+        && data.pricingRules.propertyComplexity is map
+        && data.pricingRules.propertyComplexity.keys().hasOnly(['shop', 'villa', 'cafe', 'hotel'])
+        && data.limits is map
+        && data.limits.keys().hasOnly([
+          'maxIndoorCameras', 'maxOutdoorCameras', 'maxRooms', 'maxFloors', 'maxOutdoorZones'
+        ])
+        && data.cameraTiers is map
+        && data.cameraTiers.keys().hasOnly(['tiandy_2mp', 'tiandy_4mp_color', 'tiandy_8mp_ai'])
+        && data.nvrPrices is map
+        && data.nvrPrices.keys().hasOnly(['ch4', 'ch8', 'ch16', 'ch32'])
+        && data.storagePrices is map
+        && data.storagePrices.keys().hasOnly(['tb1', 'tb2', 'tb4', 'tb6', 'tb8', 'tb12', 'tb16'])
+        && data.networkTiers is map
+        && data.networkTiers.keys().hasOnly(['home_mesh', 'business_pro', 'resort_dual_wan'])
+        && data.poeSwitchPrices is map
+        && data.poeSwitchPrices.keys().hasOnly(['p4', 'p8', 'p16', 'p24', 'p48'])
+        && data.cablingLabor is map
+        && data.cablingLabor.keys().hasOnly([
+          'perCameraEgp', 'perApEgp', 'extraRoomThreshold', 'perExtraRoomEgp'
+        ])
+        && data.upsConfig is map
+        && data.upsConfig.keys().hasOnly([
+          'smallEgp', 'smallLabel', 'mediumEgp', 'mediumLabel', 'heavyEgp', 'heavyLabel'
+        ])
+        && data.copyOverrides is map
+        && data.copyOverrides.keys().hasOnly([
+          'eyebrowAr', 'headingAr', 'subtitleAr', 'disclaimerAr',
+          'freeInspectionNoteAr', 'outsideDahabNoteAr'
+        ])
+        && data.presets is list
+        && data.presets.size() <= 6
+        && (
+          data.presets.size() == 0 || (
+            data.presets[0] is map
+            && data.presets[0].keys().hasOnly(['id', 'labelAr', 'labelEn', 'propertyType', 'input'])
+          )
+        )
+        && data.updatedByUid is string && isValidId(data.updatedByUid)
+        && data.updatedAt is timestamp;
+    }
+
     // 4. Collection Rules
 
     // Admins (PII Isolated — strictly verified admins; users may only check their own email doc)
@@ -245,29 +336,44 @@ service cloud.firestore {
       allow delete: if isVerifiedUser() && isValidId(articleId) && isAdmin();
     }
 
-    // Site Layout & Styling Config (Single public doc: layout)
+    // Site Layout, Styling & Cost Estimator Config (Public docs: layout, estimator)
     match /siteConfig/{configId} {
-      allow get: if isValidId(configId) && configId == 'layout';
+      allow get: if isValidId(configId) && (configId == 'layout' || configId == 'estimator');
       allow list: if false;
       allow create: if isVerifiedUser()
         && isValidId(configId)
-        && configId == 'layout'
-        && isValidSiteLayout(incoming())
         && incoming().updatedByUid == request.auth.uid
         && incoming().updatedAt == request.time
-        && isAdmin();
+        && isAdmin()
+        && (
+          (configId == 'layout' && isValidSiteLayout(incoming())) ||
+          (configId == 'estimator' && isValidEstimatorConfig(incoming()))
+        );
       allow update: if isVerifiedUser()
         && isValidId(configId)
-        && configId == 'layout'
-        && isValidSiteLayout(incoming())
         && incoming().updatedByUid == request.auth.uid
         && incoming().updatedAt == request.time
-        && incoming().diff(existing()).affectedKeys().hasOnly([
-          'sectionOrder', 'hiddenSections', 'bgPattern', 'bgOverlay', 'bgIntensity',
-          'accentColor', 'portfolioDisplayMode', 'announcementText',
-          'heroHeadlineOverride', 'heroSubtitleOverride', 'updatedByUid', 'updatedAt'
-        ])
-        && isAdmin();
+        && isAdmin()
+        && (
+          (
+            configId == 'layout'
+            && isValidSiteLayout(incoming())
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'sectionOrder', 'hiddenSections', 'bgPattern', 'bgOverlay', 'bgIntensity',
+              'accentColor', 'portfolioDisplayMode', 'announcementText',
+              'heroHeadlineOverride', 'heroSubtitleOverride', 'updatedByUid', 'updatedAt'
+            ])
+          ) || (
+            configId == 'estimator'
+            && isValidEstimatorConfig(incoming())
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'configVersion', 'enabledFeatures', 'defaults', 'pricingRules',
+              'limits', 'cameraTiers', 'nvrPrices', 'storagePrices',
+              'networkTiers', 'poeSwitchPrices', 'cablingLabor', 'upsConfig',
+              'copyOverrides', 'presets', 'updatedByUid', 'updatedAt'
+            ])
+          )
+        );
       allow delete: if false;
     }
   }

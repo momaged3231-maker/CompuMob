@@ -15,6 +15,10 @@ import {
   type CmsProjectRecord,
   type SiteLayoutConfig,
 } from './cmsValidation';
+import {
+  sanitizeEstimatorConfig,
+  type CostEstimatorConfig,
+} from './costEstimator';
 
 function timestampToMs(value: unknown): number | undefined {
   if (value instanceof Timestamp) {
@@ -95,4 +99,12 @@ export async function fetchSiteLayoutConfig(): Promise<SiteLayoutConfig> {
     return sanitizeSiteLayoutConfig(null);
   }
   return sanitizeSiteLayoutConfig(snap.data() as Partial<SiteLayoutConfig>);
+}
+
+export async function fetchCostEstimatorConfig(): Promise<CostEstimatorConfig> {
+  const snap = await getDoc(doc(db, 'siteConfig', 'estimator'));
+  if (!snap.exists()) {
+    return sanitizeEstimatorConfig(null);
+  }
+  return sanitizeEstimatorConfig(snap.data() as Partial<CostEstimatorConfig>);
 }

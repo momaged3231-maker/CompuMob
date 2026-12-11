@@ -99,6 +99,10 @@ import {
   type SiteLayoutConfig,
 } from './utils/cmsValidation';
 import { getServiceBySlug } from './utils/contact';
+import {
+  DEFAULT_ESTIMATOR_CONFIG,
+  type CostEstimatorConfig,
+} from './utils/costEstimator';
 
 const THEME_STORAGE_KEY = 'compumob_theme_v1';
 const LOCALE_STORAGE_KEY = 'compumob_lang_v1';
@@ -177,6 +181,9 @@ function AppContent() {
   const [layoutConfig, setLayoutConfig] = useState<SiteLayoutConfig>(
     () => initialCmsCache?.layout ?? DEFAULT_SITE_LAYOUT,
   );
+  const [estimatorConfig, setEstimatorConfig] = useState<CostEstimatorConfig>(
+    () => initialCmsCache?.estimatorConfig ?? DEFAULT_ESTIMATOR_CONFIG,
+  );
   const [previewLayout, setPreviewLayout] = useState<SiteLayoutConfig | null>(
     null,
   );
@@ -239,11 +246,13 @@ function AppContent() {
   // Load public CMS data asynchronously after initial render and update local SWR cache
   const refreshCmsData = useCallback(async () => {
     const publicCms = await import('./utils/publicCms');
-    const [projectsRes, articlesRes, layoutRes] = await Promise.allSettled([
-      publicCms.fetchPublicProjects(),
-      publicCms.fetchPublicArticles(),
-      publicCms.fetchSiteLayoutConfig(),
-    ]);
+    const [projectsRes, articlesRes, layoutRes, estimatorRes] =
+      await Promise.allSettled([
+        publicCms.fetchPublicProjects(),
+        publicCms.fetchPublicArticles(),
+        publicCms.fetchSiteLayoutConfig(),
+        publicCms.fetchCostEstimatorConfig(),
+      ]);
     const existingCache = readCachedPublicCms();
     const nextProjects =
       projectsRes.status === 'fulfilled'
@@ -257,6 +266,10 @@ function AppContent() {
       layoutRes.status === 'fulfilled'
         ? layoutRes.value
         : (existingCache?.layout ?? DEFAULT_SITE_LAYOUT);
+    const nextEstimator =
+      estimatorRes.status === 'fulfilled'
+        ? estimatorRes.value
+        : (existingCache?.estimatorConfig ?? DEFAULT_ESTIMATOR_CONFIG);
 
     if (projectsRes.status === 'fulfilled') {
       setCustomProjects(nextProjects);
@@ -267,16 +280,21 @@ function AppContent() {
     if (layoutRes.status === 'fulfilled') {
       setLayoutConfig(nextLayout);
     }
+    if (estimatorRes.status === 'fulfilled') {
+      setEstimatorConfig(nextEstimator);
+    }
 
     if (
       projectsRes.status === 'fulfilled' ||
       articlesRes.status === 'fulfilled' ||
-      layoutRes.status === 'fulfilled'
+      layoutRes.status === 'fulfilled' ||
+      estimatorRes.status === 'fulfilled'
     ) {
       writeCachedPublicCms({
         projects: nextProjects,
         articles: nextArticles,
         layout: nextLayout,
+        estimatorConfig: nextEstimator,
       });
     }
   }, []);
@@ -483,6 +501,7 @@ function AppContent() {
           <CostEstimatorSection
             key="estimator"
             locale={locale}
+            config={estimatorConfig}
             onBookWithEstimate={handleBookFromEstimator}
           />
         );
@@ -614,12 +633,23 @@ function AppContent() {
                 isOwner={isOwner}
                 isDark={isDark}
                 layoutConfig={layoutConfig}
+                estimatorConfig={estimatorConfig}
                 onPreviewLayout={setPreviewLayout}
                 onLayoutSaved={(next) => {
                   setLayoutConfig(next);
                   setPreviewLayout(null);
                   writeCachedPublicCms({
                     layout: next,
+                    estimatorConfig,
+                    projects: customProjects,
+                    articles: publicArticles,
+                  });
+                }}
+                onEstimatorConfigSaved={(next) => {
+                  setEstimatorConfig(next);
+                  writeCachedPublicCms({
+                    layout: layoutConfig,
+                    estimatorConfig: next,
                     projects: customProjects,
                     articles: publicArticles,
                   });

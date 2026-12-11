@@ -32,6 +32,10 @@ import {
   type ProjectFormInput,
   type SiteLayoutConfig,
 } from './cmsValidation';
+import {
+  sanitizeEstimatorConfig,
+  type CostEstimatorConfig,
+} from './costEstimator';
 
 function timestampToMs(value: unknown): number | undefined {
   if (value instanceof Timestamp) {
@@ -405,6 +409,37 @@ export async function saveSiteLayoutConfig(
   const docPath = 'siteConfig/layout';
   try {
     await setDoc(doc(db, 'siteConfig', 'layout'), {
+      ...clean,
+      updatedByUid: uid,
+      updatedAt: serverTimestamp(),
+    });
+    return clean;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, docPath);
+  }
+}
+
+export async function fetchCostEstimatorConfig(): Promise<CostEstimatorConfig> {
+  const docPath = 'siteConfig/estimator';
+  try {
+    const snap = await getDoc(doc(db, 'siteConfig', 'estimator'));
+    if (!snap.exists()) {
+      return sanitizeEstimatorConfig(null);
+    }
+    return sanitizeEstimatorConfig(snap.data() as Partial<CostEstimatorConfig>);
+  } catch (error) {
+    handleFirestoreError(error, OperationType.GET, docPath);
+  }
+}
+
+export async function saveCostEstimatorConfig(
+  config: CostEstimatorConfig,
+  uid: string,
+): Promise<CostEstimatorConfig> {
+  const clean = sanitizeEstimatorConfig(config);
+  const docPath = 'siteConfig/estimator';
+  try {
+    await setDoc(doc(db, 'siteConfig', 'estimator'), {
       ...clean,
       updatedByUid: uid,
       updatedAt: serverTimestamp(),

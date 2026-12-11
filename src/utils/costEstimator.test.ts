@@ -1,13 +1,18 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
+  applyGlobalPriceAdjustment,
   calculateSystemEstimate,
   DAHAB_ESTIMATOR_PRESETS,
+  DEFAULT_ESTIMATOR_CONFIG,
   DEFAULT_ESTIMATOR_INPUT,
+  formatEgp,
   formatEstimatorWhatsAppMessage,
+  getEnabledEstimatorModes,
   pickNvrChannels,
   pickPoeSwitchPorts,
   pickStorageTier,
+  sanitizeEstimatorConfig,
 } from './costEstimator';
 
 test('pickNvrChannels and pickPoeSwitchPorts size hardware upward to standard tiers', () => {
@@ -106,4 +111,87 @@ test('All Dahab presets compute cleanly and produce structured WhatsApp quotes',
     assert.ok(msgEn.includes('Compu Mob'));
     assert.ok(msgEn.includes('EGP'));
   }
+});
+
+test('sanitizeEstimatorConfig enforces safe bounds, non-empty modes, and custom pricing rules', () => {
+  const sanitized = sanitizeEstimatorConfig({
+    enabledFeatures: {
+      allowBundle: false,
+      allowCctv: false,
+      allowNetworking: false,
+      allowUps: false,
+      showPresets: true,
+      showBreakdown: true,
+      showWhatsAppCta: true,
+      showBookingCta: true,
+      showCopyBtn: true,
+    },
+    pricingRules: {
+      ...DEFAULT_ESTIMATOR_CONFIG.pricingRules,
+      bundleDiscountPercent: 90,
+      estimateVariancePercent: 0,
+      outsideDahabFeeEgp: 3500,
+      currencyLabelAr: 'جنيه',
+      currencyLabelEn: 'LE',
+      whatsappNumber: '+20 100-509-0026',
+    },
+    cameraTiers: {
+      ...DEFAULT_ESTIMATOR_CONFIG.cameraTiers,
+      tiandy_4mp_color: {
+        ...DEFAULT_ESTIMATOR_CONFIG.cameraTiers.tiandy_4mp_color,
+        nameAr: 'كاميرا 4MP مخصصة',
+        indoorPrice: 3000,
+        outdoorPrice: 4000,
+      },
+    },
+  });
+
+  // Always keeps at least one mode enabled
+  assert.deepEqual(getEnabledEstimatorModes(sanitized), ['bundle']);
+  assert.equal(sanitized.pricingRules.bundleDiscountPercent, 50);
+  assert.equal(sanitized.pricingRules.estimateVariancePercent, 0);
+  assert.equal(sanitized.pricingRules.whatsappNumber, '201005090026');
+  assert.equal(sanitized.defaults.includeUps, false);
+
+  const customRes = calculateSystemEstimate(
+    { ...DEFAULT_ESTIMATOR_INPUT, includeUps: true },
+    'ar',
+    sanitized,
+  );
+  // Exact price mode when variance is 0%
+  assert.equal(customRes.minTotalEgp, customRes.estimatedTotalEgp);
+  assert.equal(customRes.maxTotalEgp, customRes.estimatedTotalEgp);
+  // UPS ignored when allowUps is false
+  assert.equal(customRes.lineItems.some((item) => item.id === 'ups-backup'), false);
+  // Custom tier name propagates to line item
+  assert.ok(
+    customRes.lineItems.some((item) => item.label.includes('كاميرا 4MP مخصصة')),
+  );
+  // Custom currency label propagates
+  assert.ok(formatEgp(10000, 'ar', sanitized).includes('جنيه'));
+  assert.ok(formatEgp(10000, 'en', sanitized).includes('LE'));
+});
+
+test('applyGlobalPriceAdjustment scales all hardware and labor prices cleanly', () => {
+  const raised = applyGlobalPriceAdjustment(DEFAULT_ESTIMATOR_CONFIG, 10);
+  assert.ok(
+    raised.cameraTiers.tiandy_4mp_color.outdoorPrice >
+      DEFAULT_ESTIMATOR_CONFIG.cameraTiers.tiandy_4mp_color.outdoorPrice,
+  );
+  assert.ok(raised.nvrPrices.ch8 > DEFAULT_ESTIMATOR_CONFIG.nvrPrices.ch8);
+  assert.ok(
+    raised.networkTiers.resort_dual_wan.routerPrice >
+      DEFAULT_ESTIMATOR_CONFIG.networkTiers.resort_dual_wan.routerPrice,
+  );
+  const baseTotal = calculateSystemEstimate(
+    DEFAULT_ESTIMATOR_INPUT,
+    'ar',
+    DEFAULT_ESTIMATOR_CONFIG,
+  ).estimatedTotalEgp;
+  const raisedTotal = calculateSystemEstimate(
+    DEFAULT_ESTIMATOR_INPUT,
+    'ar',
+    raised,
+  ).estimatedTotalEgp;
+  assert.ok(raisedTotal > baseTotal);
 });

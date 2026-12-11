@@ -8,6 +8,7 @@ import {
   type StorageLike,
 } from './cmsCache';
 import { DEFAULT_SITE_LAYOUT } from './cmsValidation';
+import { DEFAULT_ESTIMATOR_CONFIG } from './costEstimator';
 
 function createMemoryStorage(): StorageLike {
   const map = new Map<string, string>();
@@ -22,7 +23,7 @@ function createMemoryStorage(): StorageLike {
   };
 }
 
-test('writeCachedPublicCms and readCachedPublicCms round-trip fresh layout and expire stale data', () => {
+test('writeCachedPublicCms and readCachedPublicCms round-trip fresh layout and estimator config', () => {
   const store = createMemoryStorage();
   const baseTime = 1_700_000_000_000;
 
@@ -32,6 +33,13 @@ test('writeCachedPublicCms and readCachedPublicCms round-trip fresh layout and e
         ...DEFAULT_SITE_LAYOUT,
         bgPattern: 'topographic',
         bgOverlay: 'aurora',
+      },
+      estimatorConfig: {
+        ...DEFAULT_ESTIMATOR_CONFIG,
+        pricingRules: {
+          ...DEFAULT_ESTIMATOR_CONFIG.pricingRules,
+          bundleDiscountPercent: 12,
+        },
       },
       projects: [],
       articles: [],
@@ -44,6 +52,7 @@ test('writeCachedPublicCms and readCachedPublicCms round-trip fresh layout and e
   assert.ok(fresh);
   assert.equal(fresh?.layout.bgPattern, 'topographic');
   assert.equal(fresh?.layout.bgOverlay, 'aurora');
+  assert.equal(fresh?.estimatorConfig.pricingRules.bundleDiscountPercent, 12);
 
   const expired = readCachedPublicCms(
     store,
