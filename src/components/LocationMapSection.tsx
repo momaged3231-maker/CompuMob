@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ExternalLink, MapPin, MessageCircle, Star } from 'lucide-react';
 import { COMPUMOB_MAPS_PROFILE } from '../data/googleReviews';
 import { CONTACT_PHONES } from '../data/services';
@@ -12,6 +12,29 @@ interface LocationMapSectionProps {
 }
 
 export function LocationMapSection({ locale, copy }: LocationMapSectionProps) {
+  const sectionRef = useRef<HTMLElement>(null);
+  const [shouldLoadMap, setShouldLoadMap] = useState(false);
+
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el || shouldLoadMap) return;
+    if (typeof IntersectionObserver === 'undefined') {
+      setShouldLoadMap(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setShouldLoadMap(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '300px 0px' },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [shouldLoadMap]);
+
   const embedUrl = useMemo(() => {
     const params = new URLSearchParams({
       q: 'Compu Mob Dahab',
@@ -27,6 +50,7 @@ export function LocationMapSection({ locale, copy }: LocationMapSectionProps) {
 
   return (
     <section
+      ref={sectionRef}
       id="location"
       className="scroll-mt-20 py-14 sm:py-18 lg:py-24 tech-bg-surface border-b border-slate-200 dark:border-slate-800"
     >
@@ -41,18 +65,25 @@ export function LocationMapSection({ locale, copy }: LocationMapSectionProps) {
         </ScrollReveal>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
-          {/* Embedded Google Map */}
+          {/* Embedded Google Map (mounted lazily on scroll) */}
           <ScrollReveal className="lg:col-span-7 flex">
             <div className="relative h-[300px] sm:h-[360px] lg:h-full lg:min-h-[360px] w-full rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900">
-              <iframe
-                key={locale}
-                title="Compu Mob — Dahab Location Map"
-                src={embedUrl}
-                loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
-                allowFullScreen
-                className="w-full h-full border-0"
-              />
+              {shouldLoadMap ? (
+                <iframe
+                  key={locale}
+                  title="Compu Mob — Dahab Location Map"
+                  src={embedUrl}
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                  allowFullScreen
+                  className="w-full h-full border-0"
+                />
+              ) : (
+                <div className="w-full h-full flex flex-col items-center justify-center gap-2 text-slate-500 dark:text-slate-400">
+                  <MapPin className="w-6 h-6 text-[#0052cc] dark:text-blue-400" aria-hidden="true" />
+                  <span className="text-sm font-semibold">Compu Mob — Dahab</span>
+                </div>
+              )}
             </div>
           </ScrollReveal>
 

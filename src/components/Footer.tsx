@@ -45,6 +45,10 @@ export function Footer({
               <img
                 src={BRAND_ASSETS.logoDark}
                 alt="Compu Mob — IT & Smart Security System Solution — Trusted Since 2006"
+                width={180}
+                height={100}
+                loading="lazy"
+                decoding="async"
                 referrerPolicy="no-referrer"
                 className="h-16 sm:h-20 w-auto object-contain mix-blend-lighten"
               />

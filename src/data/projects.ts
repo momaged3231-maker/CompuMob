@@ -74,18 +74,18 @@ export interface PortfolioUiStrings {
 
 // Verified local project & hardware photography assets
 export const PROJECT_IMAGES = {
-  resortCctv: '/src/assets/images/project_dahab_resort_cctv_1796803182204.jpg',
-  cctvHardware: '/src/assets/images/service_cctv_tiandy_1796776968492.jpg',
-  lagoonWifi: '/src/assets/images/project_lagoon_wifi_mesh_1796803179756.jpg',
-  networkRack: '/src/assets/images/service_networking_wifi_1796776980355.jpg',
-  villaAccess: '/src/assets/images/project_villa_smart_access_1796803180199.jpg',
-  smartSecurityDetail: '/src/assets/images/service_smart_security_1796776969818.jpg',
-  cafeAudioPos: '/src/assets/images/project_beach_cafe_audio_pos_1796803182927.jpg',
-  posDetail: '/src/assets/images/service_pos_cafe_1796776981202.jpg',
-  diveUps: '/src/assets/images/project_dive_center_ups_1796803183287.jpg',
-  upsHardware: '/src/assets/images/service_ups_power_1796776981193.jpg',
-  officeIt: '/src/assets/images/project_office_workstation_it_1796803184893.jpg',
-  itRepairLab: '/src/assets/images/service_it_support_1796776971978.jpg',
+  resortCctv: '/src/assets/images/project_dahab_resort_cctv_1796803182204.webp',
+  cctvHardware: '/src/assets/images/service_cctv_tiandy_1796776968492.webp',
+  lagoonWifi: '/src/assets/images/project_lagoon_wifi_mesh_1796803179756.webp',
+  networkRack: '/src/assets/images/service_networking_wifi_1796776980355.webp',
+  villaAccess: '/src/assets/images/project_villa_smart_access_1796803180199.webp',
+  smartSecurityDetail: '/src/assets/images/service_smart_security_1796776969818.webp',
+  cafeAudioPos: '/src/assets/images/project_beach_cafe_audio_pos_1796803182927.webp',
+  posDetail: '/src/assets/images/service_pos_cafe_1796776981202.webp',
+  diveUps: '/src/assets/images/project_dive_center_ups_1796803183287.webp',
+  upsHardware: '/src/assets/images/service_ups_power_1796776981193.webp',
+  officeIt: '/src/assets/images/project_office_workstation_it_1796803184893.webp',
+  itRepairLab: '/src/assets/images/service_it_support_1796776971978.webp',
 } as const;
 
 export const PORTFOLIO_UI: Record<Locale, PortfolioUiStrings> = {

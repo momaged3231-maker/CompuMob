@@ -106,8 +106,13 @@ export function HeroSection({
           >
             <div className="relative aspect-[4/3] rounded-2xl overflow-hidden bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-lg shadow-slate-900/5 dark:shadow-black/30">
               <img
-                src="/src/assets/images/hero_tiandy_dahab_1797013528406.jpg"
+                src="/src/assets/images/hero_tiandy_dahab_1797013528406.webp"
                 alt="Tiandy ColorMaker CCTV cameras installed by Compu Mob in Dahab, South Sinai"
+                width={800}
+                height={598}
+                loading="eager"
+                decoding="async"
+                fetchPriority="high"
                 referrerPolicy="no-referrer"
                 className="w-full h-full object-cover object-center"
               />

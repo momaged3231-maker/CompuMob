@@ -80,14 +80,17 @@ export function PortfolioPreviewSection({
                 <img
                   src={project.photos[0].src}
                   alt={project.photos[0].alt}
+                  width={800}
+                  height={500}
                   loading="lazy"
+                  decoding="async"
                   referrerPolicy="no-referrer"
                   onError={(e) => {
                     const img = e.currentTarget;
                     if (!img.dataset.fallbackApplied) {
                       img.dataset.fallbackApplied = 'true';
                       img.src =
-                        '/src/assets/images/service_cctv_tiandy_1796776968492.jpg';
+                        '/src/assets/images/service_cctv_tiandy_1796776968492.webp';
                     }
                   }}
                   className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"

@@ -42,8 +42,8 @@ function timestampToMs(value: unknown): number | undefined {
 
 export async function compressImageFileToDataUrl(
   file: File,
-  maxDimension = 1400,
-  quality = 0.82,
+  maxDimension = 1200,
+  quality = 0.78,
 ): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();

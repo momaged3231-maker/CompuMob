@@ -10,49 +10,49 @@ export interface ServiceMediaMeta {
 
 export const SERVICE_MEDIA_MAP: Record<string, ServiceMediaMeta> = {
   cctv: {
-    src: '/src/assets/images/hero_tiandy_dahab_1797013528406.jpg',
+    src: '/src/assets/images/hero_tiandy_dahab_1797013528406.webp',
     objectPosition: 'object-center',
     imageScaleClass: 'group-hover:scale-[1.04]',
     accentLabel: 'TIANDY · IP67 · COLORMAKER',
   },
   networking: {
-    src: '/src/assets/images/compumob_networking_1797015894965.jpg',
+    src: '/src/assets/images/compumob_networking_1797015894965.webp',
     objectPosition: 'object-center',
     imageScaleClass: 'group-hover:scale-[1.04]',
     accentLabel: 'WIFI 6 · CAT6 · DUAL-WAN',
   },
   'smart-security': {
-    src: '/src/assets/images/service_smart_security_1796776969818.jpg',
+    src: '/src/assets/images/service_smart_security_1796776969818.webp',
     objectPosition: 'object-center',
     imageScaleClass: 'group-hover:scale-[1.04]',
     accentLabel: 'BIOMETRIC · PIN · IP INTERCOM',
   },
   'it-support': {
-    src: '/src/assets/images/compumob_it_support_1797015895941.jpg',
+    src: '/src/assets/images/compumob_it_support_1797015895941.webp',
     objectPosition: 'object-center',
     imageScaleClass: 'group-hover:scale-[1.04]',
     accentLabel: 'DIAGNOSTICS · NVME · SLA',
   },
   'audio-pa': {
-    src: '/src/assets/images/compumob_audio_pa_1797015897295.jpg',
+    src: '/src/assets/images/compumob_audio_pa_1797015897295.webp',
     objectPosition: 'object-center',
     imageScaleClass: 'group-hover:scale-[1.04]',
     accentLabel: 'MULTI-ZONE · WEATHERPROOF PA',
   },
   pos: {
-    src: '/src/assets/images/compumob_pos_1797015901645.jpg',
+    src: '/src/assets/images/compumob_pos_1797015901645.webp',
     objectPosition: 'object-center',
     imageScaleClass: 'group-hover:scale-[1.04]',
     accentLabel: 'TOUCH POS · KITCHEN PRINT',
   },
   'printing-office': {
-    src: '/src/assets/images/compumob_printing_1797015902660.jpg',
+    src: '/src/assets/images/compumob_printing_1797015902660.webp',
     objectPosition: 'object-center',
     imageScaleClass: 'group-hover:scale-[1.04]',
     accentLabel: 'HD COLOR · WHATSAPP PRINT',
   },
   'ups-power': {
-    src: '/src/assets/images/compumob_ups_power_1797015900318.jpg',
+    src: '/src/assets/images/compumob_ups_power_1797015900318.webp',
     objectPosition: 'object-center',
     imageScaleClass: 'group-hover:scale-[1.04]',
     accentLabel: 'ONLINE UPS · AVR · MINI DC',
@@ -314,8 +314,11 @@ export function ServiceMediaFrame({
         <img
           src={media.src}
           alt={alt}
+          width={800}
+          height={598}
           referrerPolicy="no-referrer"
           loading={variant === 'hero' ? 'eager' : 'lazy'}
+          fetchPriority={variant === 'hero' ? 'high' : 'low'}
           decoding="async"
           onError={() => setImageError(true)}
           className={`w-full h-full object-cover ${

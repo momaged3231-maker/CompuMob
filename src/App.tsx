@@ -3,15 +3,20 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from 'react';
 import { Analytics } from '@vercel/analytics/react';
-import { onAuthStateChanged, type User } from 'firebase/auth';
+import type { User } from 'firebase/auth';
 import { MotionConfig } from 'motion/react';
-import { AdminDashboard } from './components/AdminDashboard';
-import { ArticlesSection } from './components/ArticlesSection';
 import { ContactSection } from './components/ContactSection';
 import { ErrorBoundary } from './components/ErrorBoundary';
-import { FaqAccordion } from './components/FaqAccordion';
 import { Footer } from './components/Footer';
 import { GoogleReviewsSection } from './components/GoogleReviewsSection';
 import { Header } from './components/Header';
@@ -19,13 +24,8 @@ import { HeroSection } from './components/HeroSection';
 import { LocationMapSection } from './components/LocationMapSection';
 import { ScrollReveal } from './components/MotionPrimitives';
 import { PortfolioPreviewSection } from './components/PortfolioPreviewSection';
-import { ProjectsPage } from './components/ProjectsPage';
-import { SectorsSection } from './components/SectorsSection';
-import { ServiceDetailPage } from './components/ServiceDetailPage';
 import { ServicesGrid } from './components/ServicesGrid';
-import { WhyAndProcessSection } from './components/WhyAndProcessSection';
 import type { SectorId } from './data/services';
-import { auth, checkIsAdminUser, isVerifiedAdminUser } from './firebase';
 import {
   getLocalizedServiceBySlug,
   getLocalizedServices,
@@ -33,11 +33,54 @@ import {
 } from './i18n/servicesContent';
 import { SUPPORTED_LOCALES, type Locale } from './i18n/types';
 import { UI_COPY } from './i18n/uiCopy';
-import {
-  fetchPublicArticles,
-  fetchPublicProjects,
-  fetchSiteLayoutConfig,
-} from './utils/cmsService';
+
+const AdminDashboard = lazy(() =>
+  import('./components/AdminDashboard').then((m) => ({
+    default: m.AdminDashboard,
+  })),
+);
+const ArticlesSection = lazy(() =>
+  import('./components/ArticlesSection').then((m) => ({
+    default: m.ArticlesSection,
+  })),
+);
+const FaqAccordion = lazy(() =>
+  import('./components/FaqAccordion').then((m) => ({
+    default: m.FaqAccordion,
+  })),
+);
+const ProjectsPage = lazy(() =>
+  import('./components/ProjectsPage').then((m) => ({
+    default: m.ProjectsPage,
+  })),
+);
+const SectorsSection = lazy(() =>
+  import('./components/SectorsSection').then((m) => ({
+    default: m.SectorsSection,
+  })),
+);
+const ServiceDetailPage = lazy(() =>
+  import('./components/ServiceDetailPage').then((m) => ({
+    default: m.ServiceDetailPage,
+  })),
+);
+const WhyAndProcessSection = lazy(() =>
+  import('./components/WhyAndProcessSection').then((m) => ({
+    default: m.WhyAndProcessSection,
+  })),
+);
+
+function RouteLoadingFallback() {
+  return (
+    <div className="min-h-[55vh] flex items-center justify-center">
+      <div
+        className="w-8 h-8 rounded-full border-2 border-slate-200 dark:border-slate-800 border-t-[#0052cc] animate-spin"
+        role="status"
+        aria-label="Loading"
+      />
+    </div>
+  );
+}
 import {
   DEFAULT_SITE_LAYOUT,
   type CmsArticleRecord,
@@ -105,17 +148,16 @@ function AppContent() {
     }
   });
 
-  // Firebase Auth & CMS state
+  // Firebase Auth & CMS state (Auth SDK only loads when visiting #/admin)
   const [authReady, setAuthReady] = useState(false);
   const [authUser, setAuthUser] = useState<User | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
+  const [isOwner, setIsOwner] = useState(false);
   const [customProjects, setCustomProjects] = useState<CmsProjectRecord[]>([]);
   const [publicArticles, setPublicArticles] = useState<CmsArticleRecord[]>([]);
   const [layoutConfig, setLayoutConfig] = useState<SiteLayoutConfig>(
     DEFAULT_SITE_LAYOUT,
   );
-
-  const isOwner = useMemo(() => isVerifiedAdminUser(authUser), [authUser]);
 
   const copy = UI_COPY[locale];
   const localeMeta = useMemo(
@@ -128,45 +170,54 @@ function AppContent() {
     [locale],
   );
 
-  // Subscribe to Firebase Authentication state
+  // Subscribe to Firebase Authentication only when visiting /admin
   useEffect(() => {
+    if (route.view !== 'admin') return;
     let active = true;
-    const unsubscribe = onAuthStateChanged(auth, (user) => {
-      setAuthUser(user);
-      if (!user) {
-        if (active) {
-          setIsAdmin(false);
-          setAuthReady(true);
-        }
-        return;
-      }
-      if (isVerifiedAdminUser(user)) {
-        if (active) {
-          setIsAdmin(true);
-          setAuthReady(true);
-        }
-        return;
-      }
-      setAuthReady(false);
-      void checkIsAdminUser(user).then((allowed) => {
-        if (active) {
-          setIsAdmin(allowed);
-          setAuthReady(true);
-        }
-      });
-    });
+    let unsubscribe: (() => void) | undefined;
+
+    void Promise.all([import('firebase/auth'), import('./firebase')]).then(
+      ([authMod, firebaseMod]) => {
+        if (!active) return;
+        unsubscribe = authMod.onAuthStateChanged(firebaseMod.auth, (user) => {
+          if (!active) return;
+          setAuthUser(user);
+          const verifiedOwner = firebaseMod.isVerifiedAdminUser(user);
+          setIsOwner(verifiedOwner);
+          if (!user) {
+            setIsAdmin(false);
+            setAuthReady(true);
+            return;
+          }
+          if (verifiedOwner) {
+            setIsAdmin(true);
+            setAuthReady(true);
+            return;
+          }
+          setAuthReady(false);
+          void firebaseMod.checkIsAdminUser(user).then((allowed) => {
+            if (active) {
+              setIsAdmin(allowed);
+              setAuthReady(true);
+            }
+          });
+        });
+      },
+    );
+
     return () => {
       active = false;
-      unsubscribe();
+      unsubscribe?.();
     };
-  }, []);
+  }, [route.view]);
 
-  // Load public CMS data (projects, articles, site layout config) from Firestore
+  // Load public CMS data asynchronously after initial render
   const refreshCmsData = useCallback(async () => {
+    const publicCms = await import('./utils/publicCms');
     const [projectsRes, articlesRes, layoutRes] = await Promise.allSettled([
-      fetchPublicProjects(),
-      fetchPublicArticles(),
-      fetchSiteLayoutConfig(),
+      publicCms.fetchPublicProjects(),
+      publicCms.fetchPublicArticles(),
+      publicCms.fetchSiteLayoutConfig(),
     ]);
     if (projectsRes.status === 'fulfilled') {
       setCustomProjects(projectsRes.value);
@@ -180,7 +231,10 @@ function AppContent() {
   }, []);
 
   useEffect(() => {
-    void refreshCmsData();
+    const timer = window.setTimeout(() => {
+      void refreshCmsData();
+    }, 50);
+    return () => window.clearTimeout(timer);
   }, [refreshCmsData]);
 
   // Sync admin-controlled background pattern & brand accent on <html>
@@ -355,17 +409,22 @@ function AppContent() {
           />
         );
       case 'whyProcess':
-        return <WhyAndProcessSection key="whyProcess" copy={copy} />;
+        return (
+          <Suspense key="whyProcess" fallback={null}>
+            <WhyAndProcessSection copy={copy} />
+          </Suspense>
+        );
       case 'sectors':
         return (
-          <SectorsSection
-            key="sectors"
-            locale={locale}
-            copy={copy}
-            selectedSector={selectedSector}
-            onSelectSector={handleSelectSector}
-            onOpenService={handleSelectService}
-          />
+          <Suspense key="sectors" fallback={null}>
+            <SectorsSection
+              locale={locale}
+              copy={copy}
+              selectedSector={selectedSector}
+              onSelectSector={handleSelectSector}
+              onOpenService={handleSelectService}
+            />
+          </Suspense>
         );
       case 'portfolio':
         return (
@@ -378,13 +437,11 @@ function AppContent() {
           />
         );
       case 'articles':
-        return (
-          <ArticlesSection
-            key="articles"
-            locale={locale}
-            articles={publicArticles}
-          />
-        );
+        return publicArticles.length > 0 ? (
+          <Suspense key="articles" fallback={null}>
+            <ArticlesSection locale={locale} articles={publicArticles} />
+          </Suspense>
+        ) : null;
       case 'reviews':
         return <GoogleReviewsSection key="reviews" locale={locale} />;
       case 'location':
@@ -405,10 +462,12 @@ function AppContent() {
                   {copy.faqSection.heading}
                 </h2>
               </div>
-              <FaqAccordion
-                items={copy.faqSection.items}
-                idPrefix={`home-faq-${locale}`}
-              />
+              <Suspense fallback={null}>
+                <FaqAccordion
+                  items={copy.faqSection.items}
+                  idPrefix={`home-faq-${locale}`}
+                />
+              </Suspense>
             </ScrollReveal>
           </section>
         );
@@ -460,30 +519,34 @@ function AppContent() {
 
         <main className="flex-1">
           {route.view === 'admin' ? (
-            <AdminDashboard
-              authReady={authReady}
-              authUser={authUser}
-              isAdmin={isAdmin}
-              isOwner={isOwner}
-              layoutConfig={layoutConfig}
-              onLayoutSaved={setLayoutConfig}
-              onDataChanged={refreshCmsData}
-              onBackHome={() => handleNavigateHome('top')}
-              onOpenProjects={() => handleOpenProjects()}
-            />
+            <Suspense fallback={<RouteLoadingFallback />}>
+              <AdminDashboard
+                authReady={authReady}
+                authUser={authUser}
+                isAdmin={isAdmin}
+                isOwner={isOwner}
+                layoutConfig={layoutConfig}
+                onLayoutSaved={setLayoutConfig}
+                onDataChanged={refreshCmsData}
+                onBackHome={() => handleNavigateHome('top')}
+                onOpenProjects={() => handleOpenProjects()}
+              />
+            </Suspense>
           ) : activeService ? (
             <>
-              <ServiceDetailPage
-                locale={locale}
-                copy={copy}
-                service={activeService}
-                allServices={localizedServices}
-                onBackHome={() => handleNavigateHome('services')}
-                onSelectService={handleSelectService}
-                onRequestServiceConsultation={(title) =>
-                  handleRequestConsultation(title)
-                }
-              />
+              <Suspense fallback={<RouteLoadingFallback />}>
+                <ServiceDetailPage
+                  locale={locale}
+                  copy={copy}
+                  service={activeService}
+                  allServices={localizedServices}
+                  onBackHome={() => handleNavigateHome('services')}
+                  onSelectService={handleSelectService}
+                  onRequestServiceConsultation={(title) =>
+                    handleRequestConsultation(title)
+                  }
+                />
+              </Suspense>
               <ContactSection
                 locale={locale}
                 copy={copy}
@@ -493,16 +556,18 @@ function AppContent() {
             </>
           ) : route.view === 'projects' ? (
             <>
-              <ProjectsPage
-                locale={locale}
-                services={localizedServices}
-                initialProjectId={route.projectId}
-                customProjects={customProjects}
-                portfolioDisplayMode={layoutConfig.portfolioDisplayMode}
-                onBackHome={() => handleNavigateHome('top')}
-                onOpenAdmin={handleOpenAdmin}
-                onRequestConsultation={handleRequestConsultation}
-              />
+              <Suspense fallback={<RouteLoadingFallback />}>
+                <ProjectsPage
+                  locale={locale}
+                  services={localizedServices}
+                  initialProjectId={route.projectId}
+                  customProjects={customProjects}
+                  portfolioDisplayMode={layoutConfig.portfolioDisplayMode}
+                  onBackHome={() => handleNavigateHome('top')}
+                  onOpenAdmin={handleOpenAdmin}
+                  onRequestConsultation={handleRequestConsultation}
+                />
+              </Suspense>
               <ContactSection
                 locale={locale}
                 copy={copy}

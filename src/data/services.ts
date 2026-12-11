@@ -72,8 +72,8 @@ export interface SectorItem {
 }
 
 export const BRAND_ASSETS = {
-  logoLight: '/assets/aistudio/logo-light_ad84e0ed.jpeg',
-  logoDark: '/assets/aistudio/logo-dark_7f045352.jpeg',
+  logoLight: '/assets/aistudio/logo-light_ad84e0ed.webp',
+  logoDark: '/assets/aistudio/logo-dark_7f045352.webp',
 } as const;
 
 export const CONTACT_PHONES: ContactPhone[] = [

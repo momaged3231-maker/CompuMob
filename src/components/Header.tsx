@@ -67,7 +67,7 @@ export function Header({
     : copy.footer.switchToDark;
 
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-200/80 dark:border-slate-800/90 bg-white/95 dark:bg-slate-950/95 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-slate-200/80 dark:border-slate-800/90 bg-white/[0.98] dark:bg-slate-950/[0.98]">
       <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 h-16 sm:h-[72px] flex items-center justify-between gap-2.5 sm:gap-4 lg:gap-6">
         {/* Zone 1: Single-element Brand Mark */}
         <a
@@ -83,6 +83,10 @@ export function Header({
           <img
             src={isDark ? BRAND_ASSETS.logoDark : BRAND_ASSETS.logoLight}
             alt="Compu Mob — IT & Smart Security System Solution"
+            width={180}
+            height={100}
+            decoding="async"
+            fetchPriority="high"
             referrerPolicy="no-referrer"
             className={`h-10 sm:h-12 w-auto object-contain ${
               isDark ? 'mix-blend-lighten' : 'mix-blend-multiply'
