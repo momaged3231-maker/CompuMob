@@ -101,15 +101,17 @@ export function Footer({
                   <button
                     type="button"
                     onClick={() => onSelectService(service.slug)}
-                    className="inline-flex items-baseline gap-1.5 text-start text-slate-400 hover:text-white transition-colors cursor-pointer"
+                    className="group inline-flex items-baseline gap-1.5 text-start text-slate-400 hover:text-white transition-all duration-150 cursor-pointer"
                   >
                     <span
                       dir="ltr"
-                      className="tabular-nums text-blue-400 shrink-0"
+                      className="tabular-nums text-blue-400 shrink-0 transition-transform duration-150 group-hover:scale-110"
                     >
                       {service.index}.
                     </span>
-                    <span>{service.shortTitle}</span>
+                    <span className="transition-transform duration-150 group-hover:-translate-x-0.5 rtl:group-hover:-translate-x-0.5 ltr:group-hover:translate-x-0.5">
+                      {service.shortTitle}
+                    </span>
                   </button>
                 </li>
               ))}

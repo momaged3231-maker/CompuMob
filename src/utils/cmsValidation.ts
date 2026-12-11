@@ -1,4 +1,14 @@
 import type { PortfolioProject, ProjectCategoryId, ProjectPhoto } from '../data/projects';
+import {
+  ALL_BG_OVERLAY_IDS,
+  ALL_BG_PATTERN_IDS,
+  normalizeBgOverlay,
+  type BgIntensityLevel,
+  type BgOverlayMode,
+  type BgPatternMode,
+} from '../data/backgroundPatterns';
+
+export type { BgIntensityLevel, BgOverlayMode, BgPatternMode };
 
 export type HomeSectionId =
   | 'hero'
@@ -12,7 +22,6 @@ export type HomeSectionId =
   | 'faq'
   | 'contact';
 
-export type BgPatternMode = 'blueprint' | 'dots' | 'minimal';
 export type BrandAccentHex = '#0052cc' | '#0f766e' | '#1d4ed8' | '#b91c1c';
 export type PortfolioDisplayMode = 'combined' | 'customOnly';
 
@@ -20,6 +29,8 @@ export interface SiteLayoutConfig {
   sectionOrder: HomeSectionId[];
   hiddenSections: HomeSectionId[];
   bgPattern: BgPatternMode;
+  bgOverlay: BgOverlayMode;
+  bgIntensity: BgIntensityLevel;
   accentColor: BrandAccentHex;
   portfolioDisplayMode: PortfolioDisplayMode;
   announcementText: string;
@@ -68,6 +79,8 @@ export const DEFAULT_SITE_LAYOUT: SiteLayoutConfig = {
   sectionOrder: [...ALL_HOME_SECTIONS],
   hiddenSections: ['whyProcess', 'sectors', 'faq'],
   bgPattern: 'blueprint',
+  bgOverlay: 'none',
+  bgIntensity: 'balanced',
   accentColor: '#0052cc',
   portfolioDisplayMode: 'combined',
   announcementText: '',
@@ -94,7 +107,13 @@ const VALID_SERVICE_SLUGS = new Set([
   'ups-power',
 ]);
 
-const VALID_BG_PATTERNS = new Set<BgPatternMode>(['blueprint', 'dots', 'minimal']);
+const VALID_BG_PATTERNS = new Set<BgPatternMode>(ALL_BG_PATTERN_IDS);
+const VALID_BG_OVERLAYS = new Set<BgOverlayMode>(ALL_BG_OVERLAY_IDS);
+const VALID_BG_INTENSITIES = new Set<BgIntensityLevel>([
+  'subtle',
+  'balanced',
+  'vivid',
+]);
 const VALID_ACCENTS = new Set<BrandAccentHex>([
   '#0052cc',
   '#0f766e',
@@ -306,12 +325,32 @@ export function sanitizeSiteLayoutConfig(
       ALL_HOME_SECTIONS.includes(id as HomeSectionId) && id !== 'hero',
   );
 
+  const bgPattern: BgPatternMode = VALID_BG_PATTERNS.has(
+    input.bgPattern as BgPatternMode,
+  )
+    ? (input.bgPattern as BgPatternMode)
+    : DEFAULT_SITE_LAYOUT.bgPattern;
+
+  const rawOverlay: BgOverlayMode = VALID_BG_OVERLAYS.has(
+    input.bgOverlay as BgOverlayMode,
+  )
+    ? (input.bgOverlay as BgOverlayMode)
+    : DEFAULT_SITE_LAYOUT.bgOverlay;
+
+  const bgOverlay = normalizeBgOverlay(bgPattern, rawOverlay);
+
+  const bgIntensity: BgIntensityLevel = VALID_BG_INTENSITIES.has(
+    input.bgIntensity as BgIntensityLevel,
+  )
+    ? (input.bgIntensity as BgIntensityLevel)
+    : DEFAULT_SITE_LAYOUT.bgIntensity;
+
   return {
     sectionOrder: validUniqueOrder.slice(0, 12),
     hiddenSections: Array.from(new Set(hiddenSections)).slice(0, 12),
-    bgPattern: VALID_BG_PATTERNS.has(input.bgPattern as BgPatternMode)
-      ? (input.bgPattern as BgPatternMode)
-      : DEFAULT_SITE_LAYOUT.bgPattern,
+    bgPattern,
+    bgOverlay,
+    bgIntensity,
     accentColor: VALID_ACCENTS.has(input.accentColor as BrandAccentHex)
       ? (input.accentColor as BrandAccentHex)
       : DEFAULT_SITE_LAYOUT.accentColor,

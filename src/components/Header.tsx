@@ -88,13 +88,13 @@ export function Header({
             decoding="async"
             fetchPriority="high"
             referrerPolicy="no-referrer"
-            className={`h-10 sm:h-12 w-auto object-contain ${
+            className={`h-10 sm:h-12 w-auto object-contain transition-transform duration-200 hover:scale-[1.03] active:scale-[0.98] ${
               isDark ? 'mix-blend-lighten' : 'mix-blend-multiply'
             }`}
           />
         </a>
 
-        {/* Zone 2: Clean single-line text navigation links */}
+        {/* Zone 2: Clean single-line text navigation links with sliding hover underline */}
         <nav
           aria-label="Primary Navigation"
           className="hidden lg:flex items-center gap-5 xl:gap-7 text-sm font-medium text-slate-600 dark:text-slate-300"
@@ -113,13 +113,21 @@ export function Header({
                   handleNavClick(item);
                 }}
                 aria-current={isCurrent ? 'page' : undefined}
-                className={`whitespace-nowrap shrink-0 py-1 border-b-2 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 rounded-xs ${
+                className={`group/nav relative whitespace-nowrap shrink-0 py-1.5 transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 rounded-xs ${
                   isCurrent
-                    ? 'border-[#0052cc] dark:border-blue-400 text-slate-950 dark:text-white font-semibold'
-                    : 'border-transparent hover:border-blue-600 dark:hover:border-blue-400 hover:text-slate-950 dark:hover:text-white'
+                    ? 'text-slate-950 dark:text-white font-semibold'
+                    : 'hover:text-slate-950 dark:hover:text-white'
                 }`}
               >
-                {item.label}
+                <span>{item.label}</span>
+                <span
+                  aria-hidden="true"
+                  className={`pointer-events-none absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-[#0052cc] dark:bg-blue-400 origin-center transition-transform duration-200 ease-out ${
+                    isCurrent
+                      ? 'scale-x-100'
+                      : 'scale-x-0 group-hover/nav:scale-x-100'
+                  }`}
+                />
               </a>
             );
           })}
@@ -127,21 +135,31 @@ export function Header({
 
         {/* Zone 3: Theme Toggle + Language Switcher + Primary Action + Mobile Menu */}
         <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
-          {/* Dark / Light Mode Toggle at Top of Page */}
-          <button
+          {/* Dark / Light Mode Toggle with Smooth Icon Rotation */}
+          <motion.button
             type="button"
+            whileHover={{ scale: 1.06 }}
+            whileTap={{ scale: 0.92 }}
             onClick={onToggleTheme}
             data-testid="header-theme-toggle"
             aria-label={themeToggleLabel}
             title={themeToggleLabel}
-            className="inline-flex items-center justify-center w-10 h-10 rounded-lg border border-slate-200 dark:border-slate-700/90 bg-slate-50 dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 hover:border-slate-300 dark:hover:border-slate-600 transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+            className="inline-flex items-center justify-center w-10 h-10 rounded-lg border border-slate-200 dark:border-slate-700/90 bg-slate-50 dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 hover:border-blue-400/70 dark:hover:border-blue-500/60 transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
           >
-            {isDark ? (
-              <Sun className="w-[18px] h-[18px] text-amber-400" aria-hidden="true" />
-            ) : (
-              <Moon className="w-[18px] h-[18px] text-[#0052cc]" aria-hidden="true" />
-            )}
-          </button>
+            <motion.span
+              key={isDark ? 'sun' : 'moon'}
+              initial={{ rotate: -45, opacity: 0, scale: 0.7 }}
+              animate={{ rotate: 0, opacity: 1, scale: 1 }}
+              transition={{ duration: 0.25, ease: PRECISION_EASE }}
+              className="inline-flex items-center justify-center"
+            >
+              {isDark ? (
+                <Sun className="w-[18px] h-[18px] text-amber-400" aria-hidden="true" />
+              ) : (
+                <Moon className="w-[18px] h-[18px] text-[#0052cc]" aria-hidden="true" />
+              )}
+            </motion.span>
+          </motion.button>
 
           {/* Compact 5-Language Switcher */}
           <div className="relative inline-flex items-center">
@@ -154,7 +172,7 @@ export function Header({
               aria-label={copy.nav.languageLabel}
               value={locale}
               onChange={(e) => onChangeLocale(e.target.value as Locale)}
-              className="appearance-none h-10 rounded-lg border border-slate-200 dark:border-slate-700/90 bg-slate-50 dark:bg-slate-900 ps-8 pe-2.5 sm:pe-3 text-xs font-bold text-slate-800 dark:text-slate-100 hover:border-slate-300 dark:hover:border-slate-600 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 max-w-[106px] sm:max-w-none truncate"
+              className="appearance-none h-10 rounded-lg border border-slate-200 dark:border-slate-700/90 bg-slate-50 dark:bg-slate-900 ps-8 pe-2.5 sm:pe-3 text-xs font-bold text-slate-800 dark:text-slate-100 hover:border-blue-400/70 dark:hover:border-blue-500/60 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 max-w-[106px] sm:max-w-none truncate"
             >
               {SUPPORTED_LOCALES.map((loc) => (
                 <option key={loc.code} value={loc.code}>
@@ -167,7 +185,7 @@ export function Header({
           <button
             type="button"
             onClick={handleCtaClick}
-            className="cta-sheen hidden sm:inline-flex items-center justify-center px-4 xl:px-5 h-10 text-xs xl:text-sm font-semibold text-white bg-[#0052cc] hover:bg-[#003d99] rounded-lg transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-blue-600 dark:focus-visible:ring-offset-slate-950"
+            className="cta-sheen hidden sm:inline-flex items-center justify-center px-4 xl:px-5 h-10 text-xs xl:text-sm font-semibold text-white bg-[#0052cc] hover:bg-[#003d99] rounded-lg shadow-sm shadow-blue-600/15 hover:shadow-md hover:shadow-blue-600/25 hover:-translate-y-0.5 active:scale-[0.97] transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-blue-600 dark:focus-visible:ring-offset-slate-950"
           >
             {copy.nav.cta}
           </button>

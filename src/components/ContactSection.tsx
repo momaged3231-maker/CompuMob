@@ -19,7 +19,7 @@ import {
   type ConsultationFormErrors,
   type SavedConsultationRequest,
 } from '../utils/contact';
-import { ScrollReveal } from './MotionPrimitives';
+import { MagneticWrap, ScrollReveal, SpotlightCard } from './MotionPrimitives';
 
 interface ContactSectionProps {
   locale: Locale;
@@ -160,7 +160,7 @@ export function ContactSection({
                       href={quickWhatsApp}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-emerald-700 hover:bg-emerald-800 text-white transition-colors whitespace-nowrap"
+                      className="cta-sheen inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-emerald-700 hover:bg-emerald-800 text-white shadow-sm shadow-emerald-700/15 hover:shadow-md hover:-translate-y-0.5 active:scale-[0.97] transition-all duration-150 whitespace-nowrap"
                     >
                       <MessageCircle className="w-3.5 h-3.5" aria-hidden="true" />
                       <span>{copy.contactSection.whatsappBtn}</span>
@@ -177,7 +177,11 @@ export function ContactSection({
 
           {/* Validated Consultation Form + Persisted Confirmation */}
           <ScrollReveal delay={0.09} className="lg:col-span-7 space-y-6">
-            <div className="rounded-2xl sm:rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-8">
+            <SpotlightCard
+              as="div"
+              enableTilt={false}
+              className="rounded-2xl sm:rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-[#0052cc]/40 dark:hover:border-blue-500/40 p-5 sm:p-8"
+            >
               <h3 className="text-xl font-bold text-slate-950 dark:text-white mb-1">
                 {copy.contactSection.formTitle}
               </h3>
@@ -375,13 +379,15 @@ export function ContactSection({
                 </div>
 
                 <div className="pt-1 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-between gap-3 sm:gap-4">
-                  <button
-                    type="submit"
-                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 text-sm font-semibold text-white bg-[#0052cc] hover:bg-[#003d99] rounded-xl sm:rounded-lg transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-blue-600 dark:focus-visible:ring-offset-slate-900"
-                  >
-                    <Send className="w-4 h-4" aria-hidden="true" />
-                    <span>{copy.contactSection.submitBtn}</span>
-                  </button>
+                  <MagneticWrap className="w-full sm:w-auto">
+                    <button
+                      type="submit"
+                      className="cta-sheen w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 text-sm font-semibold text-white bg-[#0052cc] hover:bg-[#003d99] rounded-xl sm:rounded-lg shadow-md shadow-blue-600/20 hover:shadow-lg hover:shadow-blue-600/30 transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-blue-600 dark:focus-visible:ring-offset-slate-900"
+                    >
+                      <Send className="w-4 h-4" aria-hidden="true" />
+                      <span>{copy.contactSection.submitBtn}</span>
+                    </button>
+                  </MagneticWrap>
                   <p className="text-xs text-slate-500 dark:text-slate-400 text-center sm:text-start">
                     {copy.contactSection.freeNote}
                   </p>
@@ -467,7 +473,7 @@ export function ContactSection({
                   </div>
                 </div>
               )}
-            </div>
+            </SpotlightCard>
 
             {/* Persisted Recent Requests Summary */}
             {recentRequests.length > 0 && (

@@ -29,6 +29,7 @@ import {
 } from './components/MotionPrimitives';
 import { PortfolioPreviewSection } from './components/PortfolioPreviewSection';
 import { ServicesGrid } from './components/ServicesGrid';
+import { SiteBackgroundEngine } from './components/SiteBackgroundEngine';
 import type { SectorId } from './data/services';
 import {
   getLocalizedServiceBySlug,
@@ -162,6 +163,12 @@ function AppContent() {
   const [layoutConfig, setLayoutConfig] = useState<SiteLayoutConfig>(
     DEFAULT_SITE_LAYOUT,
   );
+  const [previewLayout, setPreviewLayout] = useState<SiteLayoutConfig | null>(
+    null,
+  );
+
+  const effectiveLayout =
+    route.view === 'admin' && previewLayout ? previewLayout : layoutConfig;
 
   const copy = UI_COPY[locale];
   const localeMeta = useMemo(
@@ -241,12 +248,19 @@ function AppContent() {
     return () => window.clearTimeout(timer);
   }, [refreshCmsData]);
 
-  // Sync admin-controlled background pattern & brand accent on <html>
+  // Sync admin-controlled background pattern, overlay, intensity & brand accent on <html>
   useEffect(() => {
     const root = document.documentElement;
-    root.dataset.bgPattern = layoutConfig.bgPattern;
-    root.dataset.accent = layoutConfig.accentColor;
-  }, [layoutConfig.bgPattern, layoutConfig.accentColor]);
+    root.dataset.bgPattern = effectiveLayout.bgPattern;
+    root.dataset.bgOverlay = effectiveLayout.bgOverlay;
+    root.dataset.bgIntensity = effectiveLayout.bgIntensity;
+    root.dataset.accent = effectiveLayout.accentColor;
+  }, [
+    effectiveLayout.bgPattern,
+    effectiveLayout.bgOverlay,
+    effectiveLayout.bgIntensity,
+    effectiveLayout.accentColor,
+  ]);
 
   // Sync <html lang>, <html dir>, and <title> on locale changes
   useEffect(() => {
@@ -492,10 +506,17 @@ function AppContent() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
-        <CursorGlowField />
+      <div className="relative min-h-screen flex flex-col bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+        <SiteBackgroundEngine
+          pattern={effectiveLayout.bgPattern}
+          overlay={effectiveLayout.bgOverlay}
+          intensity={effectiveLayout.bgIntensity}
+          isDark={isDark}
+        />
+        {effectiveLayout.bgPattern !== 'spotlight' &&
+          effectiveLayout.bgOverlay !== 'spotlight' && <CursorGlowField />}
         {layoutConfig.announcementText.trim() && route.view !== 'admin' && (
-          <div className="bg-[#0052cc] text-white text-xs sm:text-sm font-semibold text-center px-4 py-2">
+          <div className="relative z-20 bg-[#0052cc] text-white text-xs sm:text-sm font-semibold text-center px-4 py-2">
             {layoutConfig.announcementText}
           </div>
         )}
@@ -522,7 +543,7 @@ function AppContent() {
           }
         />
 
-        <main className="flex-1">
+        <main className="flex-1 relative z-10">
           {route.view === 'admin' ? (
             <Suspense fallback={<RouteLoadingFallback />}>
               <AdminDashboard
@@ -530,8 +551,13 @@ function AppContent() {
                 authUser={authUser}
                 isAdmin={isAdmin}
                 isOwner={isOwner}
+                isDark={isDark}
                 layoutConfig={layoutConfig}
-                onLayoutSaved={setLayoutConfig}
+                onPreviewLayout={setPreviewLayout}
+                onLayoutSaved={(next) => {
+                  setLayoutConfig(next);
+                  setPreviewLayout(null);
+                }}
                 onDataChanged={refreshCmsData}
                 onBackHome={() => handleNavigateHome('top')}
                 onOpenProjects={() => handleOpenProjects()}
@@ -585,15 +611,17 @@ function AppContent() {
           )}
         </main>
 
-        <Footer
-          locale={locale}
-          copy={copy}
-          services={localizedServices}
-          onNavigateHome={handleNavigateHome}
-          onOpenProjects={() => handleOpenProjects()}
-          onOpenAdmin={handleOpenAdmin}
-          onSelectService={handleSelectService}
-        />
+        <div className="relative z-10">
+          <Footer
+            locale={locale}
+            copy={copy}
+            services={localizedServices}
+            onNavigateHome={handleNavigateHome}
+            onOpenProjects={() => handleOpenProjects()}
+            onOpenAdmin={handleOpenAdmin}
+            onSelectService={handleSelectService}
+          />
+        </div>
 
         <ScrollToTopRing
           isRtl={locale === 'ar'}

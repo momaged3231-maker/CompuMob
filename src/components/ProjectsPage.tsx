@@ -30,9 +30,11 @@ import {
   type PortfolioDisplayMode,
 } from '../utils/cmsValidation';
 import {
+  InteractiveTiltStage,
+  MagneticWrap,
   PRECISION_EASE,
-  ScrollParallaxFrame,
   ScrollReveal,
+  SpotlightCard,
   StaggerContainer,
   StaggerItem,
 } from './MotionPrimitives';
@@ -186,18 +188,20 @@ export function ProjectsPage({
               </div>
 
               <div className="grid grid-cols-1 sm:flex sm:flex-wrap items-center gap-3 pt-1 sm:pt-2">
-                <button
-                  type="button"
-                  onClick={() => onRequestConsultation()}
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 sm:py-3 rounded-xl sm:rounded-lg text-sm font-semibold text-white bg-[#0052cc] hover:bg-[#003d99] transition-all duration-150 hover:-translate-y-0.5 cursor-pointer whitespace-nowrap"
-                >
-                  <span>{ui.requestSiteVisit}</span>
-                  <ForwardArrow className="w-4 h-4" aria-hidden="true" />
-                </button>
+                <MagneticWrap className="w-full sm:w-auto">
+                  <button
+                    type="button"
+                    onClick={() => onRequestConsultation()}
+                    className="cta-sheen w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 sm:py-3 rounded-xl sm:rounded-lg text-sm font-semibold text-white bg-[#0052cc] hover:bg-[#003d99] shadow-md shadow-blue-600/20 hover:shadow-lg transition-all duration-150 cursor-pointer whitespace-nowrap"
+                  >
+                    <span>{ui.requestSiteVisit}</span>
+                    <ForwardArrow className="w-4 h-4" aria-hidden="true" />
+                  </button>
+                </MagneticWrap>
                 <button
                   type="button"
                   onClick={onBackHome}
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3.5 sm:py-3 rounded-xl sm:rounded-lg text-sm font-semibold text-slate-800 dark:text-slate-200 bg-slate-100 hover:bg-slate-200 dark:bg-slate-900 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 transition-colors cursor-pointer whitespace-nowrap"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3.5 sm:py-3 rounded-xl sm:rounded-lg text-sm font-semibold text-slate-800 dark:text-slate-200 bg-slate-100 hover:bg-slate-200 dark:bg-slate-900 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 active:scale-[0.97] transition-all duration-150 cursor-pointer whitespace-nowrap"
                 >
                   <BackArrow className="w-4 h-4" aria-hidden="true" />
                   <span>{ui.backHomeBtn}</span>
@@ -206,7 +210,7 @@ export function ProjectsPage({
                   type="button"
                   onClick={onOpenAdmin}
                   data-testid="projects-open-admin"
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-3.5 sm:py-3 rounded-xl sm:rounded-lg text-sm font-semibold text-[#0052cc] dark:text-blue-400 bg-blue-50 hover:bg-blue-100 dark:bg-blue-950/60 dark:hover:bg-blue-900/60 border border-blue-200 dark:border-blue-800 transition-colors cursor-pointer whitespace-nowrap"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-3.5 sm:py-3 rounded-xl sm:rounded-lg text-sm font-semibold text-[#0052cc] dark:text-blue-400 bg-blue-50 hover:bg-blue-100 dark:bg-blue-950/60 dark:hover:bg-blue-900/60 border border-blue-200 dark:border-blue-800 active:scale-[0.97] transition-all duration-150 cursor-pointer whitespace-nowrap"
                 >
                   <Upload className="w-4 h-4" aria-hidden="true" />
                   <span>{locale === 'ar' ? 'رفع وإدارة الأعمال' : 'Manage Projects'}</span>
@@ -214,9 +218,13 @@ export function ProjectsPage({
               </div>
             </motion.div>
 
-            {/* Right Featured Installation Photo Showcase */}
+            {/* Right Featured Installation Photo Showcase with 3D Tilt */}
             {featuredProject && (
-              <ScrollParallaxFrame className="lg:col-span-6 w-full">
+              <InteractiveTiltStage
+                maxTilt={5}
+                parallaxOffset={18}
+                className="lg:col-span-6 w-full"
+              >
                 <button
                   type="button"
                   onClick={() => openProjectModal(featuredProject.id)}
@@ -261,7 +269,7 @@ export function ProjectsPage({
                     </span>
                   </div>
                 </button>
-              </ScrollParallaxFrame>
+              </InteractiveTiltStage>
             )}
           </div>
 
@@ -380,10 +388,11 @@ export function ProjectsPage({
                 const cover = project.photos[0];
 
                 return (
-                  <article
+                  <SpotlightCard
                     key={project.id}
-                    data-testid={`project-card-${project.id}`}
-                    className={`group flex flex-col rounded-2xl overflow-hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 transition-all duration-200 hover:-translate-y-1 hover:shadow-lg ${
+                    as="article"
+                    testId={`project-card-${project.id}`}
+                    className={`group flex flex-col rounded-2xl overflow-hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-[#0052cc]/60 dark:hover:border-blue-500/60 ${
                       isHeroBento ? 'md:col-span-2 lg:col-span-2' : ''
                     }`}
                   >
@@ -464,7 +473,7 @@ export function ProjectsPage({
                         </span>
                       </div>
                     </div>
-                  </article>
+                  </SpotlightCard>
                 );
               })}
             </motion.div>

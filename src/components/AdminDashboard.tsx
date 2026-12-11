@@ -15,6 +15,7 @@ import {
   LayoutTemplate,
   Loader2,
   LogOut,
+  Palette,
   Pencil,
   Plus,
   RotateCcw,
@@ -26,6 +27,8 @@ import {
   UserPlus,
   X,
 } from 'lucide-react';
+import { getBackgroundPatternById } from '../data/backgroundPatterns';
+import { AdminBackgroundStudio } from './AdminBackgroundStudio';
 import type { ProjectCategoryId, ProjectPhoto } from '../data/projects';
 import {
   BOOTSTRAPPED_ADMIN_EMAILS,
@@ -67,14 +70,16 @@ interface AdminDashboardProps {
   authUser: User | null;
   isAdmin: boolean;
   isOwner?: boolean;
+  isDark: boolean;
   layoutConfig: SiteLayoutConfig;
+  onPreviewLayout?: (draft: SiteLayoutConfig | null) => void;
   onLayoutSaved: (next: SiteLayoutConfig) => void;
   onDataChanged: () => Promise<void>;
   onBackHome: () => void;
   onOpenProjects: () => void;
 }
 
-type AdminTab = 'projects' | 'articles' | 'layout';
+type AdminTab = 'projects' | 'articles' | 'layout' | 'backgrounds';
 
 const CATEGORY_OPTIONS: { value: ProjectCategoryId; label: string }[] = [
   { value: 'cctv', label: 'كاميرات المراقبة (CCTV / Tiandy)' },
@@ -138,28 +143,6 @@ const SECTION_LABELS: Record<HomeSectionId, { title: string; desc: string }> = {
   },
 };
 
-const BG_PATTERN_OPTIONS: {
-  id: BgPatternMode;
-  title: string;
-  desc: string;
-}[] = [
-  {
-    id: 'blueprint',
-    title: 'شبكة هندسية دقيقة',
-    desc: 'خطوط مخطط تقني مع إضاءة زرقاء هادئة (الافتراضي)',
-  },
-  {
-    id: 'dots',
-    title: 'نسيج نقطي تقني',
-    desc: 'نقاط هندسية ناعمة ومتوازنة بلمسة عصرية',
-  },
-  {
-    id: 'minimal',
-    title: 'خلفية سادة نظيفة',
-    desc: 'ألوان هادئة بدون أي خطوط أو نقوش خلفية',
-  },
-];
-
 const ACCENT_COLOR_OPTIONS: {
   hex: BrandAccentHex;
   label: string;
@@ -208,7 +191,9 @@ export function AdminDashboard({
   authUser,
   isAdmin,
   isOwner = false,
+  isDark,
   layoutConfig,
+  onPreviewLayout,
   onLayoutSaved,
   onDataChanged,
   onBackHome,
@@ -278,6 +263,18 @@ export function AdminDashboard({
   useEffect(() => {
     setLayoutDraft(layoutConfig);
   }, [layoutConfig]);
+
+  // Live preview of draft background & accent while working inside the Admin Dashboard
+  useEffect(() => {
+    if (!isAdmin) return;
+    onPreviewLayout?.(layoutDraft);
+  }, [isAdmin, layoutDraft, onPreviewLayout]);
+
+  useEffect(() => {
+    return () => {
+      onPreviewLayout?.(null);
+    };
+  }, [onPreviewLayout]);
 
   const loadAdminLists = useCallback(async () => {
     if (!isAdmin) return;
@@ -1010,6 +1007,21 @@ export function AdminDashboard({
           >
             <LayoutTemplate className="w-4 h-4" />
             <span>تنسيق وترتيب الصفحة</span>
+          </button>
+
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'backgrounds'}
+            onClick={() => setActiveTab('backgrounds')}
+            className={`flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-3 rounded-xl text-xs sm:text-sm font-bold transition-colors cursor-pointer ${
+              activeTab === 'backgrounds'
+                ? 'bg-[#0052cc] text-white'
+                : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+            }`}
+          >
+            <Palette className="w-4 h-4" />
+            <span>استوديو الخلفيات (25)</span>
           </button>
         </div>
 
@@ -2039,39 +2051,38 @@ export function AdminDashboard({
                   </div>
                 )}
 
-                {/* Background Pattern Selector */}
+                {/* Background Pattern Studio Shortcut */}
                 <div className="space-y-2.5">
                   <p className="text-xs font-bold text-slate-700 dark:text-slate-300">
-                    نمط الخلفية التقنية للموقع
+                    نمط الخلفية الحالي للموقع
                   </p>
-                  <div className="space-y-2">
-                    {BG_PATTERN_OPTIONS.map((opt) => {
-                      const selected = layoutDraft.bgPattern === opt.id;
-                      return (
-                        <button
-                          key={opt.id}
-                          type="button"
-                          onClick={() =>
-                            setLayoutDraft((prev) => ({
-                              ...prev,
-                              bgPattern: opt.id,
-                            }))
-                          }
-                          className={`w-full text-start p-3 rounded-xl border transition-colors cursor-pointer ${
-                            selected
-                              ? 'border-[#0052cc] bg-blue-50/70 dark:bg-blue-950/40'
-                              : 'border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
-                          }`}
-                        >
-                          <p className="text-sm font-bold text-slate-950 dark:text-white">
-                            {opt.title}
-                          </p>
-                          <p className="text-xs text-slate-500 dark:text-slate-400">
-                            {opt.desc}
-                          </p>
-                        </button>
-                      );
-                    })}
+                  <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 space-y-3">
+                    <div className="space-y-1">
+                      <p className="text-sm font-extrabold text-slate-950 dark:text-white tabular-nums">
+                        {(() => {
+                          const base = getBackgroundPatternById(layoutDraft.bgPattern);
+                          return base
+                            ? `${String(base.number).padStart(2, '0')}. ${base.titleAr}`
+                            : 'مخطط هندسي';
+                        })()}
+                      </p>
+                      <p className="text-xs text-slate-500 dark:text-slate-400">
+                        {(() => {
+                          const ov = getBackgroundPatternById(layoutDraft.bgOverlay);
+                          return ov
+                            ? `مدمج مع طبقة: ${String(ov.number).padStart(2, '0')}. ${ov.titleAr}`
+                            : 'بدون طبقة دمج إضافية · يمكنك الدمج بحرية من استوديو الخلفيات';
+                        })()}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab('backgrounds')}
+                      className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-[#0052cc] dark:text-blue-400 bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800 hover:bg-blue-100 dark:hover:bg-blue-900/60 transition-colors cursor-pointer"
+                    >
+                      <Palette className="w-4 h-4" />
+                      <span>فتح استوديو الـ 25 خلفية وتشكيلها بحرية</span>
+                    </button>
                   </div>
                 </div>
 
@@ -2332,6 +2343,39 @@ export function AdminDashboard({
               )}
             </div>
           </div>
+        )}
+
+        {/* ================================================================
+            TAB 4: 25-PATTERN BACKGROUND STUDIO & FREE MIXER
+            ================================================================ */}
+        {activeTab === 'backgrounds' && (
+          <AdminBackgroundStudio
+            bgPattern={layoutDraft.bgPattern}
+            bgOverlay={layoutDraft.bgOverlay}
+            bgIntensity={layoutDraft.bgIntensity}
+            siteIsDark={isDark}
+            saving={savingLayout}
+            feedback={layoutFeedback}
+            onChange={(nextBg) => {
+              setLayoutFeedback(null);
+              setLayoutDraft((prev) => ({
+                ...prev,
+                bgPattern: nextBg.bgPattern,
+                bgOverlay: nextBg.bgOverlay,
+                bgIntensity: nextBg.bgIntensity,
+              }));
+            }}
+            onSave={() => void handleSaveLayout()}
+            onResetDefault={() => {
+              setLayoutFeedback(null);
+              setLayoutDraft((prev) => ({
+                ...prev,
+                bgPattern: DEFAULT_SITE_LAYOUT.bgPattern,
+                bgOverlay: DEFAULT_SITE_LAYOUT.bgOverlay,
+                bgIntensity: DEFAULT_SITE_LAYOUT.bgIntensity,
+              }));
+            }}
+          />
         )}
       </div>
     </div>

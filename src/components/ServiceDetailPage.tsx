@@ -18,9 +18,11 @@ import type { Locale, UiCopy } from '../i18n/types';
 import { buildWhatsAppUrl } from '../utils/contact';
 import { FaqAccordion } from './FaqAccordion';
 import {
+  InteractiveTiltStage,
+  MagneticWrap,
   PRECISION_EASE,
-  ScrollParallaxFrame,
   ScrollReveal,
+  SpotlightCard,
   StaggerContainer,
   StaggerItem,
 } from './MotionPrimitives';
@@ -142,31 +144,39 @@ export function ServiceDetailPage({
 
               {/* Hero Actions — Full-width stacked on mobile, inline on sm+ */}
               <div className="grid grid-cols-1 sm:flex sm:flex-wrap items-center gap-3 pt-1 sm:pt-2">
-                <button
-                  type="button"
-                  onClick={() => onRequestServiceConsultation(service.title)}
-                  className="w-full sm:w-auto inline-flex items-center justify-center px-6 py-3.5 text-sm sm:text-base font-semibold text-white bg-[#0052cc] hover:bg-[#003d99] rounded-xl sm:rounded-lg transition-all duration-150 hover:-translate-y-0.5 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-slate-950 focus-visible:ring-blue-500"
-                >
-                  {service.ctaButtonLabel}
-                </button>
+                <MagneticWrap className="w-full sm:w-auto">
+                  <button
+                    type="button"
+                    onClick={() => onRequestServiceConsultation(service.title)}
+                    className="cta-sheen w-full sm:w-auto inline-flex items-center justify-center px-6 py-3.5 text-sm sm:text-base font-semibold text-white bg-[#0052cc] hover:bg-[#003d99] rounded-xl sm:rounded-lg shadow-md shadow-blue-600/20 hover:shadow-lg hover:shadow-blue-600/30 transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-slate-950 focus-visible:ring-blue-500"
+                  >
+                    {service.ctaButtonLabel}
+                  </button>
+                </MagneticWrap>
 
-                <a
-                  href={buildWhatsAppUrl(
-                    CONTACT_PHONES[0].international,
-                    service.whatsappPrefill,
-                  )}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 text-sm sm:text-base font-semibold text-white bg-emerald-700 hover:bg-emerald-600 rounded-xl sm:rounded-lg transition-all duration-150 hover:-translate-y-0.5 whitespace-nowrap shrink-0"
-                >
-                  <MessageCircle className="w-4 h-4" aria-hidden="true" />
-                  <span>{copy.serviceDetail.whatsappDirect}</span>
-                </a>
+                <MagneticWrap strength={5} className="w-full sm:w-auto">
+                  <a
+                    href={buildWhatsAppUrl(
+                      CONTACT_PHONES[0].international,
+                      service.whatsappPrefill,
+                    )}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="cta-sheen w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 text-sm sm:text-base font-semibold text-white bg-emerald-700 hover:bg-emerald-600 rounded-xl sm:rounded-lg shadow-sm shadow-emerald-700/20 hover:shadow-md transition-all duration-150 whitespace-nowrap shrink-0"
+                  >
+                    <MessageCircle className="w-4 h-4" aria-hidden="true" />
+                    <span>{copy.serviceDetail.whatsappDirect}</span>
+                  </a>
+                </MagneticWrap>
               </div>
             </motion.div>
 
-            {/* Right/End Visual Media Showcase with subtle scroll parallax */}
-            <ScrollParallaxFrame className="lg:col-span-6">
+            {/* Right/End Visual Media Showcase with 3D tilt + glare + scroll parallax */}
+            <InteractiveTiltStage
+              maxTilt={5.5}
+              parallaxOffset={20}
+              className="lg:col-span-6"
+            >
               <ServiceMediaFrame
                 slug={service.slug}
                 alt={service.pageHeadline}
@@ -174,7 +184,7 @@ export function ServiceDetailPage({
                 caption={showcase.mediaCaption}
                 partnerLabel={service.partnerLabel}
               />
-            </ScrollParallaxFrame>
+            </InteractiveTiltStage>
           </div>
 
           {/* 3-Column Quantified Technical Specs Strip (Hairline Grid, Zero Pills) */}
@@ -618,10 +628,10 @@ export function ServiceDetailPage({
             className="grid grid-cols-1 md:grid-cols-3 gap-6"
           >
             {relatedServices.map((item) => (
-              <StaggerItem
+              <SpotlightCard
                 key={item.slug}
                 as="article"
-                className="group rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden flex flex-col justify-between transition-all duration-200 hover:-translate-y-1 hover:shadow-lg hover:shadow-slate-900/5 dark:hover:shadow-black/30 hover:border-[#0052cc]/60 dark:hover:border-blue-500/60"
+                className="group rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden flex flex-col justify-between hover:border-[#0052cc]/60 dark:hover:border-blue-500/60"
               >
                 <button
                   type="button"
@@ -667,7 +677,7 @@ export function ServiceDetailPage({
                     <ForwardArrow className="w-4 h-4" aria-hidden="true" />
                   </button>
                 </div>
-              </StaggerItem>
+              </SpotlightCard>
             ))}
           </StaggerContainer>
         </div>

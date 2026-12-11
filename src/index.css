@@ -170,112 +170,684 @@
 }
 
 /* ==========================================================================
-   Compu Mob Architectural Blueprint Grid + Subtle Blue Ambient Tech System
-   Pure sRGB HEX/RGBA CSS — 100% compatible with all mobile & desktop browsers
+   Compu Mob Translucent Section Surfaces (lets the 25-style Background Engine
+   shine smoothly across every section while keeping high-contrast rhythm)
    ========================================================================== */
 
 .tech-bg-hero {
-  background-color: #ffffff;
-  background-image:
-    radial-gradient(ellipse 80% 55% at 50% -8%, rgba(0, 82, 204, 0.14) 0%, rgba(14, 165, 233, 0.05) 45%, rgba(255, 255, 255, 0) 75%),
-    radial-gradient(circle at 86% 24%, rgba(56, 189, 248, 0.10) 0%, rgba(255, 255, 255, 0) 42%),
-    radial-gradient(circle at 0 0, rgba(0, 82, 204, 0.22) 1.25px, transparent 1.25px),
-    linear-gradient(to right, rgba(0, 82, 204, 0.07) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(0, 82, 204, 0.07) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 44px 44px, 44px 44px, 44px 44px;
+  background-color: rgba(255, 255, 255, 0.36);
 }
 
 html.dark .tech-bg-hero {
-  background-color: #020617;
-  background-image:
-    radial-gradient(ellipse 80% 58% at 50% -8%, rgba(37, 99, 235, 0.28) 0%, rgba(14, 165, 233, 0.09) 48%, rgba(2, 6, 23, 0) 78%),
-    radial-gradient(circle at 86% 22%, rgba(56, 189, 248, 0.13) 0%, rgba(2, 6, 23, 0) 40%),
-    radial-gradient(circle at 0 0, rgba(96, 165, 250, 0.30) 1.25px, transparent 1.25px),
-    linear-gradient(to right, rgba(96, 165, 250, 0.085) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(96, 165, 250, 0.085) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 44px 44px, 44px 44px, 44px 44px;
+  background-color: rgba(2, 6, 23, 0.34);
 }
 
 .tech-bg-surface {
-  background-color: #ffffff;
-  background-image:
-    radial-gradient(ellipse 62% 46% at 12% 0%, rgba(0, 82, 204, 0.07) 0%, rgba(255, 255, 255, 0) 70%),
-    linear-gradient(to right, rgba(0, 82, 204, 0.048) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(0, 82, 204, 0.048) 1px, transparent 1px);
-  background-size: 100% 100%, 48px 48px, 48px 48px;
+  background-color: rgba(255, 255, 255, 0.56);
 }
 
 html.dark .tech-bg-surface {
-  background-color: #020617;
-  background-image:
-    radial-gradient(ellipse 62% 46% at 12% 0%, rgba(37, 99, 235, 0.15) 0%, rgba(2, 6, 23, 0) 70%),
-    linear-gradient(to right, rgba(96, 165, 250, 0.06) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(96, 165, 250, 0.06) 1px, transparent 1px);
-  background-size: 100% 100%, 48px 48px, 48px 48px;
+  background-color: rgba(2, 6, 23, 0.54);
 }
 
 .tech-bg-band {
-  background-color: #f4f7fc;
-  background-image:
-    radial-gradient(ellipse 72% 55% at 88% 100%, rgba(0, 82, 204, 0.095) 0%, rgba(14, 165, 233, 0.03) 48%, rgba(244, 247, 252, 0) 75%),
-    radial-gradient(circle, rgba(0, 82, 204, 0.16) 1px, transparent 1px),
-    linear-gradient(to right, rgba(0, 82, 204, 0.038) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(0, 82, 204, 0.038) 1px, transparent 1px);
-  background-size: 100% 100%, 28px 28px, 112px 112px, 112px 112px;
+  background-color: rgba(244, 247, 252, 0.62);
 }
 
 html.dark .tech-bg-band {
-  background-color: #0a1224;
-  background-image:
-    radial-gradient(ellipse 72% 55% at 88% 100%, rgba(37, 99, 235, 0.19) 0%, rgba(14, 165, 233, 0.05) 48%, rgba(10, 18, 36, 0) 75%),
-    radial-gradient(circle, rgba(96, 165, 250, 0.21) 1px, transparent 1px),
-    linear-gradient(to right, rgba(96, 165, 250, 0.052) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(96, 165, 250, 0.052) 1px, transparent 1px);
-  background-size: 100% 100%, 28px 28px, 112px 112px, 112px 112px;
+  background-color: rgba(10, 18, 36, 0.62);
 }
 
 .tech-bg-footer {
-  background-color: #020617;
+  background-color: rgba(2, 6, 23, 0.94);
   background-image:
-    radial-gradient(ellipse 70% 48% at 50% 0%, rgba(37, 99, 235, 0.18) 0%, rgba(2, 6, 23, 0) 72%),
-    linear-gradient(to right, rgba(96, 165, 250, 0.055) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(96, 165, 250, 0.055) 1px, transparent 1px);
-  background-size: 100% 100%, 44px 44px, 44px 44px;
+    radial-gradient(ellipse 70% 48% at 50% 0%, rgba(37, 99, 235, 0.16) 0%, rgba(2, 6, 23, 0) 72%);
 }
 
-/* Admin-selectable background pattern: Technical Dots */
-html[data-bg-pattern="dots"] .tech-bg-hero {
+/* ==========================================================================
+   25 Admin-Selectable Compu Mob Background Patterns (Light + Dark + Preview)
+   ========================================================================== */
+
+@keyframes bg-radar-spin {
+  from {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+@keyframes bg-gentle-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(24px, -18px, 0) scale(1.06);
+  }
+}
+
+@keyframes bg-caustics-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-28px, 18px, 0) scale(1.05);
+  }
+}
+
+@keyframes bg-pulse-soft {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+
+/* 01: Dot Grid */
+.bg-pat-dots {
   background-image:
-    radial-gradient(ellipse 80% 55% at 50% -8%, rgba(0, 82, 204, 0.13) 0%, rgba(255, 255, 255, 0) 75%),
-    radial-gradient(circle, rgba(0, 82, 204, 0.22) 1.2px, transparent 1.2px);
+    radial-gradient(ellipse 75% 52% at 50% -6%, rgba(0, 82, 204, 0.12) 0%, transparent 72%),
+    radial-gradient(circle, rgba(0, 82, 204, 0.28) 1.3px, transparent 1.3px);
   background-size: 100% 100%, 24px 24px;
 }
-
-html.dark[data-bg-pattern="dots"] .tech-bg-hero {
+html.dark .bg-pat-dots,
+.bg-preview-dark .bg-pat-dots {
   background-image:
-    radial-gradient(ellipse 80% 55% at 50% -8%, rgba(37, 99, 235, 0.24) 0%, rgba(2, 6, 23, 0) 75%),
-    radial-gradient(circle, rgba(96, 165, 250, 0.26) 1.2px, transparent 1.2px);
-  background-size: 100% 100%, 24px 24px;
+    radial-gradient(ellipse 75% 52% at 50% -6%, rgba(37, 99, 235, 0.24) 0%, transparent 72%),
+    radial-gradient(circle, rgba(96, 165, 250, 0.34) 1.3px, transparent 1.3px);
 }
 
-html[data-bg-pattern="dots"] .tech-bg-surface,
-html[data-bg-pattern="dots"] .tech-bg-band {
-  background-image: radial-gradient(circle, rgba(0, 82, 204, 0.14) 1px, transparent 1px);
-  background-size: 26px 26px;
+/* 02: Blueprint Grid */
+.bg-pat-blueprint {
+  background-image:
+    radial-gradient(ellipse 80% 55% at 50% -8%, rgba(0, 82, 204, 0.14) 0%, rgba(14, 165, 233, 0.04) 48%, transparent 76%),
+    radial-gradient(circle at 0 0, rgba(0, 82, 204, 0.26) 1.3px, transparent 1.3px),
+    linear-gradient(to right, rgba(0, 82, 204, 0.095) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 82, 204, 0.095) 1px, transparent 1px);
+  background-size: 100% 100%, 44px 44px, 44px 44px, 44px 44px;
+}
+html.dark .bg-pat-blueprint,
+.bg-preview-dark .bg-pat-blueprint {
+  background-image:
+    radial-gradient(ellipse 80% 58% at 50% -8%, rgba(37, 99, 235, 0.28) 0%, rgba(14, 165, 233, 0.09) 48%, transparent 78%),
+    radial-gradient(circle at 0 0, rgba(96, 165, 250, 0.35) 1.3px, transparent 1.3px),
+    linear-gradient(to right, rgba(96, 165, 250, 0.12) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(96, 165, 250, 0.12) 1px, transparent 1px);
 }
 
-html.dark[data-bg-pattern="dots"] .tech-bg-surface,
-html.dark[data-bg-pattern="dots"] .tech-bg-band {
-  background-image: radial-gradient(circle, rgba(96, 165, 250, 0.18) 1px, transparent 1px);
-  background-size: 26px 26px;
+/* 03: Subtle Circuit */
+.bg-pat-circuit {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cg fill='none' stroke='%230052cc' stroke-opacity='0.18' stroke-width='1.1'%3E%3Cpath d='M16 16h34l14 14h32M16 80h26l16-16h44l14 14h28M44 144v-28l18-18h36M118 16v34l18 18v44'/%3E%3Ccircle cx='16' cy='16' r='2.5' fill='%230052cc' fill-opacity='0.28'/%3E%3Ccircle cx='96' cy='30' r='2.5' fill='%230052cc' fill-opacity='0.28'/%3E%3Ccircle cx='144' cy='78' r='2.5' fill='%230052cc' fill-opacity='0.28'/%3E%3Ccircle cx='44' cy='144' r='2.5' fill='%230052cc' fill-opacity='0.28'/%3E%3Ccircle cx='136' cy='112' r='2.5' fill='%230052cc' fill-opacity='0.28'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 160px 160px;
+}
+html.dark .bg-pat-circuit,
+.bg-preview-dark .bg-pat-circuit {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cg fill='none' stroke='%2360a5fa' stroke-opacity='0.22' stroke-width='1.1'%3E%3Cpath d='M16 16h34l14 14h32M16 80h26l16-16h44l14 14h28M44 144v-28l18-18h36M118 16v34l18 18v44'/%3E%3Ccircle cx='16' cy='16' r='2.5' fill='%2338bdf8' fill-opacity='0.4'/%3E%3Ccircle cx='96' cy='30' r='2.5' fill='%2338bdf8' fill-opacity='0.4'/%3E%3Ccircle cx='144' cy='78' r='2.5' fill='%2338bdf8' fill-opacity='0.4'/%3E%3Ccircle cx='44' cy='144' r='2.5' fill='%2338bdf8' fill-opacity='0.4'/%3E%3Ccircle cx='136' cy='112' r='2.5' fill='%2338bdf8' fill-opacity='0.4'/%3E%3C/g%3E%3C/svg%3E");
+}
+.bg-pat-circuit-pulse {
+  background: radial-gradient(circle at 85% 18%, rgba(14, 165, 233, 0.14) 0%, transparent 45%);
+  animation: bg-pulse-soft 6s ease-in-out infinite;
 }
 
-/* Admin-selectable background pattern: Clean Minimal */
-html[data-bg-pattern="minimal"] .tech-bg-hero,
-html[data-bg-pattern="minimal"] .tech-bg-surface,
-html[data-bg-pattern="minimal"] .tech-bg-band,
-html[data-bg-pattern="minimal"] .tech-bg-footer {
-  background-image: none;
+/* 04: Hexagon Mesh */
+.bg-pat-hexagon {
+  background-image:
+    radial-gradient(ellipse 75% 50% at 50% 0%, rgba(0, 82, 204, 0.11) 0%, transparent 70%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='97' viewBox='0 0 56 97'%3E%3Cpath fill='none' stroke='%230052cc' stroke-opacity='0.15' stroke-width='1' d='M28 0L56 16.17v32.33L28 64.67 0 48.5V16.17zM28 64.67V97M0 48.5L28 64.67M56 48.5L28 64.67M0 80.83L28 97l28-16.17'/%3E%3C/svg%3E");
+  background-size: 100% 100%, 56px 97px;
+}
+html.dark .bg-pat-hexagon,
+.bg-preview-dark .bg-pat-hexagon {
+  background-image:
+    radial-gradient(ellipse 75% 50% at 50% 0%, rgba(56, 189, 248, 0.16) 0%, transparent 70%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='97' viewBox='0 0 56 97'%3E%3Cpath fill='none' stroke='%2360a5fa' stroke-opacity='0.19' stroke-width='1' d='M28 0L56 16.17v32.33L28 64.67 0 48.5V16.17zM28 64.67V97M0 48.5L28 64.67M56 48.5L28 64.67M0 80.83L28 97l28-16.17'/%3E%3C/svg%3E");
+}
+
+/* 05: Radar Rings */
+.bg-pat-radar-rings {
+  position: absolute;
+  inset: 0;
+  background-image:
+    repeating-radial-gradient(
+      circle at 50% 34%,
+      rgba(0, 82, 204, 0.16) 0px,
+      rgba(0, 82, 204, 0.16) 1px,
+      transparent 1px,
+      transparent 68px
+    ),
+    radial-gradient(circle at 50% 34%, rgba(0, 82, 204, 0.12) 0%, transparent 58%);
+}
+html.dark .bg-pat-radar-rings,
+.bg-preview-dark .bg-pat-radar-rings {
+  background-image:
+    repeating-radial-gradient(
+      circle at 50% 34%,
+      rgba(56, 189, 248, 0.22) 0px,
+      rgba(56, 189, 248, 0.22) 1px,
+      transparent 1px,
+      transparent 68px
+    ),
+    radial-gradient(circle at 50% 34%, rgba(37, 99, 235, 0.22) 0%, transparent 58%);
+}
+.bg-pat-radar-sweep {
+  position: absolute;
+  top: 34%;
+  left: 50%;
+  width: 140vmax;
+  height: 140vmax;
+  background: conic-gradient(
+    from 0deg,
+    rgba(0, 82, 204, 0.18) 0deg,
+    rgba(14, 165, 233, 0.06) 28deg,
+    transparent 64deg,
+    transparent 360deg
+  );
+  animation: bg-radar-spin 18s linear infinite;
+  will-change: transform;
+}
+html.dark .bg-pat-radar-sweep,
+.bg-preview-dark .bg-pat-radar-sweep {
+  background: conic-gradient(
+    from 0deg,
+    rgba(56, 189, 248, 0.24) 0deg,
+    rgba(37, 99, 235, 0.08) 32deg,
+    transparent 68deg,
+    transparent 360deg
+  );
+}
+
+/* 06: Cursor Spotlight */
+.bg-pat-spotlight {
+  background:
+    radial-gradient(
+      520px circle at var(--bg-mx, 52%) var(--bg-my, 35%),
+      rgba(0, 82, 204, 0.22) 0%,
+      rgba(14, 165, 233, 0.10) 36%,
+      transparent 72%
+    ),
+    radial-gradient(
+      220px circle at var(--bg-mx, 52%) var(--bg-my, 35%),
+      rgba(56, 189, 248, 0.16) 0%,
+      transparent 68%
+    );
+}
+html.dark .bg-pat-spotlight,
+.bg-preview-dark .bg-pat-spotlight {
+  background:
+    radial-gradient(
+      540px circle at var(--bg-mx, 52%) var(--bg-my, 35%),
+      rgba(56, 189, 248, 0.28) 0%,
+      rgba(37, 99, 235, 0.14) 38%,
+      transparent 72%
+    ),
+    radial-gradient(
+      220px circle at var(--bg-mx, 52%) var(--bg-my, 35%),
+      rgba(125, 211, 252, 0.2) 0%,
+      transparent 68%
+    );
+}
+.bg-pat-spotlight-preview {
+  --bg-mx: 62%;
+  --bg-my: 44%;
+}
+
+/* 08: Scroll Aurora */
+.bg-pat-aurora-ribbon-a {
+  position: absolute;
+  top: -18%;
+  left: -12%;
+  width: 78%;
+  height: 62%;
+  border-radius: 9999px;
+  filter: blur(56px);
+  background: radial-gradient(
+    ellipse at center,
+    rgba(0, 82, 204, 0.26) 0%,
+    rgba(14, 165, 233, 0.16) 48%,
+    transparent 74%
+  );
+  transform: translate3d(calc(var(--bg-scroll, 0) * 140px), calc(var(--bg-scroll, 0) * 90px), 0);
+  will-change: transform;
+}
+.bg-pat-aurora-ribbon-b {
+  position: absolute;
+  bottom: -16%;
+  right: -10%;
+  width: 74%;
+  height: 58%;
+  border-radius: 9999px;
+  filter: blur(60px);
+  background: radial-gradient(
+    ellipse at center,
+    rgba(245, 158, 11, 0.22) 0%,
+    rgba(14, 165, 233, 0.14) 50%,
+    transparent 74%
+  );
+  transform: translate3d(calc(var(--bg-scroll, 0) * -130px), calc(var(--bg-scroll, 0) * -80px), 0);
+  will-change: transform;
+}
+html.dark .bg-pat-aurora-ribbon-a,
+.bg-preview-dark .bg-pat-aurora-ribbon-a {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(37, 99, 235, 0.36) 0%,
+    rgba(6, 182, 212, 0.22) 50%,
+    transparent 74%
+  );
+}
+html.dark .bg-pat-aurora-ribbon-b,
+.bg-preview-dark .bg-pat-aurora-ribbon-b {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(217, 119, 6, 0.26) 0%,
+    rgba(14, 165, 233, 0.18) 52%,
+    transparent 74%
+  );
+}
+
+/* 09: Layered Parallax */
+.bg-pat-parallax-plane-1,
+.bg-pat-parallax-plane-2,
+.bg-pat-parallax-plane-3 {
+  position: absolute;
+  border-radius: 28px;
+  border: 1px solid rgba(0, 82, 204, 0.16);
+  background: linear-gradient(135deg, rgba(0, 82, 204, 0.09), rgba(14, 165, 233, 0.03));
+  will-change: transform;
+}
+html.dark .bg-pat-parallax-plane-1,
+html.dark .bg-pat-parallax-plane-2,
+html.dark .bg-pat-parallax-plane-3,
+.bg-preview-dark .bg-pat-parallax-plane-1,
+.bg-preview-dark .bg-pat-parallax-plane-2,
+.bg-preview-dark .bg-pat-parallax-plane-3 {
+  border-color: rgba(96, 165, 250, 0.22);
+  background: linear-gradient(135deg, rgba(37, 99, 235, 0.16), rgba(56, 189, 248, 0.04));
+}
+.bg-pat-parallax-plane-1 {
+  width: 38%;
+  height: 44%;
+  top: 6%;
+  left: 6%;
+  transform: translate3d(0, calc(var(--bg-scroll, 0) * -120px), 0) rotate(-6deg);
+}
+.bg-pat-parallax-plane-2 {
+  width: 42%;
+  height: 46%;
+  top: 28%;
+  right: 5%;
+  transform: translate3d(0, calc(var(--bg-scroll, 0) * -210px), 0) rotate(8deg);
+}
+.bg-pat-parallax-plane-3 {
+  width: 32%;
+  height: 36%;
+  bottom: 4%;
+  left: 30%;
+  transform: translate3d(0, calc(var(--bg-scroll, 0) * 110px), 0) rotate(-3deg);
+}
+
+/* 10: Diagonal Light Beams */
+.bg-pat-beams-layer {
+  position: absolute;
+  inset: -30%;
+  background: repeating-linear-gradient(
+    -26deg,
+    transparent 0px,
+    transparent 76px,
+    rgba(0, 82, 204, 0.09) 76px,
+    rgba(14, 165, 233, 0.15) 118px,
+    transparent 168px
+  );
+  transform: translate3d(calc(var(--bg-scroll, 0) * 140px), 0, 0);
+  will-change: transform;
+}
+html.dark .bg-pat-beams-layer,
+.bg-preview-dark .bg-pat-beams-layer {
+  background: repeating-linear-gradient(
+    -26deg,
+    transparent 0px,
+    transparent 76px,
+    rgba(37, 99, 235, 0.14) 76px,
+    rgba(56, 189, 248, 0.22) 118px,
+    transparent 168px
+  );
+}
+
+/* 11: Dahab Horizon (Red Sea Blue -> Warm Sinai Sand) */
+.bg-pat-dahab-horizon {
+  background:
+    radial-gradient(ellipse 85% 50% at 50% 0%, rgba(2, 132, 199, 0.24) 0%, rgba(14, 165, 233, 0.09) 52%, transparent 78%),
+    radial-gradient(ellipse 90% 45% at 50% 100%, rgba(245, 158, 11, 0.22) 0%, rgba(251, 191, 36, 0.08) 54%, transparent 80%),
+    linear-gradient(180deg, rgba(224, 242, 254, 0.55) 0%, rgba(255, 255, 255, 0.1) 52%, rgba(254, 243, 199, 0.52) 100%);
+}
+html.dark .bg-pat-dahab-horizon,
+.bg-preview-dark .bg-pat-dahab-horizon {
+  background:
+    radial-gradient(ellipse 85% 50% at 50% 0%, rgba(14, 165, 233, 0.30) 0%, rgba(3, 105, 161, 0.12) 52%, transparent 78%),
+    radial-gradient(ellipse 90% 45% at 50% 100%, rgba(217, 119, 6, 0.24) 0%, rgba(146, 64, 14, 0.09) 54%, transparent 80%),
+    linear-gradient(180deg, rgba(8, 47, 73, 0.52) 0%, rgba(2, 6, 23, 0.2) 54%, rgba(69, 26, 3, 0.32) 100%);
+}
+
+/* 12: Sinai Topographic Contour Lines */
+.bg-pat-topographic {
+  background-image:
+    radial-gradient(ellipse 75% 45% at 85% 15%, rgba(217, 119, 6, 0.10) 0%, transparent 65%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 240 240'%3E%3Cg fill='none' stroke='%230052cc' stroke-opacity='0.17' stroke-width='1.15'%3E%3Cpath d='M0 40c40-22 80 18 120 0s80-22 120 0M0 95c48-28 92 24 136-4s64-24 104 4M0 155c38-18 82 26 128 2s74-26 112-2M0 212c44-24 96 16 142-6s60-18 98 6'/%3E%3Cellipse cx='70' cy='70' rx='36' ry='18' stroke-opacity='0.14'/%3E%3Cellipse cx='185' cy='180' rx='42' ry='20' stroke-opacity='0.14'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 100% 100%, 240px 240px;
+}
+html.dark .bg-pat-topographic,
+.bg-preview-dark .bg-pat-topographic {
+  background-image:
+    radial-gradient(ellipse 75% 45% at 85% 15%, rgba(245, 158, 11, 0.14) 0%, transparent 65%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 240 240'%3E%3Cg fill='none' stroke='%2360a5fa' stroke-opacity='0.22' stroke-width='1.15'%3E%3Cpath d='M0 40c40-22 80 18 120 0s80-22 120 0M0 95c48-28 92 24 136-4s64-24 104 4M0 155c38-18 82 26 128 2s74-26 112-2M0 212c44-24 96 16 142-6s60-18 98 6'/%3E%3Cellipse cx='70' cy='70' rx='36' ry='18' stroke-opacity='0.18'/%3E%3Cellipse cx='185' cy='180' rx='42' ry='20' stroke-opacity='0.18'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* 13: Soft Sea Caustics */
+.bg-pat-caustics-a,
+.bg-pat-caustics-b {
+  position: absolute;
+  inset: -12%;
+  will-change: transform;
+}
+.bg-pat-caustics-a {
+  background-image:
+    radial-gradient(ellipse 46% 32% at 22% 28%, rgba(14, 165, 233, 0.22) 0%, transparent 68%),
+    radial-gradient(ellipse 50% 34% at 76% 68%, rgba(2, 132, 199, 0.18) 0%, transparent 70%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200' viewBox='0 0 200 200'%3E%3Cg fill='none' stroke='%230ea5e9' stroke-opacity='0.2' stroke-width='1.6'%3E%3Cpath d='M0 50Q50 10 100 50T200 50M0 115Q50 75 100 115T200 115M0 175Q50 135 100 175T200 175'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 100% 100%, 100% 100%, 200px 200px;
+  animation: bg-caustics-drift 14s ease-in-out infinite;
+}
+.bg-pat-caustics-b {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cg fill='none' stroke='%2338bdf8' stroke-opacity='0.16' stroke-width='1.2'%3E%3Cpath d='M0 30Q55 80 110 30T220 30M0 140Q55 190 110 140T220 140'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 220px 220px;
+  animation: bg-gentle-float 18s ease-in-out infinite;
+}
+
+/* 14: Warm Sunset Glow */
+.bg-pat-sunset-glow {
+  background:
+    radial-gradient(ellipse 90% 52% at 50% -10%, rgba(245, 158, 11, 0.28) 0%, rgba(239, 68, 68, 0.14) 42%, transparent 76%),
+    radial-gradient(circle at 82% 18%, rgba(251, 191, 36, 0.2) 0%, transparent 45%);
+}
+html.dark .bg-pat-sunset-glow,
+.bg-preview-dark .bg-pat-sunset-glow {
+  background:
+    radial-gradient(ellipse 90% 54% at 50% -10%, rgba(217, 119, 6, 0.34) 0%, rgba(185, 28, 28, 0.18) 44%, transparent 76%),
+    radial-gradient(circle at 82% 18%, rgba(245, 158, 11, 0.22) 0%, transparent 45%);
+}
+
+/* 15: Warm Sandstone Texture */
+.bg-pat-sandstone {
+  background-color: rgba(250, 245, 236, 0.55);
+  background-image:
+    radial-gradient(ellipse 80% 50% at 20% 0%, rgba(217, 119, 6, 0.12) 0%, transparent 70%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.09'/%3E%3C/svg%3E");
+}
+html.dark .bg-pat-sandstone,
+.bg-preview-dark .bg-pat-sandstone {
+  background-color: rgba(28, 25, 23, 0.45);
+  background-image:
+    radial-gradient(ellipse 80% 50% at 20% 0%, rgba(217, 119, 6, 0.16) 0%, transparent 70%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.14'/%3E%3C/svg%3E");
+}
+
+/* 16: Soft Mesh Gradient */
+.bg-pat-mesh-a,
+.bg-pat-mesh-b,
+.bg-pat-mesh-c {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(64px);
+  will-change: transform;
+}
+.bg-pat-mesh-a {
+  width: 52%;
+  height: 52%;
+  top: -12%;
+  left: -8%;
+  background: rgba(0, 82, 204, 0.22);
+  animation: bg-gentle-float 16s ease-in-out infinite;
+}
+.bg-pat-mesh-b {
+  width: 48%;
+  height: 48%;
+  top: 22%;
+  right: -10%;
+  background: rgba(14, 165, 233, 0.2);
+  animation: bg-caustics-drift 20s ease-in-out infinite;
+}
+.bg-pat-mesh-c {
+  width: 44%;
+  height: 44%;
+  bottom: -14%;
+  left: 28%;
+  background: rgba(245, 158, 11, 0.16);
+  animation: bg-gentle-float 22s ease-in-out infinite reverse;
+}
+html.dark .bg-pat-mesh-a,
+.bg-preview-dark .bg-pat-mesh-a {
+  background: rgba(37, 99, 235, 0.32);
+}
+html.dark .bg-pat-mesh-b,
+.bg-preview-dark .bg-pat-mesh-b {
+  background: rgba(6, 182, 212, 0.26);
+}
+html.dark .bg-pat-mesh-c,
+.bg-preview-dark .bg-pat-mesh-c {
+  background: rgba(217, 119, 6, 0.2);
+}
+
+/* 17: Frosted Glass Layers */
+.bg-pat-frosted-glass {
+  background:
+    linear-gradient(
+      125deg,
+      rgba(255, 255, 255, 0.65) 0%,
+      rgba(226, 232, 240, 0.28) 28%,
+      rgba(0, 82, 204, 0.08) 28.4%,
+      rgba(255, 255, 255, 0.3) 56%,
+      rgba(14, 165, 233, 0.09) 56.4%,
+      rgba(241, 245, 249, 0.45) 100%
+    ),
+    radial-gradient(circle at 20% 20%, rgba(0, 82, 204, 0.12) 0%, transparent 50%),
+    radial-gradient(circle at 80% 80%, rgba(14, 165, 233, 0.12) 0%, transparent 50%);
+}
+html.dark .bg-pat-frosted-glass,
+.bg-preview-dark .bg-pat-frosted-glass {
+  background:
+    linear-gradient(
+      125deg,
+      rgba(30, 41, 59, 0.55) 0%,
+      rgba(15, 23, 42, 0.35) 28%,
+      rgba(96, 165, 250, 0.14) 28.4%,
+      rgba(15, 23, 42, 0.25) 56%,
+      rgba(56, 189, 248, 0.15) 56.4%,
+      rgba(30, 41, 59, 0.45) 100%
+    ),
+    radial-gradient(circle at 20% 20%, rgba(37, 99, 235, 0.2) 0%, transparent 50%),
+    radial-gradient(circle at 80% 80%, rgba(14, 165, 233, 0.18) 0%, transparent 50%);
+}
+
+/* 18: Micro Film Grain */
+.bg-pat-film-grain {
+  background-image:
+    radial-gradient(ellipse 75% 60% at 50% 40%, transparent 55%, rgba(15, 23, 42, 0.08) 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.15' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23g)' opacity='0.12'/%3E%3C/svg%3E");
+}
+html.dark .bg-pat-film-grain,
+.bg-preview-dark .bg-pat-film-grain {
+  background-image:
+    radial-gradient(ellipse 75% 60% at 50% 40%, transparent 55%, rgba(0, 0, 0, 0.32) 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.15' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23g)' opacity='0.18'/%3E%3C/svg%3E");
+}
+
+/* 20: Monochrome Depth */
+.bg-pat-monochrome-depth {
+  background:
+    radial-gradient(ellipse 70% 46% at 50% 0%, rgba(100, 116, 139, 0.12) 0%, transparent 72%),
+    linear-gradient(180deg, rgba(248, 250, 252, 0.7) 0%, rgba(241, 245, 249, 0.5) 100%);
+}
+html.dark .bg-pat-monochrome-depth,
+.bg-preview-dark .bg-pat-monochrome-depth {
+  background:
+    radial-gradient(ellipse 70% 46% at 50% 0%, rgba(148, 163, 184, 0.14) 0%, transparent 72%),
+    linear-gradient(180deg, rgba(15, 23, 42, 0.7) 0%, rgba(2, 6, 23, 0.85) 100%);
+}
+
+/* 21: Optical Lens Flare */
+.bg-pat-lens-primary {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 76% 22%, rgba(56, 189, 248, 0.28) 0%, rgba(0, 82, 204, 0.12) 22%, transparent 52%),
+    radial-gradient(circle at 26% 74%, rgba(0, 82, 204, 0.14) 0%, transparent 40%);
+}
+.bg-pat-lens-ring-a,
+.bg-pat-lens-ring-b {
+  position: absolute;
+  border-radius: 9999px;
+  border: 1.5px solid rgba(56, 189, 248, 0.32);
+  box-shadow: 0 0 28px rgba(14, 165, 233, 0.14) inset;
+}
+.bg-pat-lens-ring-a {
+  width: 240px;
+  height: 240px;
+  top: 10%;
+  right: 12%;
+  animation: bg-pulse-soft 8s ease-in-out infinite;
+}
+.bg-pat-lens-ring-b {
+  width: 120px;
+  height: 120px;
+  top: 44%;
+  left: 22%;
+  border-color: rgba(0, 82, 204, 0.24);
+  animation: bg-gentle-float 15s ease-in-out infinite;
+}
+
+/* 22: Signal Waves */
+.bg-pat-signal-waves {
+  background-image:
+    radial-gradient(ellipse 70% 45% at 50% 0%, rgba(0, 82, 204, 0.12) 0%, transparent 70%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='280' height='120' viewBox='0 0 280 120'%3E%3Cg fill='none' stroke='%230052cc' stroke-opacity='0.18' stroke-width='1.2'%3E%3Cpath d='M0 30c46-24 94 24 140 0s94 24 140 0M0 60c46-24 94 24 140 0s94 24 140 0M0 90c46-24 94 24 140 0s94 24 140 0'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 100% 100%, 280px 120px;
+}
+html.dark .bg-pat-signal-waves,
+.bg-preview-dark .bg-pat-signal-waves {
+  background-image:
+    radial-gradient(ellipse 70% 45% at 50% 0%, rgba(56, 189, 248, 0.18) 0%, transparent 70%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='280' height='120' viewBox='0 0 280 120'%3E%3Cg fill='none' stroke='%2338bdf8' stroke-opacity='0.24' stroke-width='1.2'%3E%3Cpath d='M0 30c46-24 94 24 140 0s94 24 140 0M0 60c46-24 94 24 140 0s94 24 140 0M0 90c46-24 94 24 140 0s94 24 140 0'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* 23: 3D Perspective Grid */
+.bg-pat-perspective-wrap {
+  perspective: 520px;
+  background: radial-gradient(ellipse 80% 42% at 50% 34%, rgba(0, 82, 204, 0.16) 0%, transparent 72%);
+}
+html.dark .bg-pat-perspective-wrap,
+.bg-preview-dark .bg-pat-perspective-wrap {
+  background: radial-gradient(ellipse 80% 42% at 50% 34%, rgba(56, 189, 248, 0.24) 0%, transparent 72%);
+}
+.bg-pat-perspective-floor {
+  position: absolute;
+  left: -35%;
+  right: -35%;
+  top: 28%;
+  bottom: -45%;
+  transform: rotateX(64deg);
+  transform-origin: 50% 0%;
+  background-image:
+    linear-gradient(to right, rgba(0, 82, 204, 0.22) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 82, 204, 0.22) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.9) 24%, rgba(0, 0, 0, 0.9) 85%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.9) 24%, rgba(0, 0, 0, 0.9) 85%, transparent 100%);
+}
+html.dark .bg-pat-perspective-floor,
+.bg-preview-dark .bg-pat-perspective-floor {
+  background-image:
+    linear-gradient(to right, rgba(56, 189, 248, 0.28) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(56, 189, 248, 0.28) 1px, transparent 1px);
+}
+
+/* 24: Soft Tech Matrix */
+.bg-pat-matrix-base {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(circle, rgba(0, 82, 204, 0.2) 1.25px, transparent 1.25px);
+  background-size: 20px 20px;
+}
+html.dark .bg-pat-matrix-base,
+.bg-preview-dark .bg-pat-matrix-base {
+  background-image: radial-gradient(circle, rgba(56, 189, 248, 0.24) 1.25px, transparent 1.25px);
+}
+.bg-pat-matrix-twinkle-a {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(circle, rgba(14, 165, 233, 0.55) 2px, transparent 2px);
+  background-size: 60px 60px;
+  background-position: 10px 10px;
+  animation: bg-pulse-soft 4.2s ease-in-out infinite;
+}
+.bg-pat-matrix-twinkle-b {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(circle, rgba(0, 82, 204, 0.48) 1.8px, transparent 1.8px);
+  background-size: 80px 80px;
+  background-position: 40px 30px;
+  animation: bg-pulse-soft 5.8s ease-in-out infinite reverse;
+}
+
+/* 25: Brushed Titanium */
+.bg-pat-titanium-grain {
+  background-image:
+    repeating-linear-gradient(
+      90deg,
+      rgba(15, 23, 42, 0.03) 0px,
+      rgba(15, 23, 42, 0.03) 1px,
+      transparent 1px,
+      transparent 4px
+    ),
+    linear-gradient(135deg, rgba(226, 232, 240, 0.72) 0%, rgba(248, 250, 252, 0.5) 48%, rgba(203, 213, 225, 0.7) 100%);
+}
+html.dark .bg-pat-titanium-grain,
+.bg-preview-dark .bg-pat-titanium-grain {
+  background-image:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.035) 0px,
+      rgba(255, 255, 255, 0.035) 1px,
+      transparent 1px,
+      transparent 4px
+    ),
+    linear-gradient(135deg, rgba(15, 23, 42, 0.85) 0%, rgba(30, 41, 59, 0.65) 48%, rgba(2, 6, 23, 0.9) 100%);
+}
+.bg-pat-titanium-sheen {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    540px ellipse at var(--bg-mx, 58%) var(--bg-my, 38%),
+    rgba(255, 255, 255, 0.45) 0%,
+    rgba(148, 163, 184, 0.14) 38%,
+    transparent 70%
+  );
+}
+html.dark .bg-pat-titanium-sheen,
+.bg-preview-dark .bg-pat-titanium-sheen {
+  background: radial-gradient(
+    540px ellipse at var(--bg-mx, 58%) var(--bg-my, 38%),
+    rgba(148, 163, 184, 0.24) 0%,
+    rgba(56, 189, 248, 0.08) 38%,
+    transparent 70%
+  );
+}
+.bg-pat-titanium-sheen-preview {
+  --bg-mx: 66%;
+  --bg-my: 38%;
 }
 
 /* Admin-selectable brand accent color overrides (pure HEX) */

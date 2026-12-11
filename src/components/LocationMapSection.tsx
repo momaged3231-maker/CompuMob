@@ -139,7 +139,7 @@ export function LocationMapSection({ locale, copy }: LocationMapSectionProps) {
                   href={COMPUMOB_MAPS_PROFILE.mapsPlaceUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-lg text-sm font-semibold text-white bg-[#0052cc] hover:bg-[#003d99] transition-colors whitespace-nowrap"
+                  className="cta-sheen flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-lg text-sm font-semibold text-white bg-[#0052cc] hover:bg-[#003d99] shadow-sm shadow-blue-600/20 hover:shadow-md hover:-translate-y-0.5 active:scale-[0.97] transition-all duration-150 whitespace-nowrap"
                 >
                   <ExternalLink className="w-4 h-4 shrink-0" aria-hidden="true" />
                   <span>{copy.mapSection.openInGoogleMaps}</span>
@@ -152,7 +152,7 @@ export function LocationMapSection({ locale, copy }: LocationMapSectionProps) {
                   )}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-lg text-sm font-semibold bg-emerald-700 hover:bg-emerald-800 text-white transition-colors whitespace-nowrap"
+                  className="cta-sheen flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-lg text-sm font-semibold bg-emerald-700 hover:bg-emerald-800 text-white shadow-sm shadow-emerald-700/15 hover:shadow-md hover:-translate-y-0.5 active:scale-[0.97] transition-all duration-150 whitespace-nowrap"
                 >
                   <MessageCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
                   <span>{copy.contactSection.whatsappBtn}</span>

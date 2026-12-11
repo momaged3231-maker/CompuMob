@@ -130,6 +130,17 @@ service cloud.firestore {
         && data.updatedAt is timestamp;
     }
 
+    function isValidBgPatternName(val) {
+      return val in [
+        'dots', 'blueprint', 'circuit', 'hexagon', 'radar',
+        'spotlight', 'constellation', 'aurora', 'parallax', 'beams',
+        'dahab-horizon', 'topographic', 'sea-caustics', 'sunset-glow', 'sandstone',
+        'mesh-gradient', 'frosted-glass', 'film-grain', 'minimal-arcs', 'monochrome-depth',
+        'lens-flare', 'signal-waves', 'perspective-grid', 'tech-matrix', 'brushed-titanium',
+        'minimal'
+      ];
+    }
+
     function isValidSiteLayout(data) {
       return data.keys().hasAll([
           'sectionOrder', 'hiddenSections', 'bgPattern', 'accentColor',
@@ -137,9 +148,9 @@ service cloud.firestore {
           'heroSubtitleOverride', 'updatedByUid', 'updatedAt'
         ])
         && data.keys().hasOnly([
-          'sectionOrder', 'hiddenSections', 'bgPattern', 'accentColor',
-          'portfolioDisplayMode', 'announcementText', 'heroHeadlineOverride',
-          'heroSubtitleOverride', 'updatedByUid', 'updatedAt'
+          'sectionOrder', 'hiddenSections', 'bgPattern', 'bgOverlay', 'bgIntensity',
+          'accentColor', 'portfolioDisplayMode', 'announcementText',
+          'heroHeadlineOverride', 'heroSubtitleOverride', 'updatedByUid', 'updatedAt'
         ])
         && data.sectionOrder is list && data.sectionOrder.size() >= 1 && data.sectionOrder.size() <= 12
         && data.sectionOrder.hasOnly([
@@ -151,7 +162,9 @@ service cloud.firestore {
           'hero', 'services', 'whyProcess', 'sectors', 'portfolio',
           'articles', 'reviews', 'location', 'faq', 'contact'
         ])
-        && data.bgPattern in ['blueprint', 'dots', 'minimal']
+        && isValidBgPatternName(data.bgPattern)
+        && (!('bgOverlay' in data) || (data.bgOverlay == 'none' || isValidBgPatternName(data.bgOverlay)))
+        && (!('bgIntensity' in data) || data.bgIntensity in ['subtle', 'balanced', 'vivid'])
         && data.accentColor in ['#0052cc', '#0f766e', '#1d4ed8', '#b91c1c']
         && data.portfolioDisplayMode in ['combined', 'customOnly']
         && data.announcementText is string && data.announcementText.size() <= 240
@@ -250,9 +263,9 @@ service cloud.firestore {
         && incoming().updatedByUid == request.auth.uid
         && incoming().updatedAt == request.time
         && incoming().diff(existing()).affectedKeys().hasOnly([
-          'sectionOrder', 'hiddenSections', 'bgPattern', 'accentColor',
-          'portfolioDisplayMode', 'announcementText', 'heroHeadlineOverride',
-          'heroSubtitleOverride', 'updatedByUid', 'updatedAt'
+          'sectionOrder', 'hiddenSections', 'bgPattern', 'bgOverlay', 'bgIntensity',
+          'accentColor', 'portfolioDisplayMode', 'announcementText',
+          'heroHeadlineOverride', 'heroSubtitleOverride', 'updatedByUid', 'updatedAt'
         ])
         && isAdmin();
       allow delete: if false;

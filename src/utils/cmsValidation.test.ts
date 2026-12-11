@@ -117,13 +117,17 @@ test('sanitizeSiteLayoutConfig fills missing sections and rejects invalid enums'
   const clean = sanitizeSiteLayoutConfig({
     sectionOrder: ['portfolio', 'hero'],
     hiddenSections: ['hero', 'faq'],
-    bgPattern: 'dots',
+    bgPattern: 'topographic',
+    bgOverlay: 'aurora',
+    bgIntensity: 'vivid',
     accentColor: '#0f766e',
   });
   assert.equal(clean.sectionOrder.length, ALL_HOME_SECTIONS.length);
   assert.equal(clean.sectionOrder[0], 'portfolio');
   assert.deepEqual(clean.hiddenSections, ['faq']);
-  assert.equal(clean.bgPattern, 'dots');
+  assert.equal(clean.bgPattern, 'topographic');
+  assert.equal(clean.bgOverlay, 'aurora');
+  assert.equal(clean.bgIntensity, 'vivid');
   assert.equal(clean.accentColor, '#0f766e');
   assert.equal(clean.portfolioDisplayMode, DEFAULT_SITE_LAYOUT.portfolioDisplayMode);
   assert.deepEqual(DEFAULT_SITE_LAYOUT.hiddenSections, [
@@ -131,6 +135,16 @@ test('sanitizeSiteLayoutConfig fills missing sections and rejects invalid enums'
     'sectors',
     'faq',
   ]);
+
+  // Deduplicates identical overlay and falls back cleanly on unknown values
+  const deduped = sanitizeSiteLayoutConfig({
+    bgPattern: 'radar',
+    bgOverlay: 'radar',
+    bgIntensity: 'invalid-level' as never,
+  });
+  assert.equal(deduped.bgPattern, 'radar');
+  assert.equal(deduped.bgOverlay, 'none');
+  assert.equal(deduped.bgIntensity, 'balanced');
 });
 
 test('mergePortfolioProjects handles combined and customOnly modes cleanly', () => {
