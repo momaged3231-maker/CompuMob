@@ -38,6 +38,7 @@ import {
   StaggerContainer,
   StaggerItem,
 } from './MotionPrimitives';
+import { OptimizedImage } from './OptimizedImage';
 
 interface ProjectsPageProps {
   locale: Locale;
@@ -232,17 +233,19 @@ export function ProjectsPage({
                   className="group relative block w-full h-full min-h-[280px] sm:min-h-[340px] lg:min-h-[380px] rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-900 text-start cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
                 >
                   {!brokenUrls[featuredProject.photos[0].src] ? (
-                    <img
+                    <OptimizedImage
                       src={featuredProject.photos[0].src}
                       alt={featuredProject.photos[0].alt}
-                      referrerPolicy="no-referrer"
-                      onError={() =>
+                      priority
+                      sizes="(max-width: 1024px) 94vw, 600px"
+                      wrapperClassName="absolute inset-0"
+                      onFatalError={() =>
                         setBrokenUrls((prev) => ({
                           ...prev,
                           [featuredProject.photos[0].src]: true,
                         }))
                       }
-                      className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      className="w-full h-full object-cover group-hover:scale-105"
                     />
                   ) : (
                     <div className="w-full h-full bg-gradient-to-br from-slate-800 to-slate-950 flex items-center justify-center p-8 text-slate-300 font-semibold">
@@ -406,18 +409,21 @@ export function ProjectsPage({
                       }`}
                     >
                       {!brokenUrls[cover.src] ? (
-                        <img
+                        <OptimizedImage
                           src={cover.src}
                           alt={cover.alt}
-                          loading="lazy"
-                          referrerPolicy="no-referrer"
-                          onError={() =>
+                          sizes={
+                            isHeroBento
+                              ? '(max-width: 768px) 94vw, 760px'
+                              : '(max-width: 768px) 94vw, (max-width: 1024px) 46vw, 390px'
+                          }
+                          onFatalError={() =>
                             setBrokenUrls((prev) => ({
                               ...prev,
                               [cover.src]: true,
                             }))
                           }
-                          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                          className="w-full h-full object-cover group-hover:scale-105"
                         />
                       ) : (
                         <div className="w-full h-full bg-gradient-to-br from-slate-800 to-slate-950 flex items-center justify-center p-6 text-slate-300 text-sm font-semibold">
@@ -544,11 +550,12 @@ export function ProjectsPage({
               <div className="p-5 sm:p-6 space-y-6">
                 <div className="space-y-3">
                   <div className="relative aspect-[16/9] w-full rounded-xl overflow-hidden bg-slate-950 border border-slate-200 dark:border-slate-800">
-                    <img
+                    <OptimizedImage
                       key={selectedProject.photos[activePhotoIndex].src}
                       src={selectedProject.photos[activePhotoIndex].src}
                       alt={selectedProject.photos[activePhotoIndex].alt}
-                      referrerPolicy="no-referrer"
+                      priority
+                      sizes="(max-width: 1024px) 94vw, 960px"
                       className="w-full h-full object-cover"
                     />
                     <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/45 to-transparent p-4 sm:p-5 flex items-end justify-between gap-4">
@@ -619,10 +626,10 @@ export function ProjectsPage({
                               : 'border-transparent opacity-60 hover:opacity-100'
                           }`}
                         >
-                          <img
+                          <OptimizedImage
                             src={photo.src}
                             alt={photo.alt}
-                            referrerPolicy="no-referrer"
+                            sizes="120px"
                             className="w-full h-full object-cover"
                           />
                         </button>

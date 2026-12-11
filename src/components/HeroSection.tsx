@@ -8,6 +8,7 @@ import {
   MagneticWrap,
   PRECISION_EASE,
 } from './MotionPrimitives';
+import { OptimizedImage } from './OptimizedImage';
 
 interface HeroSectionProps {
   isDark: boolean;
@@ -153,16 +154,14 @@ export function HeroSection({
           >
             <InteractiveTiltStage maxTilt={6.5} parallaxOffset={24}>
               <div className="relative aspect-[4/3] rounded-2xl overflow-hidden bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-xl shadow-slate-900/10 dark:shadow-black/45">
-                <img
+                <OptimizedImage
                   src="/src/assets/images/hero_tiandy_dahab_1797013528406.webp"
                   alt="Tiandy ColorMaker CCTV cameras installed by Compu Mob in Dahab, South Sinai"
                   width={800}
                   height={598}
-                  loading="eager"
-                  decoding="async"
-                  fetchPriority="high"
-                  referrerPolicy="no-referrer"
-                  className="w-full h-full object-cover object-center transition-transform duration-500 ease-out group-hover/tilt:scale-[1.03]"
+                  priority
+                  sizes="(max-width: 1024px) 94vw, 560px"
+                  className="w-full h-full object-cover object-center group-hover/tilt:scale-[1.03]"
                 />
               </div>
             </InteractiveTiltStage>

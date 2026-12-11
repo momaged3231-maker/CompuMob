@@ -17,6 +17,7 @@ import {
   StaggerContainer,
   StaggerItem,
 } from './MotionPrimitives';
+import { OptimizedImage } from './OptimizedImage';
 
 interface ArticlesSectionProps {
   locale: Locale;
@@ -147,11 +148,11 @@ export function ArticlesSection({ locale, articles }: ArticlesSectionProps) {
                   onClick={() => setSelectedArticle(article)}
                   className="relative aspect-[16/10] w-full overflow-hidden bg-slate-900 cursor-pointer"
                 >
-                  <img
+                  <OptimizedImage
                     src={article.coverImage}
                     alt={article.title}
-                    loading="lazy"
-                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    sizes="(max-width: 768px) 94vw, 390px"
+                    className="w-full h-full object-cover group-hover:scale-105"
                   />
                 </button>
               )}
@@ -244,9 +245,11 @@ export function ArticlesSection({ locale, articles }: ArticlesSectionProps) {
               <div className="p-5 sm:p-6 space-y-5">
                 {selectedArticle.coverImage && (
                   <div className="aspect-[16/9] rounded-xl overflow-hidden bg-slate-900 border border-slate-200 dark:border-slate-800">
-                    <img
+                    <OptimizedImage
                       src={selectedArticle.coverImage}
                       alt={selectedArticle.title}
+                      priority
+                      sizes="(max-width: 768px) 94vw, 720px"
                       className="w-full h-full object-cover"
                     />
                   </div>

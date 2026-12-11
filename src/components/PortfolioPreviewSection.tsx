@@ -13,6 +13,7 @@ import {
   SpotlightCard,
   StaggerContainer,
 } from './MotionPrimitives';
+import { OptimizedImage } from './OptimizedImage';
 
 interface PortfolioPreviewSectionProps {
   locale: Locale;
@@ -87,23 +88,14 @@ export function PortfolioPreviewSection({
                 aria-label={`${ui.viewProjectBtn}: ${project.title}`}
                 className="relative aspect-[16/10] w-full overflow-hidden bg-slate-900 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500"
               >
-                <img
+                <OptimizedImage
                   src={project.photos[0].src}
                   alt={project.photos[0].alt}
                   width={800}
                   height={500}
-                  loading="lazy"
-                  decoding="async"
-                  referrerPolicy="no-referrer"
-                  onError={(e) => {
-                    const img = e.currentTarget;
-                    if (!img.dataset.fallbackApplied) {
-                      img.dataset.fallbackApplied = 'true';
-                      img.src =
-                        '/src/assets/images/service_cctv_tiandy_1796776968492.webp';
-                    }
-                  }}
-                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  sizes="(max-width: 768px) 92vw, 390px"
+                  fallbackSrc="/src/assets/images/service_cctv_tiandy_1796776968492.webp"
+                  className="w-full h-full object-cover group-hover:scale-105"
                 />
               </button>
 

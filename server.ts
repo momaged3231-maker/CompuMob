@@ -112,8 +112,49 @@ async function startServer() {
     express.static(UPLOADS_DIR, {
       maxAge: '30d',
       fallthrough: false,
+      setHeaders(res) {
+        res.setHeader(
+          'Cache-Control',
+          'public, max-age=2592000, stale-while-revalidate=86400',
+        );
+      },
     }),
   );
+
+  // Serve versioned camera, service, and brand images with immutable long-term caching
+  const imagesDir = path.resolve(
+    __dirname,
+    IS_PROD ? 'dist/src/assets/images' : 'src/assets/images',
+  );
+  if (fs.existsSync(imagesDir)) {
+    app.use(
+      '/src/assets/images',
+      express.static(imagesDir, {
+        immutable: true,
+        maxAge: '365d',
+        setHeaders(res) {
+          res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+        },
+      }),
+    );
+  }
+
+  const brandAssetsDir = path.resolve(
+    __dirname,
+    IS_PROD ? 'dist/assets/aistudio' : 'public/assets/aistudio',
+  );
+  if (fs.existsSync(brandAssetsDir)) {
+    app.use(
+      '/assets/aistudio',
+      express.static(brandAssetsDir, {
+        immutable: true,
+        maxAge: '365d',
+        setHeaders(res) {
+          res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+        },
+      }),
+    );
+  }
 
   // Authenticated Admin Image Upload endpoint (stores files on disk instead of bloating Firestore)
   app.post(
@@ -175,8 +216,13 @@ async function startServer() {
       express.static(distDir, {
         maxAge: '30d',
         setHeaders(res, filePath) {
-          if (filePath.endsWith('.html')) {
+          if (filePath.endsWith('.html') || filePath.endsWith('sw.js')) {
             res.setHeader('Cache-Control', 'no-cache');
+          } else if (
+            filePath.includes(`${path.sep}assets${path.sep}`) ||
+            filePath.includes(`${path.sep}src${path.sep}assets${path.sep}`)
+          ) {
+            res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
           }
         },
       }),

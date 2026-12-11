@@ -1,13 +1,14 @@
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import type { ServiceItem } from '../data/services';
 import type { Locale, UiCopy } from '../i18n/types';
+import { prefetchImage } from '../utils/imageOptimization';
 import {
   AnimatedHairline,
   ScrollReveal,
   SpotlightCard,
   StaggerContainer,
 } from './MotionPrimitives';
-import { ServiceMediaFrame } from './ServiceMediaFrame';
+import { getServiceImageSrc, ServiceMediaFrame } from './ServiceMediaFrame';
 
 interface ServicesGridProps {
   locale: Locale;
@@ -95,6 +96,8 @@ export function ServicesGrid({
                   <button
                     type="button"
                     onClick={() => onSelectService(service.slug)}
+                    onMouseEnter={() => prefetchImage(getServiceImageSrc(service.slug))}
+                    onFocus={() => prefetchImage(getServiceImageSrc(service.slug))}
                     aria-label={service.title}
                     className="block w-full text-start cursor-pointer focus-visible:outline-none"
                   >

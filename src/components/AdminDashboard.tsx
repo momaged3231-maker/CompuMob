@@ -1076,6 +1076,8 @@ export function AdminDashboard({
                           <img
                             src={proj.photos[0].src}
                             alt={proj.title}
+                            loading="lazy"
+                            decoding="async"
                             className="w-20 h-20 rounded-xl object-cover shrink-0 bg-slate-100 dark:bg-slate-800"
                           />
                         ) : (
@@ -1243,6 +1245,8 @@ export function AdminDashboard({
                           <img
                             src={photo.src}
                             alt={photo.alt}
+                            loading="lazy"
+                            decoding="async"
                             className="w-full h-full object-cover"
                           />
                           <div className="absolute top-2 end-2 flex items-center gap-1">
@@ -1618,6 +1622,8 @@ export function AdminDashboard({
                           <img
                             src={art.coverImage}
                             alt={art.title}
+                            loading="lazy"
+                            decoding="async"
                             className="w-16 h-16 rounded-xl object-cover shrink-0"
                           />
                         )}
@@ -1747,6 +1753,8 @@ export function AdminDashboard({
                     <img
                       src={articleForm.coverImage}
                       alt="غلاف الموضوع"
+                      loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-cover"
                     />
                     <button

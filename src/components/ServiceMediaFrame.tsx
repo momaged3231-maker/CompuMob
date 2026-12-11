@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { ShieldCheck } from 'lucide-react';
+import { OptimizedImage } from './OptimizedImage';
 
 export interface ServiceMediaMeta {
   src?: string;
@@ -58,6 +59,10 @@ export const SERVICE_MEDIA_MAP: Record<string, ServiceMediaMeta> = {
     accentLabel: 'ONLINE UPS · AVR · MINI DC',
   },
 };
+
+export function getServiceImageSrc(slug: string): string | undefined {
+  return SERVICE_MEDIA_MAP[slug]?.src;
+}
 
 function AudioStudioArtwork() {
   return (
@@ -310,22 +315,22 @@ export function ServiceMediaFrame({
           : ''
       }`}
     >
-      {hasPhoto ? (
-        <img
+      {hasPhoto && media.src ? (
+        <OptimizedImage
           src={media.src}
           alt={alt}
           width={800}
           height={598}
-          referrerPolicy="no-referrer"
-          loading={variant === 'hero' ? 'eager' : 'lazy'}
-          fetchPriority={variant === 'hero' ? 'high' : 'low'}
-          decoding="async"
-          onError={() => setImageError(true)}
+          priority={variant === 'hero'}
+          sizes={
+            variant === 'hero'
+              ? '(max-width: 1024px) 94vw, 680px'
+              : '(max-width: 640px) 92vw, (max-width: 1024px) 46vw, 320px'
+          }
+          onFatalError={() => setImageError(true)}
           className={`w-full h-full object-cover ${
             media.objectPosition ?? 'object-center'
-          } ${
-            media.imageScaleClass ?? 'group-hover:scale-[1.04]'
-          } transition-transform duration-500 ease-out`}
+          } ${media.imageScaleClass ?? 'group-hover:scale-[1.04]'}`}
         />
       ) : slug === 'audio-pa' ? (
         <AudioStudioArtwork />

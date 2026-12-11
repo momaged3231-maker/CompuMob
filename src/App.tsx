@@ -87,6 +87,10 @@ function RouteLoadingFallback() {
   );
 }
 import {
+  readCachedPublicCms,
+  writeCachedPublicCms,
+} from './utils/cmsCache';
+import {
   DEFAULT_SITE_LAYOUT,
   type CmsArticleRecord,
   type CmsProjectRecord,
@@ -158,10 +162,15 @@ function AppContent() {
   const [authUser, setAuthUser] = useState<User | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
   const [isOwner, setIsOwner] = useState(false);
-  const [customProjects, setCustomProjects] = useState<CmsProjectRecord[]>([]);
-  const [publicArticles, setPublicArticles] = useState<CmsArticleRecord[]>([]);
+  const [initialCmsCache] = useState(() => readCachedPublicCms());
+  const [customProjects, setCustomProjects] = useState<CmsProjectRecord[]>(
+    () => initialCmsCache?.projects ?? [],
+  );
+  const [publicArticles, setPublicArticles] = useState<CmsArticleRecord[]>(
+    () => initialCmsCache?.articles ?? [],
+  );
   const [layoutConfig, setLayoutConfig] = useState<SiteLayoutConfig>(
-    DEFAULT_SITE_LAYOUT,
+    () => initialCmsCache?.layout ?? DEFAULT_SITE_LAYOUT,
   );
   const [previewLayout, setPreviewLayout] = useState<SiteLayoutConfig | null>(
     null,
@@ -222,7 +231,7 @@ function AppContent() {
     };
   }, [route.view]);
 
-  // Load public CMS data asynchronously after initial render
+  // Load public CMS data asynchronously after initial render and update local SWR cache
   const refreshCmsData = useCallback(async () => {
     const publicCms = await import('./utils/publicCms');
     const [projectsRes, articlesRes, layoutRes] = await Promise.allSettled([
@@ -230,14 +239,40 @@ function AppContent() {
       publicCms.fetchPublicArticles(),
       publicCms.fetchSiteLayoutConfig(),
     ]);
+    const existingCache = readCachedPublicCms();
+    const nextProjects =
+      projectsRes.status === 'fulfilled'
+        ? projectsRes.value
+        : (existingCache?.projects ?? []);
+    const nextArticles =
+      articlesRes.status === 'fulfilled'
+        ? articlesRes.value
+        : (existingCache?.articles ?? []);
+    const nextLayout =
+      layoutRes.status === 'fulfilled'
+        ? layoutRes.value
+        : (existingCache?.layout ?? DEFAULT_SITE_LAYOUT);
+
     if (projectsRes.status === 'fulfilled') {
-      setCustomProjects(projectsRes.value);
+      setCustomProjects(nextProjects);
     }
     if (articlesRes.status === 'fulfilled') {
-      setPublicArticles(articlesRes.value);
+      setPublicArticles(nextArticles);
     }
     if (layoutRes.status === 'fulfilled') {
-      setLayoutConfig(layoutRes.value);
+      setLayoutConfig(nextLayout);
+    }
+
+    if (
+      projectsRes.status === 'fulfilled' ||
+      articlesRes.status === 'fulfilled' ||
+      layoutRes.status === 'fulfilled'
+    ) {
+      writeCachedPublicCms({
+        projects: nextProjects,
+        articles: nextArticles,
+        layout: nextLayout,
+      });
     }
   }, []);
 
@@ -557,6 +592,11 @@ function AppContent() {
                 onLayoutSaved={(next) => {
                   setLayoutConfig(next);
                   setPreviewLayout(null);
+                  writeCachedPublicCms({
+                    layout: next,
+                    projects: customProjects,
+                    articles: publicArticles,
+                  });
                 }}
                 onDataChanged={refreshCmsData}
                 onBackHome={() => handleNavigateHome('top')}
