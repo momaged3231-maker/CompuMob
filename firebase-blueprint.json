@@ -597,6 +597,142 @@
         "updatedByUid",
         "updatedAt"
       ]
+    },
+    "HeaderConfig": {
+      "title": "HeaderConfig",
+      "description": "Global navigation header visibility, ordering, styling, CTA configuration, and customizable links controlled from the Admin Dashboard.",
+      "type": "object",
+      "properties": {
+        "configVersion": {
+          "type": "number",
+          "description": "Schema version identifier (1)."
+        },
+        "visible": {
+          "type": "boolean",
+          "description": "Controls whether the site header is visible on public pages."
+        },
+        "sticky": {
+          "type": "boolean",
+          "description": "Controls whether the header sticks to the top while scrolling."
+        },
+        "showScrollProgress": {
+          "type": "boolean",
+          "description": "Shows or hides the thin scroll-depth progress bar along the header bottom."
+        },
+        "showLogo": {
+          "type": "boolean",
+          "description": "Shows or hides the Compu Mob brand logo."
+        },
+        "showBrandText": {
+          "type": "boolean",
+          "description": "Shows or hides a companion brand title next to the logo."
+        },
+        "showThemeToggle": {
+          "type": "boolean",
+          "description": "Shows or hides the dark/light mode toggle button."
+        },
+        "showLanguageSwitcher": {
+          "type": "boolean",
+          "description": "Shows or hides the 5-language selector."
+        },
+        "showCtaButton": {
+          "type": "boolean",
+          "description": "Shows or hides the primary action button."
+        },
+        "showQuickCallButton": {
+          "type": "boolean",
+          "description": "Shows or hides a direct phone call shortcut button in the header."
+        },
+        "showQrHubButton": {
+          "type": "boolean",
+          "description": "Shows or hides a quick shortcut to the Social & QR contact hub."
+        },
+        "surfaceStyle": {
+          "type": "string",
+          "enum": ["solid", "glass", "floating", "tinted"],
+          "description": "Header background surface treatment."
+        },
+        "heightPreset": {
+          "type": "string",
+          "enum": ["compact", "standard", "spacious"],
+          "description": "Header vertical height preset."
+        },
+        "logoSize": {
+          "type": "string",
+          "enum": ["sm", "md", "lg"],
+          "description": "Brand logo sizing preset."
+        },
+        "navAlignment": {
+          "type": "string",
+          "enum": ["center", "start", "end"],
+          "description": "Horizontal alignment of desktop navigation links."
+        },
+        "navLinkStyle": {
+          "type": "string",
+          "enum": ["underline", "pill", "minimal"],
+          "description": "Hover and active indicator style for navigation links."
+        },
+        "ctaStyle": {
+          "type": "string",
+          "enum": ["solid", "outline", "pill"],
+          "description": "Visual style of the primary CTA button."
+        },
+        "ctaTarget": {
+          "type": "string",
+          "enum": ["contact", "whatsapp", "estimator", "connect"],
+          "description": "Action executed when clicking the primary CTA button."
+        },
+        "ctaLabelAr": {
+          "type": "string",
+          "maxLength": 50,
+          "description": "Optional custom Arabic CTA button label."
+        },
+        "ctaLabelEn": {
+          "type": "string",
+          "maxLength": 50,
+          "description": "Optional custom non-Arabic CTA button label."
+        },
+        "navItems": {
+          "type": "array",
+          "description": "Bounded ordered list of up to 10 customizable navigation link items."
+        },
+        "updatedByUid": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128,
+          "description": "UID of admin who last updated the header configuration."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        }
+      },
+      "required": [
+        "configVersion",
+        "visible",
+        "sticky",
+        "showScrollProgress",
+        "showLogo",
+        "showBrandText",
+        "showThemeToggle",
+        "showLanguageSwitcher",
+        "showCtaButton",
+        "showQuickCallButton",
+        "showQrHubButton",
+        "surfaceStyle",
+        "heightPreset",
+        "logoSize",
+        "navAlignment",
+        "navLinkStyle",
+        "ctaStyle",
+        "ctaTarget",
+        "ctaLabelAr",
+        "ctaLabelEn",
+        "navItems",
+        "updatedByUid",
+        "updatedAt"
+      ]
     }
   },
   "firestore": {
@@ -614,7 +750,7 @@
     },
     "/siteConfig/{configId}": {
       "schema": { "$ref": "#/entities/SiteLayoutConfig" },
-      "description": "Site configuration documents ('layout' for SiteLayoutConfig, 'estimator' for CostEstimatorConfig, 'socialHub' for SocialHubConfig). Publicly readable for rendering; writable strictly by verified admin."
+      "description": "Site configuration documents ('layout' for SiteLayoutConfig, 'estimator' for CostEstimatorConfig, 'socialHub' for SocialHubConfig, 'header' for HeaderConfig). Publicly readable for rendering; writable strictly by verified admin."
     }
   }
 }

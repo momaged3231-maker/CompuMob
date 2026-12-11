@@ -321,6 +321,54 @@ service cloud.firestore {
         && data.updatedAt is timestamp;
     }
 
+    function isValidHeaderConfig(data) {
+      return data.keys().hasAll([
+          'configVersion', 'visible', 'sticky', 'showScrollProgress', 'showLogo',
+          'showBrandText', 'showThemeToggle', 'showLanguageSwitcher', 'showCtaButton',
+          'showQuickCallButton', 'showQrHubButton', 'surfaceStyle', 'heightPreset',
+          'logoSize', 'navAlignment', 'navLinkStyle', 'ctaStyle', 'ctaTarget',
+          'ctaLabelAr', 'ctaLabelEn', 'navItems', 'updatedByUid', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'configVersion', 'visible', 'sticky', 'showScrollProgress', 'showLogo',
+          'showBrandText', 'showThemeToggle', 'showLanguageSwitcher', 'showCtaButton',
+          'showQuickCallButton', 'showQrHubButton', 'surfaceStyle', 'heightPreset',
+          'logoSize', 'navAlignment', 'navLinkStyle', 'ctaStyle', 'ctaTarget',
+          'ctaLabelAr', 'ctaLabelEn', 'navItems', 'updatedByUid', 'updatedAt'
+        ])
+        && data.configVersion == 1
+        && data.visible is bool
+        && data.sticky is bool
+        && data.showScrollProgress is bool
+        && data.showLogo is bool
+        && data.showBrandText is bool
+        && data.showThemeToggle is bool
+        && data.showLanguageSwitcher is bool
+        && data.showCtaButton is bool
+        && data.showQuickCallButton is bool
+        && data.showQrHubButton is bool
+        && data.surfaceStyle in ['solid', 'glass', 'floating', 'tinted']
+        && data.heightPreset in ['compact', 'standard', 'spacious']
+        && data.logoSize in ['sm', 'md', 'lg']
+        && data.navAlignment in ['center', 'start', 'end']
+        && data.navLinkStyle in ['underline', 'pill', 'minimal']
+        && data.ctaStyle in ['solid', 'outline', 'pill']
+        && data.ctaTarget in ['contact', 'whatsapp', 'estimator', 'connect']
+        && data.ctaLabelAr is string && data.ctaLabelAr.size() <= 50
+        && data.ctaLabelEn is string && data.ctaLabelEn.size() <= 50
+        && data.navItems is list && data.navItems.size() <= 10
+        && (
+          data.navItems.size() == 0 || (
+            data.navItems[0] is map
+            && data.navItems[0].keys().hasOnly([
+              'id', 'targetType', 'targetValue', 'labelAr', 'labelEn', 'enabled', 'openInNewTab'
+            ])
+          )
+        )
+        && data.updatedByUid is string && isValidId(data.updatedByUid)
+        && data.updatedAt is timestamp;
+    }
+
     // 4. Collection Rules
 
     // Admins (PII Isolated — strictly verified admins; users may only check their own email doc)
@@ -392,10 +440,10 @@ service cloud.firestore {
       allow delete: if isVerifiedUser() && isValidId(articleId) && isAdmin();
     }
 
-    // Site Layout, Styling, Cost Estimator & Social/QR Hub Config (Public docs: layout, estimator, socialHub)
+    // Site Layout, Styling, Cost Estimator, Social/QR Hub & Header Config (Public docs: layout, estimator, socialHub, header)
     match /siteConfig/{configId} {
       allow get: if isValidId(configId) && (
-        configId == 'layout' || configId == 'estimator' || configId == 'socialHub'
+        configId == 'layout' || configId == 'estimator' || configId == 'socialHub' || configId == 'header'
       );
       allow list: if false;
       allow create: if isVerifiedUser()
@@ -406,7 +454,8 @@ service cloud.firestore {
         && (
           (configId == 'layout' && isValidSiteLayout(incoming())) ||
           (configId == 'estimator' && isValidEstimatorConfig(incoming())) ||
-          (configId == 'socialHub' && isValidSocialHubConfig(incoming()))
+          (configId == 'socialHub' && isValidSocialHubConfig(incoming())) ||
+          (configId == 'header' && isValidHeaderConfig(incoming()))
         );
       allow update: if isVerifiedUser()
         && isValidId(configId)
@@ -440,6 +489,16 @@ service cloud.firestore {
               'whatsappPrefillAr', 'whatsappPrefillEn', 'customShareUrl', 'qrColor',
               'showVCardButton', 'showQuickSiteActions', 'showQrCardOnPublicPage',
               'phones', 'socials', 'updatedByUid', 'updatedAt'
+            ])
+          ) || (
+            configId == 'header'
+            && isValidHeaderConfig(incoming())
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'configVersion', 'visible', 'sticky', 'showScrollProgress', 'showLogo',
+              'showBrandText', 'showThemeToggle', 'showLanguageSwitcher', 'showCtaButton',
+              'showQuickCallButton', 'showQrHubButton', 'surfaceStyle', 'heightPreset',
+              'logoSize', 'navAlignment', 'navLinkStyle', 'ctaStyle', 'ctaTarget',
+              'ctaLabelAr', 'ctaLabelEn', 'navItems', 'updatedByUid', 'updatedAt'
             ])
           )
         );

@@ -40,6 +40,10 @@ import {
   sanitizeSocialHubConfig,
   type SocialHubConfig,
 } from './socialHub';
+import {
+  sanitizeHeaderConfig,
+  type HeaderConfig,
+} from './headerConfig';
 
 function timestampToMs(value: unknown): number | undefined {
   if (value instanceof Timestamp) {
@@ -475,6 +479,37 @@ export async function saveSocialHubConfig(
   const docPath = 'siteConfig/socialHub';
   try {
     await setDoc(doc(db, 'siteConfig', 'socialHub'), {
+      ...clean,
+      updatedByUid: uid,
+      updatedAt: serverTimestamp(),
+    });
+    return clean;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, docPath);
+  }
+}
+
+export async function fetchHeaderConfig(): Promise<HeaderConfig> {
+  const docPath = 'siteConfig/header';
+  try {
+    const snap = await getDoc(doc(db, 'siteConfig', 'header'));
+    if (!snap.exists()) {
+      return sanitizeHeaderConfig(null);
+    }
+    return sanitizeHeaderConfig(snap.data() as Partial<HeaderConfig>);
+  } catch (error) {
+    handleFirestoreError(error, OperationType.GET, docPath);
+  }
+}
+
+export async function saveHeaderConfig(
+  config: HeaderConfig,
+  uid: string,
+): Promise<HeaderConfig> {
+  const clean = sanitizeHeaderConfig(config);
+  const docPath = 'siteConfig/header';
+  try {
+    await setDoc(doc(db, 'siteConfig', 'header'), {
       ...clean,
       updatedByUid: uid,
       updatedAt: serverTimestamp(),

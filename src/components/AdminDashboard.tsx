@@ -17,6 +17,7 @@ import {
   Loader2,
   LogOut,
   Palette,
+  PanelTop,
   Pencil,
   Plus,
   QrCode,
@@ -32,6 +33,7 @@ import {
 import { getBackgroundPatternById } from '../data/backgroundPatterns';
 import { AdminBackgroundStudio } from './AdminBackgroundStudio';
 import { AdminEstimatorSettings } from './AdminEstimatorSettings';
+import { AdminHeaderSettings } from './AdminHeaderSettings';
 import { AdminSocialHubSettings } from './AdminSocialHubSettings';
 import type { ProjectCategoryId, ProjectPhoto } from '../data/projects';
 import {
@@ -51,6 +53,7 @@ import {
   saveCmsArticle,
   saveCmsProject,
   saveCostEstimatorConfig,
+  saveHeaderConfig,
   saveSiteLayoutConfig,
   saveSocialHubConfig,
   uploadAdminImage,
@@ -76,6 +79,11 @@ import {
   type CostEstimatorConfig,
 } from '../utils/costEstimator';
 import {
+  DEFAULT_HEADER_CONFIG,
+  sanitizeHeaderConfig,
+  type HeaderConfig,
+} from '../utils/headerConfig';
+import {
   DEFAULT_SOCIAL_HUB_CONFIG,
   sanitizeSocialHubConfig,
   type SocialHubConfig,
@@ -88,10 +96,13 @@ interface AdminDashboardProps {
   isOwner?: boolean;
   isDark: boolean;
   layoutConfig: SiteLayoutConfig;
+  headerConfig: HeaderConfig;
   estimatorConfig: CostEstimatorConfig;
   socialHubConfig: SocialHubConfig;
   onPreviewLayout?: (draft: SiteLayoutConfig | null) => void;
+  onPreviewHeader?: (draft: HeaderConfig | null) => void;
   onLayoutSaved: (next: SiteLayoutConfig) => void;
+  onHeaderConfigSaved: (next: HeaderConfig) => void;
   onEstimatorConfigSaved: (next: CostEstimatorConfig) => void;
   onSocialHubSaved: (next: SocialHubConfig) => void;
   onDataChanged: () => Promise<void>;
@@ -104,6 +115,7 @@ type AdminTab =
   | 'projects'
   | 'articles'
   | 'layout'
+  | 'header'
   | 'backgrounds'
   | 'estimator'
   | 'socialHub';
@@ -224,10 +236,13 @@ export function AdminDashboard({
   isOwner = false,
   isDark,
   layoutConfig,
+  headerConfig,
   estimatorConfig,
   socialHubConfig,
   onPreviewLayout,
+  onPreviewHeader,
   onLayoutSaved,
+  onHeaderConfigSaved,
   onEstimatorConfigSaved,
   onSocialHubSaved,
   onDataChanged,
@@ -305,6 +320,14 @@ export function AdminDashboard({
     text: string;
   } | null>(null);
 
+  // Header settings state
+  const [headerDraft, setHeaderDraft] = useState<HeaderConfig>(headerConfig);
+  const [savingHeader, setSavingHeader] = useState(false);
+  const [headerFeedback, setHeaderFeedback] = useState<{
+    type: 'success' | 'error';
+    text: string;
+  } | null>(null);
+
   // Social & QR Hub settings state
   const [socialHubDraft, setSocialHubDraft] =
     useState<SocialHubConfig>(socialHubConfig);
@@ -317,6 +340,10 @@ export function AdminDashboard({
   useEffect(() => {
     setLayoutDraft(layoutConfig);
   }, [layoutConfig]);
+
+  useEffect(() => {
+    setHeaderDraft(headerConfig);
+  }, [headerConfig]);
 
   useEffect(() => {
     setEstimatorDraft(estimatorConfig);
@@ -337,6 +364,18 @@ export function AdminDashboard({
       onPreviewLayout?.(null);
     };
   }, [onPreviewLayout]);
+
+  // Live preview of draft Header settings directly on the site's top Header while editing
+  useEffect(() => {
+    if (!isAdmin) return;
+    onPreviewHeader?.(headerDraft);
+  }, [isAdmin, headerDraft, onPreviewHeader]);
+
+  useEffect(() => {
+    return () => {
+      onPreviewHeader?.(null);
+    };
+  }, [onPreviewHeader]);
 
   const loadAdminLists = useCallback(async () => {
     if (!isAdmin) return;
@@ -834,6 +873,34 @@ export function AdminDashboard({
     setSocialHubFeedback(null);
   };
 
+  // --- Header Settings handlers ---
+  const handleSaveHeader = async () => {
+    if (!authUser) return;
+    setSavingHeader(true);
+    setHeaderFeedback(null);
+    try {
+      const saved = await saveHeaderConfig(headerDraft, authUser.uid);
+      setHeaderDraft(saved);
+      onHeaderConfigSaved(saved);
+      setHeaderFeedback({
+        type: 'success',
+        text: 'تم حفظ إعدادات وتنسيق الهيدر وتطبيقها مباشرة على الموقع!',
+      });
+    } catch {
+      setHeaderFeedback({
+        type: 'error',
+        text: 'تعذر حفظ إعدادات الهيدر، تأكد من اتصال الإنترنت وحاول مرة أخرى.',
+      });
+    } finally {
+      setSavingHeader(false);
+    }
+  };
+
+  const handleResetHeader = () => {
+    setHeaderDraft(sanitizeHeaderConfig(DEFAULT_HEADER_CONFIG));
+    setHeaderFeedback(null);
+  };
+
   // --- Gate 1: Loading Auth ---
   if (!authReady) {
     return (
@@ -1133,6 +1200,22 @@ export function AdminDashboard({
           >
             <LayoutTemplate className="w-4 h-4" />
             <span>تنسيق وترتيب الصفحة</span>
+          </button>
+
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'header'}
+            data-testid="admin-tab-header"
+            onClick={() => setActiveTab('header')}
+            className={`flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-3 rounded-xl text-xs sm:text-sm font-bold transition-colors cursor-pointer ${
+              activeTab === 'header'
+                ? 'bg-[#0052cc] text-white'
+                : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+            }`}
+          >
+            <PanelTop className="w-4 h-4" />
+            <span>إعدادات الهيدر</span>
           </button>
 
           <button
@@ -2575,6 +2658,22 @@ export function AdminDashboard({
             onSave={() => void handleSaveSocialHub()}
             onResetDefaults={handleResetSocialHub}
             onOpenPublicHub={onOpenSocialHub}
+          />
+        )}
+        {/* ================================================================
+            TAB 7: HEADER APPEARANCE, ORDER & VISIBILITY STUDIO
+            ================================================================ */}
+        {activeTab === 'header' && (
+          <AdminHeaderSettings
+            draft={headerDraft}
+            saving={savingHeader}
+            feedback={headerFeedback}
+            onChange={(next) => {
+              setHeaderFeedback(null);
+              setHeaderDraft(next);
+            }}
+            onSave={() => void handleSaveHeader()}
+            onResetDefaults={handleResetHeader}
           />
         )}
       </div>

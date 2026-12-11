@@ -23,6 +23,10 @@ import {
   sanitizeSocialHubConfig,
   type SocialHubConfig,
 } from './socialHub';
+import {
+  sanitizeHeaderConfig,
+  type HeaderConfig,
+} from './headerConfig';
 
 function timestampToMs(value: unknown): number | undefined {
   if (value instanceof Timestamp) {
@@ -119,4 +123,12 @@ export async function fetchSocialHubConfig(): Promise<SocialHubConfig> {
     return sanitizeSocialHubConfig(null);
   }
   return sanitizeSocialHubConfig(snap.data() as Partial<SocialHubConfig>);
+}
+
+export async function fetchHeaderConfig(): Promise<HeaderConfig> {
+  const snap = await getDoc(doc(db, 'siteConfig', 'header'));
+  if (!snap.exists()) {
+    return sanitizeHeaderConfig(null);
+  }
+  return sanitizeHeaderConfig(snap.data() as Partial<HeaderConfig>);
 }
