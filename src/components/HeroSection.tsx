@@ -106,23 +106,11 @@ export function HeroSection({
           >
             <div className="relative aspect-[4/3] rounded-2xl overflow-hidden bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-lg shadow-slate-900/5 dark:shadow-black/30">
               <img
-                src="/src/assets/images/service_cctv_tiandy_1796776968492.jpg"
-                alt="Compu Mob — IT & Smart Security Solutions in Dahab"
+                src="/src/assets/images/hero_tiandy_dahab_1797013528406.jpg"
+                alt="Tiandy ColorMaker CCTV cameras installed by Compu Mob in Dahab, South Sinai"
                 referrerPolicy="no-referrer"
-                className="w-full h-full object-cover object-[18%_45%] scale-[1.08]"
+                className="w-full h-full object-cover object-center"
               />
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/75 via-slate-950/15 to-transparent"
-              />
-              <div className="absolute inset-x-0 bottom-0 p-5 text-white">
-                <p className="text-sm font-bold leading-snug">
-                  Compu Mob · {copy.hero.locationTag}
-                </p>
-                <p className="text-xs text-slate-200/90 mt-0.5">
-                  {copy.hero.freeVisitTag}
-                </p>
-              </div>
             </div>
           </motion.div>
         </div>
