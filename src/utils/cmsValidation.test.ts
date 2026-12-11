@@ -126,6 +126,11 @@ test('sanitizeSiteLayoutConfig fills missing sections and rejects invalid enums'
   assert.equal(clean.bgPattern, 'dots');
   assert.equal(clean.accentColor, '#0f766e');
   assert.equal(clean.portfolioDisplayMode, DEFAULT_SITE_LAYOUT.portfolioDisplayMode);
+  assert.deepEqual(DEFAULT_SITE_LAYOUT.hiddenSections, [
+    'whyProcess',
+    'sectors',
+    'faq',
+  ]);
 });
 
 test('mergePortfolioProjects handles combined and customOnly modes cleanly', () => {

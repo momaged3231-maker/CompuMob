@@ -46,7 +46,6 @@ export function Header({
       isProjects: true,
     },
     { id: 'location', label: copy.nav.location, href: '#location' },
-    { id: 'faq', label: copy.nav.faq, href: '#faq' },
   ];
 
   const handleNavClick = (item: (typeof navItems)[number]) => {

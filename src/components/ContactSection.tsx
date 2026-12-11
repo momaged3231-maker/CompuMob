@@ -115,78 +115,64 @@ export function ContactSection({
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-start">
           {/* Direct Contact & WhatsApp Numbers */}
-          <ScrollReveal className="lg:col-span-5 space-y-6 sm:space-y-8">
-            <div className="space-y-2.5 sm:space-y-3">
+          <ScrollReveal className="lg:col-span-5 space-y-6">
+            <div className="space-y-2.5">
               <p className="text-sm font-semibold text-[#0052cc] dark:text-blue-400">
                 {copy.contactSection.eyebrow}
               </p>
               <h2 className="text-2xl sm:text-4xl font-extrabold text-slate-950 dark:text-white tracking-tight">
                 {copy.contactSection.heading}
               </h2>
-              <p className="text-[15px] sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+              <p className="text-[15px] sm:text-base text-slate-600 dark:text-slate-400 leading-relaxed">
                 {copy.contactSection.subtitle}
               </p>
             </div>
 
-            <div className="space-y-4">
-              <h3 className="text-sm font-bold text-slate-900 dark:text-slate-200">
-                {copy.contactSection.directPhonesHeading}
-              </h3>
-              <div className="space-y-3">
-                {CONTACT_PHONES.map((contact, idx) => {
-                  const quickWhatsApp = buildWhatsAppUrl(
-                    contact.international,
-                    copy.contactSection.quickWhatsAppPrefill,
-                  );
-                  return (
-                    <div
-                      key={contact.display}
-                      className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 space-y-3"
-                    >
-                      <div className="flex items-center justify-between gap-4">
-                        <span className="text-xs text-slate-600 dark:text-slate-400">
-                          {copy.mapSection.phoneLabels[idx] ?? contact.label}
-                        </span>
-                        <span
-                          dir="ltr"
-                          className="text-lg font-extrabold tabular-nums text-slate-950 dark:text-white"
-                        >
-                          {contact.display}
-                        </span>
-                      </div>
-                      <div className="flex flex-wrap gap-2.5">
-                        <a
-                          href={`tel:${contact.display}`}
-                          className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-xs sm:text-sm font-semibold bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-700 hover:border-[#0052cc] transition-colors whitespace-nowrap"
-                        >
-                          <Phone
-                            className="w-4 h-4 text-[#0052cc] dark:text-blue-400"
-                            aria-hidden="true"
-                          />
-                          <span>{copy.contactSection.callBtn}</span>
-                        </a>
-                        <a
-                          href={quickWhatsApp}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-xs sm:text-sm font-semibold bg-emerald-700 hover:bg-emerald-800 text-white transition-colors whitespace-nowrap"
-                        >
-                          <MessageCircle className="w-4 h-4" aria-hidden="true" />
-                          <span>{copy.contactSection.whatsappBtn}</span>
-                        </a>
-                      </div>
+            <div className="divide-y divide-slate-200/80 dark:divide-slate-800 border-y border-slate-200/80 dark:border-slate-800">
+              {CONTACT_PHONES.map((contact, idx) => {
+                const quickWhatsApp = buildWhatsAppUrl(
+                  contact.international,
+                  copy.contactSection.quickWhatsAppPrefill,
+                );
+                return (
+                  <div
+                    key={contact.display}
+                    className="py-4 flex flex-wrap items-center justify-between gap-3"
+                  >
+                    <div>
+                      <p className="text-xs text-slate-500 dark:text-slate-400">
+                        {copy.mapSection.phoneLabels[idx] ?? contact.label}
+                      </p>
+                      <a
+                        href={`tel:${contact.display}`}
+                        dir="ltr"
+                        className="inline-flex items-center gap-1.5 text-lg font-extrabold tabular-nums text-slate-950 dark:text-white hover:text-[#0052cc] dark:hover:text-blue-400 transition-colors mt-0.5"
+                      >
+                        <Phone
+                          className="w-4 h-4 text-[#0052cc] dark:text-blue-400 shrink-0"
+                          aria-hidden="true"
+                        />
+                        <span>{contact.display}</span>
+                      </a>
                     </div>
-                  );
-                })}
-              </div>
+
+                    <a
+                      href={quickWhatsApp}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-emerald-700 hover:bg-emerald-800 text-white transition-colors whitespace-nowrap"
+                    >
+                      <MessageCircle className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>{copy.contactSection.whatsappBtn}</span>
+                    </a>
+                  </div>
+                );
+              })}
             </div>
 
-            <div className="pt-4 border-t border-slate-200 dark:border-slate-800 text-sm text-slate-600 dark:text-slate-400 space-y-1.5">
-              <p className="font-semibold text-slate-900 dark:text-slate-200">
-                {copy.contactSection.coverageHeading}
-              </p>
-              <p>{copy.contactSection.coverageText}</p>
-            </div>
+            <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+              {copy.contactSection.coverageText}
+            </p>
           </ScrollReveal>
 
           {/* Validated Consultation Form + Persisted Confirmation */}

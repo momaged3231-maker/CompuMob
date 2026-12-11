@@ -276,6 +276,7 @@ interface ServiceMediaFrameProps {
   variant: 'hero' | 'card';
   caption?: string;
   partnerLabel?: string;
+  minimal?: boolean;
 }
 
 export function ServiceMediaFrame({
@@ -284,6 +285,7 @@ export function ServiceMediaFrame({
   variant,
   caption,
   partnerLabel,
+  minimal = false,
 }: ServiceMediaFrameProps) {
   const [imageError, setImageError] = useState(false);
   const media = SERVICE_MEDIA_MAP[slug] ?? { accentLabel: 'COMPU MOB · DAHAB' };
@@ -292,7 +294,7 @@ export function ServiceMediaFrame({
   const containerHeight =
     variant === 'hero'
       ? 'aspect-[16/10] sm:aspect-[16/9] lg:aspect-[16/10] rounded-xl'
-      : 'aspect-[16/9] rounded-t-xl';
+      : 'aspect-[16/10] rounded-t-xl';
 
   return (
     <div
@@ -325,14 +327,16 @@ export function ServiceMediaFrame({
       )}
 
       {/* Measured contrast scrim for crisp readability */}
-      <div
-        aria-hidden="true"
-        className={`pointer-events-none absolute inset-0 ${
-          variant === 'hero'
-            ? 'bg-gradient-to-t from-slate-950/95 via-slate-950/60 via-35% to-slate-950/10'
-            : 'bg-gradient-to-t from-slate-950/90 via-slate-950/30 via-35% to-transparent'
-        }`}
-      />
+      {!(variant === 'card' && minimal) && (
+        <div
+          aria-hidden="true"
+          className={`pointer-events-none absolute inset-0 ${
+            variant === 'hero'
+              ? 'bg-gradient-to-t from-slate-950/95 via-slate-950/60 via-35% to-slate-950/10'
+              : 'bg-gradient-to-t from-slate-950/90 via-slate-950/30 via-35% to-transparent'
+          }`}
+        />
+      )}
 
       {/* Clean architectural caption overlay (zero pill capsules) */}
       {variant === 'hero' ? (
@@ -357,7 +361,7 @@ export function ServiceMediaFrame({
             </span>
           )}
         </div>
-      ) : (
+      ) : !minimal ? (
         <div className="absolute inset-x-0 bottom-0 px-4 py-2.5 flex items-center justify-between gap-2">
           <span
             dir="ltr"
@@ -366,7 +370,7 @@ export function ServiceMediaFrame({
             {media.accentLabel}
           </span>
         </div>
-      )}
+      ) : null}
     </div>
   );
 }
