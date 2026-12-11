@@ -128,9 +128,16 @@ import {
   isSocialHubHash,
   type SocialHubConfig,
 } from './utils/socialHub';
+import {
+  detectInitialBrowserLocale,
+  getBrowserDeviceLanguages,
+  matchDeviceLocale,
+  parseQueryLocale,
+  readUserLocalePreference,
+  saveUserLocalePreference,
+} from './utils/localeDetection';
 
 const THEME_STORAGE_KEY = 'compumob_theme_v1';
-const LOCALE_STORAGE_KEY = 'compumob_lang_v1';
 
 type AppRouteState =
   | { view: 'home' }
@@ -139,22 +146,9 @@ type AppRouteState =
   | { view: 'connect' }
   | { view: 'admin' };
 
-function parseStoredLocale(): Locale {
-  if (typeof window === 'undefined') return 'ar';
-  try {
-    const saved = window.localStorage.getItem(LOCALE_STORAGE_KEY) as Locale | null;
-    if (saved && SUPPORTED_LOCALES.some((l) => l.code === saved)) {
-      return saved;
-    }
-  } catch {
-    // ignore storage errors
-  }
-  return 'ar';
-}
-
 function parseHashRoute(): AppRouteState {
   if (typeof window === 'undefined') return { view: 'home' };
-  const hash = window.location.hash;
+  const hash = window.location.hash.split('?')[0];
   if (hash === '#/admin' || hash.startsWith('#/admin/')) {
     return { view: 'admin' };
   }
@@ -175,7 +169,9 @@ function parseHashRoute(): AppRouteState {
 }
 
 function AppContent() {
-  const [locale, setLocale] = useState<Locale>(() => parseStoredLocale());
+  const [locale, setLocale] = useState<Locale>(() =>
+    detectInitialBrowserLocale(),
+  );
   const [route, setRoute] = useState<AppRouteState>(() => parseHashRoute());
   const [selectedSector, setSelectedSector] = useState<SectorId>('hotels');
   const [sectorFilterActive, setSectorFilterActive] = useState(false);
@@ -368,12 +364,26 @@ function AppContent() {
     root.lang = localeMeta.htmlLang;
     root.dir = localeMeta.dir;
     document.title = copy.documentTitle;
-    try {
-      window.localStorage.setItem(LOCALE_STORAGE_KEY, locale);
-    } catch {
-      // ignore
-    }
   }, [locale, localeMeta, copy.documentTitle]);
+
+  // Keep locale synced with OS/browser language changes unless the visitor manually selected a language
+  useEffect(() => {
+    const handleDeviceLanguageChange = () => {
+      if (readUserLocalePreference()) return;
+      if (parseQueryLocale(window.location.search, window.location.hash)) return;
+      setLocale(matchDeviceLocale(getBrowserDeviceLanguages(), 'ar'));
+    };
+    window.addEventListener('languagechange', handleDeviceLanguageChange);
+    return () => {
+      window.removeEventListener('languagechange', handleDeviceLanguageChange);
+    };
+  }, []);
+
+  // Persist language ONLY when the visitor explicitly switches it via the UI
+  const handleChangeLocale = useCallback((nextLocale: Locale) => {
+    setLocale(nextLocale);
+    saveUserLocalePreference(nextLocale);
+  }, []);
 
   // Sync Tailwind .dark class on <html>
   useEffect(() => {
@@ -641,7 +651,7 @@ function AppContent() {
           locale={locale}
           isDark={isDark}
           onToggleTheme={() => setIsDark((prev) => !prev)}
-          onChangeLocale={setLocale}
+          onChangeLocale={handleChangeLocale}
           onNavigateHome={handleNavigateHome}
           onOpenProjects={() => handleOpenProjects()}
         />
@@ -680,7 +690,7 @@ function AppContent() {
                   : 'home'
           }
           onToggleTheme={() => setIsDark((prev) => !prev)}
-          onChangeLocale={setLocale}
+          onChangeLocale={handleChangeLocale}
           onNavigateHome={handleNavigateHome}
           onOpenProjects={() => handleOpenProjects()}
           onRequestConsultation={() =>
@@ -801,7 +811,17 @@ function AppContent() {
 
         <ScrollToTopRing
           isRtl={locale === 'ar'}
-          label={locale === 'ar' ? 'العودة للأعلى' : 'Back to top'}
+          label={
+            (
+              {
+                ar: 'العودة للأعلى',
+                en: 'Back to top',
+                de: 'Nach oben',
+                fr: 'Haut de page',
+                ru: 'Наверх',
+              } satisfies Record<Locale, string>
+            )[locale]
+          }
         />
       </div>
     </MotionConfig>

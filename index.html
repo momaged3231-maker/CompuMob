@@ -3,6 +3,52 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      (function () {
+        try {
+          var supported = { ar: 1, en: 1, de: 1, fr: 1, ru: 1 };
+          var pick = function (raw) {
+            if (!raw) return '';
+            var p = String(raw).trim().toLowerCase().split(/[-_]/)[0];
+            return supported[p] ? p : '';
+          };
+          var params = new URLSearchParams(window.location.search);
+          var lang = pick(params.get('lang'));
+          if (!lang && window.location.hash.indexOf('?') !== -1) {
+            lang = pick(
+              new URLSearchParams(
+                window.location.hash.slice(window.location.hash.indexOf('?') + 1)
+              ).get('lang')
+            );
+          }
+          if (!lang) {
+            lang = pick(window.localStorage.getItem('compumob_lang_user_pref_v2'));
+          }
+          if (!lang) {
+            var navLangs =
+              Array.isArray(navigator.languages) && navigator.languages.length
+                ? navigator.languages
+                : navigator.language
+                  ? [navigator.language]
+                  : [];
+            var sawValid = false;
+            for (var i = 0; i < navLangs.length; i++) {
+              var tag = String(navLangs[i] || '').trim().toLowerCase().split(/[-_]/)[0];
+              if (/^[a-z]{2,3}$/.test(tag)) {
+                sawValid = true;
+                if (supported[tag]) {
+                  lang = tag;
+                  break;
+                }
+              }
+            }
+            if (!lang) lang = sawValid ? 'en' : 'ar';
+          }
+          document.documentElement.lang = lang;
+          document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+        } catch (e) {}
+      })();
+    </script>
     <title>Compu Mob — حلول تقنية وأمنية متكاملة في دهب</title>
     <meta
       name="description"

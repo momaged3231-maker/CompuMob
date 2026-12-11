@@ -946,12 +946,306 @@ export function pickPoeSwitchPorts(totalEndpoints: number): number {
   return 48;
 }
 
+interface EstimatorCalcCopy {
+  camerasLabel: (tier: string) => string;
+  camerasSpec: (indoor: number, outdoor: number) => string;
+  nvrLabel: string;
+  nvrSpec: (channels: number, tb: number, days: number) => string;
+  apsLabel: (tier: string) => string;
+  apsSpec: (indoor: number, rooms: number, floors: number, outdoor: number) => string;
+  routerDualWanLabel: string;
+  routerCoreLabel: string;
+  routerDualWanSpec: string;
+  routerCoreSpec: string;
+  cablingLabel: string;
+  cablingSpec: (ports: number) => string;
+  upsNotIncluded: string;
+  upsLabel: string;
+  upsSpec: (ups: string) => string;
+  logisticsLabel: string;
+  logisticsSpec: string;
+  bundleDiscountLabel: (pct: number) => string;
+  bundleDiscountSpec: string;
+  daysRanges: [string, string, string, string];
+  areaLabels: Record<DahabAreaId, string>;
+  propLabels: Record<PropertyTypeId, string>;
+  waGreeting: string;
+  waIntro: string;
+  waPropertyLine: (prop: string, area: string) => string;
+  waCctvLine: (
+    total: number,
+    indoor: number,
+    outdoor: number,
+    ch: number,
+    tb: number,
+    days: number,
+  ) => string;
+  waNetLine: (
+    rooms: number,
+    floors: number,
+    indoorAps: number,
+    outdoorAps: number,
+  ) => string;
+  waUpsLine: (ups: string) => string;
+  waExactTotal: (formatted: string) => string;
+  waRangeTotal: (minFormatted: string, maxFormatted: string) => string;
+}
+
+const ESTIMATOR_CALC_COPY: Record<Locale, EstimatorCalcCopy> = {
+  ar: {
+    camerasLabel: (tier) => `كاميرات ${tier}`,
+    camerasSpec: (indoor, outdoor) => `${indoor} داخلية · ${outdoor} خارجية IP67`,
+    nvrLabel: 'جهاز التسجيل NVR + هارد مراقبة',
+    nvrSpec: (ch, tb, days) => `NVR ${ch} قناة · هارد ${tb}TB (${days} يوم)`,
+    apsLabel: (tier) => `نقاط توزيع ${tier}`,
+    apsSpec: (indoor, rooms, floors, outdoor) =>
+      `${indoor} داخلية (${rooms} غرفة / ${floors} طابق)${outdoor > 0 ? ` · ${outdoor} خارجية IP67` : ''}`,
+    routerDualWanLabel: 'راوتر Dual-WAN دمج خطوط + وحدة تحكم',
+    routerCoreLabel: 'راوتر رئيسي وإدارة الشبكة',
+    routerDualWanSpec: 'دمج خطي إنترنت + فصل شبكة النزلاء VLAN',
+    routerCoreSpec: 'تنظيم سرعة المستخدمين واستقرار البث',
+    cablingLabel: 'سويتش PoE وكابلات Cat6 والتركيب المحمي',
+    cablingSpec: (ports) =>
+      `سويتش ${ports} منفذ · مواسير مقاومة للشمس والملوحة + برمجة`,
+    upsNotIncluded: 'غير مضاف',
+    upsLabel: 'حماية الطاقة الاحتياطية (UPS)',
+    upsSpec: (ups) => `${ups} لتشغيل النظام دون انقطاع عند تذبذب الكهرباء`,
+    logisticsLabel: 'انتقالات فريق التركيب خارج دهب (جنوب سيناء)',
+    logisticsSpec: 'شرم الشيخ / نويبع / سانت كاترين',
+    bundleDiscountLabel: (pct) =>
+      `خصم الباقة المتكاملة (كاميرات + شبكات ${pct}%)`,
+    bundleDiscountSpec: 'توفير في التمديدات المشتركة وزيارة التركيب',
+    daysRanges: ['يوم واحد', '1 – 2 يوم', '2 – 3 أيام', '3 – 5 أيام'],
+    areaLabels: {
+      mashraba: 'المشربة - دهب',
+      assalah: 'العسلة - دهب',
+      lighthouse: 'الممشى / اللايت هاوس - دهب',
+      lagoon: 'اللاجونا / المسبط - دهب',
+      other_sinai: 'جنوب سيناء (خارج دهب)',
+    },
+    propLabels: {
+      villa: 'فيلا / منزل',
+      hotel: 'فندق / كامب سياحي',
+      cafe: 'مطعم / كافيه / مركز غوص',
+      shop: 'محل تجاري / مكتب',
+    },
+    waGreeting: 'مرحباً فريق Compu Mob في دهب،',
+    waIntro:
+      'أرغب في معاينة مجانية وتأكيد التسعيرة التقديرية التالية من حاسبة الموقع:',
+    waPropertyLine: (prop, area) => `• نوع المكان: ${prop} (${area})`,
+    waCctvLine: (total, indoor, outdoor, ch, tb, days) =>
+      `• كاميرات المراقبة: ${total} كاميرا (${indoor} داخلية + ${outdoor} خارجية) · NVR ${ch} قناة · هارد ${tb}TB (${days} يوم)`,
+    waNetLine: (rooms, floors, indoorAps, outdoorAps) =>
+      `• الشبكات و WiFi: ${rooms} غرفة / ${floors} طابق · ${indoorAps} نقطة داخلية${outdoorAps > 0 ? ` + ${outdoorAps} خارجية` : ''}`,
+    waUpsLine: (ups) => `• حماية الكهرباء: ${ups}`,
+    waExactTotal: (formatted) => `• التكلفة التقديرية: ${formatted}`,
+    waRangeTotal: (minF, maxF) => `• النطاق التقديري: من ${minF} إلى ${maxF}`,
+  },
+  en: {
+    camerasLabel: (tier) => `${tier} Cameras`,
+    camerasSpec: (indoor, outdoor) => `${indoor} indoor · ${outdoor} outdoor IP67`,
+    nvrLabel: 'NVR Recorder + Surveillance HDD',
+    nvrSpec: (ch, tb, days) => `${ch}-CH NVR · ${tb}TB HDD (${days} days)`,
+    apsLabel: (tier) => `${tier} Access Points`,
+    apsSpec: (indoor, rooms, floors, outdoor) =>
+      `${indoor} indoor (${rooms} rooms / ${floors} fl.)${outdoor > 0 ? ` · ${outdoor} outdoor IP67` : ''}`,
+    routerDualWanLabel: 'Dual-WAN Load-Balance Router & Controller',
+    routerCoreLabel: 'Core Router & Network Controller',
+    routerDualWanSpec: 'Dual-WAN failover + Guest VLAN isolation',
+    routerCoreSpec: 'Bandwidth management & seamless roaming',
+    cablingLabel: 'PoE Switch, Cat6 Cabling & Installation',
+    cablingSpec: (ports) =>
+      `${ports}-port PoE · UV/coastal conduit & full commissioning`,
+    upsNotIncluded: 'Not included',
+    upsLabel: 'UPS Power Backup Protection',
+    upsSpec: (ups) => `${ups} keeping cameras & WiFi online during outages`,
+    logisticsLabel: 'South Sinai Mobilization (Outside Dahab)',
+    logisticsSpec: 'Sharm El-Sheikh / Nuweiba / St. Catherine',
+    bundleDiscountLabel: (pct) =>
+      `Integrated Bundle Saving (CCTV + WiFi ${pct}%)`,
+    bundleDiscountSpec: 'Shared conduit, PoE rack & engineering visit',
+    daysRanges: ['1 day', '1–2 days', '2–3 days', '3–5 days'],
+    areaLabels: {
+      mashraba: 'Mashraba, Dahab',
+      assalah: 'Assalah, Dahab',
+      lighthouse: 'Lighthouse / Promenade, Dahab',
+      lagoon: 'Lagoon / Masbat, Dahab',
+      other_sinai: 'South Sinai (Outside Dahab)',
+    },
+    propLabels: {
+      villa: 'Villa / Home',
+      hotel: 'Hotel / Camp',
+      cafe: 'Cafe / Restaurant / Dive Center',
+      shop: 'Shop / Office',
+    },
+    waGreeting: 'Hello Compu Mob Dahab team,',
+    waIntro:
+      'I would like to schedule a free site inspection to confirm this online estimate:',
+    waPropertyLine: (prop, area) => `• Property: ${prop} (${area})`,
+    waCctvLine: (total, indoor, outdoor, ch, tb, days) =>
+      `• CCTV System: ${total} cameras (${indoor} indoor + ${outdoor} outdoor) · ${ch}-CH NVR · ${tb}TB HDD (${days} days)`,
+    waNetLine: (rooms, floors, indoorAps, outdoorAps) =>
+      `• Networking & WiFi: ${rooms} rooms / ${floors} floors · ${indoorAps} indoor APs${outdoorAps > 0 ? ` + ${outdoorAps} outdoor APs` : ''}`,
+    waUpsLine: (ups) => `• Power Backup: ${ups}`,
+    waExactTotal: (formatted) => `• Estimated Total: ${formatted}`,
+    waRangeTotal: (minF, maxF) => `• Estimated Range: ${minF} – ${maxF}`,
+  },
+  de: {
+    camerasLabel: (tier) => `${tier} Kameras`,
+    camerasSpec: (indoor, outdoor) => `${indoor} Innen · ${outdoor} Außen IP67`,
+    nvrLabel: 'NVR-Rekorder + Überwachungs-Festplatte',
+    nvrSpec: (ch, tb, days) => `${ch}-Kanal NVR · ${tb}TB HDD (${days} Tage)`,
+    apsLabel: (tier) => `${tier} Access Points`,
+    apsSpec: (indoor, rooms, floors, outdoor) =>
+      `${indoor} Innen (${rooms} Räume / ${floors} Etg.)${outdoor > 0 ? ` · ${outdoor} Außen IP67` : ''}`,
+    routerDualWanLabel: 'Dual-WAN Load-Balance Router & Controller',
+    routerCoreLabel: 'Haupt-Router & Netzwerk-Controller',
+    routerDualWanSpec: 'Dual-WAN-Ausfallsicherheit + Gäste-VLAN-Trennung',
+    routerCoreSpec: 'Bandbreitensteuerung & nahtloses Roaming',
+    cablingLabel: 'PoE-Switch, Cat6-Verkabelung & Montage',
+    cablingSpec: (ports) =>
+      `${ports}-Port PoE · UV-/Küsten-Schutzrohre & Inbetriebnahme`,
+    upsNotIncluded: 'Nicht enthalten',
+    upsLabel: 'USV-Notstromschutz (UPS)',
+    upsSpec: (ups) => `${ups} hält Kameras & WLAN bei Stromausfall aktiv`,
+    logisticsLabel: 'Anfahrt Süd-Sinai (außerhalb Dahab)',
+    logisticsSpec: 'Scharm El-Scheich / Nuweiba / St. Katharina',
+    bundleDiscountLabel: (pct) => `Kombi-Rabatt (CCTV + WLAN ${pct}%)`,
+    bundleDiscountSpec: 'Gemeinsame Kabelführung & Techniker-Einsatz',
+    daysRanges: ['1 Tag', '1–2 Tage', '2–3 Tage', '3–5 Tage'],
+    areaLabels: {
+      mashraba: 'Mashraba, Dahab',
+      assalah: 'Assalah, Dahab',
+      lighthouse: 'Lighthouse / Promenade, Dahab',
+      lagoon: 'Lagoon / Masbat, Dahab',
+      other_sinai: 'Süd-Sinai (außerhalb Dahab)',
+    },
+    propLabels: {
+      villa: 'Villa / Haus',
+      hotel: 'Hotel / Camp',
+      cafe: 'Café / Restaurant / Tauchbasis',
+      shop: 'Geschäft / Büro',
+    },
+    waGreeting: 'Hallo Compu Mob Dahab Team,',
+    waIntro:
+      'ich möchte eine kostenlose Besichtigung vereinbaren, um diese Online-Schätzung zu bestätigen:',
+    waPropertyLine: (prop, area) => `• Objekt: ${prop} (${area})`,
+    waCctvLine: (total, indoor, outdoor, ch, tb, days) =>
+      `• Kamerasystem: ${total} Kameras (${indoor} Innen + ${outdoor} Außen) · ${ch}-Kanal NVR · ${tb}TB HDD (${days} Tage)`,
+    waNetLine: (rooms, floors, indoorAps, outdoorAps) =>
+      `• Netzwerk & WLAN: ${rooms} Räume / ${floors} Etagen · ${indoorAps} Innen-APs${outdoorAps > 0 ? ` + ${outdoorAps} Außen-APs` : ''}`,
+    waUpsLine: (ups) => `• Notstromschutz: ${ups}`,
+    waExactTotal: (formatted) => `• Geschätzte Gesamtkosten: ${formatted}`,
+    waRangeTotal: (minF, maxF) => `• Geschätzter Bereich: ${minF} – ${maxF}`,
+  },
+  fr: {
+    camerasLabel: (tier) => `Caméras ${tier}`,
+    camerasSpec: (indoor, outdoor) =>
+      `${indoor} int. · ${outdoor} ext. IP67`,
+    nvrLabel: 'Enregistreur NVR + Disque de surveillance',
+    nvrSpec: (ch, tb, days) => `NVR ${ch} canaux · HDD ${tb}To (${days} jours)`,
+    apsLabel: (tier) => `Points d'accès ${tier}`,
+    apsSpec: (indoor, rooms, floors, outdoor) =>
+      `${indoor} int. (${rooms} pièces / ${floors} ét.)${outdoor > 0 ? ` · ${outdoor} ext. IP67` : ''}`,
+    routerDualWanLabel: 'Routeur Dual-WAN & Contrôleur réseau',
+    routerCoreLabel: 'Routeur principal & gestion réseau',
+    routerDualWanSpec: 'Basculement Dual-WAN + isolation VLAN invités',
+    routerCoreSpec: 'Gestion de bande passante & itinérance fluide',
+    cablingLabel: 'Switch PoE, câblage Cat6 & installation',
+    cablingSpec: (ports) =>
+      `Switch PoE ${ports} ports · gaines anti-UV/sel & mise en service`,
+    upsNotIncluded: 'Non inclus',
+    upsLabel: 'Onduleur de secours (UPS)',
+    upsSpec: (ups) => `${ups} maintenant caméras & WiFi actifs en cas de coupure`,
+    logisticsLabel: 'Déplacement Sinaï du Sud (hors Dahab)',
+    logisticsSpec: 'Charm el-Cheikh / Nuweiba / Sainte-Catherine',
+    bundleDiscountLabel: (pct) =>
+      `Remise pack intégré (Caméras + WiFi ${pct}%)`,
+    bundleDiscountSpec: 'Câblage mutualisé & intervention technique unique',
+    daysRanges: ['1 jour', '1–2 jours', '2–3 jours', '3–5 jours'],
+    areaLabels: {
+      mashraba: 'Mashraba, Dahab',
+      assalah: 'Assalah, Dahab',
+      lighthouse: 'Lighthouse / Promenade, Dahab',
+      lagoon: 'Lagoon / Masbat, Dahab',
+      other_sinai: 'Sinaï du Sud (hors Dahab)',
+    },
+    propLabels: {
+      villa: 'Villa / Maison',
+      hotel: 'Hôtel / Camp',
+      cafe: 'Café / Restaurant / Centre de plongée',
+      shop: 'Boutique / Bureau',
+    },
+    waGreeting: 'Bonjour équipe Compu Mob Dahab,',
+    waIntro:
+      'je souhaite planifier une visite gratuite pour confirmer cette estimation en ligne :',
+    waPropertyLine: (prop, area) => `• Lieu : ${prop} (${area})`,
+    waCctvLine: (total, indoor, outdoor, ch, tb, days) =>
+      `• Vidéosurveillance : ${total} caméras (${indoor} int. + ${outdoor} ext.) · NVR ${ch} ch · ${tb}To (${days} j)`,
+    waNetLine: (rooms, floors, indoorAps, outdoorAps) =>
+      `• Réseau & WiFi : ${rooms} pièces / ${floors} étages · ${indoorAps} AP int.${outdoorAps > 0 ? ` + ${outdoorAps} AP ext.` : ''}`,
+    waUpsLine: (ups) => `• Onduleur UPS : ${ups}`,
+    waExactTotal: (formatted) => `• Total estimé : ${formatted}`,
+    waRangeTotal: (minF, maxF) => `• Fourchette estimée : ${minF} – ${maxF}`,
+  },
+  ru: {
+    camerasLabel: (tier) => `Камеры ${tier}`,
+    camerasSpec: (indoor, outdoor) =>
+      `${indoor} внутр. · ${outdoor} уличн. IP67`,
+    nvrLabel: 'Видеорегистратор NVR + диск наблюдения',
+    nvrSpec: (ch, tb, days) => `NVR ${ch} кан. · HDD ${tb}ТБ (${days} дн.)`,
+    apsLabel: (tier) => `Точки доступа ${tier}`,
+    apsSpec: (indoor, rooms, floors, outdoor) =>
+      `${indoor} внутр. (${rooms} комн. / ${floors} эт.)${outdoor > 0 ? ` · ${outdoor} уличн. IP67` : ''}`,
+    routerDualWanLabel: 'Dual-WAN роутер с резервированием + контроллер',
+    routerCoreLabel: 'Главный роутер и контроллер сети',
+    routerDualWanSpec: 'Резерв двух каналов + гостевой VLAN',
+    routerCoreSpec: 'Контроль скорости и бесшовный роуминг',
+    cablingLabel: 'PoE-коммутатор, кабель Cat6 и монтаж',
+    cablingSpec: (ports) =>
+      `PoE ${ports} портов · УФ/морская гофра и настройка`,
+    upsNotIncluded: 'Не добавлено',
+    upsLabel: 'Резервное питание (UPS / ИБП)',
+    upsSpec: (ups) => `${ups} для работы камер и WiFi при перебоях света`,
+    logisticsLabel: 'Выезд по Южному Синаю (вне Дахаба)',
+    logisticsSpec: 'Шарм-эль-Шейх / Нувейба / Св. Екатерина',
+    bundleDiscountLabel: (pct) => `Скидка за комплект (CCTV + WiFi ${pct}%)`,
+    bundleDiscountSpec: 'Общая прокладка кабеля и единый выезд инженеров',
+    daysRanges: ['1 день', '1–2 дня', '2–3 дня', '3–5 дней'],
+    areaLabels: {
+      mashraba: 'Машраба, Дахаб',
+      assalah: 'Ассала, Дахаб',
+      lighthouse: 'Лайтхаус / Набережная, Дахаб',
+      lagoon: 'Лагуна / Масбат, Дахаб',
+      other_sinai: 'Южный Синай (вне Дахаба)',
+    },
+    propLabels: {
+      villa: 'Вилла / Дом',
+      hotel: 'Отель / Кемп',
+      cafe: 'Кафе / Ресторан / Дайв-центр',
+      shop: 'Магазин / Офис',
+    },
+    waGreeting: 'Здравствуйте, команда Compu Mob Дахаб!',
+    waIntro:
+      'Хочу заказать бесплатный осмотр объекта и уточнить этот онлайн-расчёт:',
+    waPropertyLine: (prop, area) => `• Объект: ${prop} (${area})`,
+    waCctvLine: (total, indoor, outdoor, ch, tb, days) =>
+      `• Видеонаблюдение: ${total} камер (${indoor} внутр. + ${outdoor} уличн.) · NVR ${ch} кан. · ${tb}ТБ (${days} дн.)`,
+    waNetLine: (rooms, floors, indoorAps, outdoorAps) =>
+      `• Сеть и WiFi: ${rooms} комн. / ${floors} эт. · ${indoorAps} внутр. AP${outdoorAps > 0 ? ` + ${outdoorAps} уличн. AP` : ''}`,
+    waUpsLine: (ups) => `• Резервное питание: ${ups}`,
+    waExactTotal: (formatted) => `• Ориентировочная сумма: ${formatted}`,
+    waRangeTotal: (minF, maxF) => `• Ориентировочный диапазон: ${minF} – ${maxF}`,
+  },
+};
+
 export function calculateSystemEstimate(
   rawInput: EstimatorInput,
   locale: Locale = 'ar',
   config: CostEstimatorConfig = DEFAULT_ESTIMATOR_CONFIG,
 ): EstimatorResult {
   const isAr = locale === 'ar';
+  const t = ESTIMATOR_CALC_COPY[locale];
   const includeCctv = rawInput.mode === 'cctv' || rawInput.mode === 'bundle';
   const includeNet = rawInput.mode === 'networking' || rawInput.mode === 'bundle';
 
@@ -1001,10 +1295,8 @@ export function calculateSystemEstimate(
     lineItems.push({
       id: 'cctv-cameras',
       category: 'cctv',
-      label: isAr ? `كاميرات ${tierShortName}` : `${tierShortName} Cameras`,
-      spec: isAr
-        ? `${indoorCameras} داخلية · ${outdoorCameras} خارجية IP67`
-        : `${indoorCameras} indoor · ${outdoorCameras} outdoor IP67`,
+      label: t.camerasLabel(tierShortName),
+      spec: t.camerasSpec(indoorCameras, outdoorCameras),
       amountEgp: camerasCost,
     });
 
@@ -1029,12 +1321,8 @@ export function calculateSystemEstimate(
     lineItems.push({
       id: 'cctv-nvr-storage',
       category: 'cctv',
-      label: isAr
-        ? 'جهاز التسجيل NVR + هارد مراقبة'
-        : 'NVR Recorder + Surveillance HDD',
-      spec: isAr
-        ? `NVR ${nvrChannels} قناة · هارد ${storageTb}TB (${rawInput.recordingDays} يوم)`
-        : `${nvrChannels}-CH NVR · ${storageTb}TB HDD (${rawInput.recordingDays} days)`,
+      label: t.nvrLabel,
+      spec: t.nvrSpec(nvrChannels, storageTb, rawInput.recordingDays),
       amountEgp: nvrCost + storage.priceEgp,
     });
   }
@@ -1064,10 +1352,8 @@ export function calculateSystemEstimate(
     lineItems.push({
       id: 'net-aps',
       category: 'networking',
-      label: isAr ? `نقاط توزيع ${netTierLabel}` : `${netTierLabel} Access Points`,
-      spec: isAr
-        ? `${indoorAps} داخلية (${roomsCount} غرفة / ${floorsCount} طابق)${outdoorAps > 0 ? ` · ${outdoorAps} خارجية IP67` : ''}`
-        : `${indoorAps} indoor (${roomsCount} rooms / ${floorsCount} fl.)${outdoorAps > 0 ? ` · ${outdoorAps} outdoor IP67` : ''}`,
+      label: t.apsLabel(netTierLabel),
+      spec: t.apsSpec(indoorAps, roomsCount, floorsCount, outdoorAps),
       amountEgp: apsCost,
     });
 
@@ -1076,21 +1362,14 @@ export function calculateSystemEstimate(
     lineItems.push({
       id: 'net-router',
       category: 'networking',
-      label: isAr
-        ? rawInput.networkTier === 'resort_dual_wan'
-          ? 'راوتر Dual-WAN دمج خطوط + وحدة تحكم'
-          : 'راوتر رئيسي وإدارة الشبكة'
-        : rawInput.networkTier === 'resort_dual_wan'
-          ? 'Dual-WAN Load-Balance Router & Controller'
-          : 'Core Router & Network Controller',
+      label:
+        rawInput.networkTier === 'resort_dual_wan'
+          ? t.routerDualWanLabel
+          : t.routerCoreLabel,
       spec:
         rawInput.networkTier === 'resort_dual_wan'
-          ? isAr
-            ? 'دمج خطي إنترنت + فصل شبكة النزلاء VLAN'
-            : 'Dual-WAN failover + Guest VLAN isolation'
-          : isAr
-            ? 'تنظيم سرعة المستخدمين واستقرار البث'
-            : 'Bandwidth management & seamless roaming',
+          ? t.routerDualWanSpec
+          : t.routerCoreSpec,
       amountEgp: coreRouterCost,
     });
   }
@@ -1127,17 +1406,13 @@ export function calculateSystemEstimate(
   lineItems.push({
     id: 'cabling-install',
     category: 'cabling',
-    label: isAr
-      ? 'سويتش PoE وكابلات Cat6 والتركيب المحمي'
-      : 'PoE Switch, Cat6 Cabling & Installation',
-    spec: isAr
-      ? `سويتش ${poeSwitchPorts} منفذ · مواسير مقاومة للشمس والملوحة + برمجة`
-      : `${poeSwitchPorts}-port PoE · UV/coastal conduit & full commissioning`,
+    label: t.cablingLabel,
+    spec: t.cablingSpec(poeSwitchPorts),
     amountEgp: cablingAndInstallCost,
   });
 
   // 4. Optional UPS Power Protection
-  let upsLabel = isAr ? 'غير مضاف' : 'Not included';
+  let upsLabel = t.upsNotIncluded;
   if (config.enabledFeatures.allowUps && rawInput.includeUps) {
     const isHeavy = totalCameras > 12 || indoorAps + outdoorAps > 8;
     const isMedium = totalCameras > 4 || indoorAps + outdoorAps > 3;
@@ -1155,10 +1430,8 @@ export function calculateSystemEstimate(
     lineItems.push({
       id: 'ups-backup',
       category: 'power',
-      label: isAr ? 'حماية الطاقة الاحتياطية (UPS)' : 'UPS Power Backup Protection',
-      spec: isAr
-        ? `${upsLabel} لتشغيل النظام دون انقطاع عند تذبذب الكهرباء`
-        : `${upsLabel} keeping cameras & WiFi online during outages`,
+      label: t.upsLabel,
+      spec: t.upsSpec(upsLabel),
       amountEgp: upsCost,
     });
   }
@@ -1169,12 +1442,8 @@ export function calculateSystemEstimate(
     lineItems.push({
       id: 'sinai-logistics',
       category: 'logistics',
-      label: isAr
-        ? 'انتقالات فريق التركيب خارج دهب (جنوب سيناء)'
-        : 'South Sinai Mobilization (Outside Dahab)',
-      spec: isAr
-        ? 'شرم الشيخ / نويبع / سانت كاترين'
-        : 'Sharm El-Sheikh / Nuweiba / St. Catherine',
+      label: t.logisticsLabel,
+      spec: t.logisticsSpec,
       amountEgp: config.pricingRules.outsideDahabFeeEgp,
     });
   }
@@ -1190,12 +1459,8 @@ export function calculateSystemEstimate(
     lineItems.push({
       id: 'bundle-discount',
       category: 'discount',
-      label: isAr
-        ? `خصم الباقة المتكاملة (كاميرات + شبكات ${config.pricingRules.bundleDiscountPercent}%)`
-        : `Integrated Bundle Saving (CCTV + WiFi ${config.pricingRules.bundleDiscountPercent}%)`,
-      spec: isAr
-        ? 'توفير في التمديدات المشتركة وزيارة التركيب'
-        : 'Shared conduit, PoE rack & engineering visit',
+      label: t.bundleDiscountLabel(config.pricingRules.bundleDiscountPercent),
+      spec: t.bundleDiscountSpec,
       amountEgp: -bundleDiscountEgp,
     });
   }
@@ -1214,20 +1479,12 @@ export function calculateSystemEstimate(
 
   const estimatedDaysRange =
     totalEndpoints <= 6
-      ? isAr
-        ? 'يوم واحد'
-        : '1 day'
+      ? t.daysRanges[0]
       : totalEndpoints <= 16
-        ? isAr
-          ? '1 – 2 يوم'
-          : '1–2 days'
+        ? t.daysRanges[1]
         : totalEndpoints <= 28
-          ? isAr
-            ? '2 – 3 أيام'
-            : '2–3 days'
-          : isAr
-            ? '3 – 5 أيام'
-            : '3–5 days';
+          ? t.daysRanges[2]
+          : t.daysRanges[3];
 
   return {
     subtotalEgp,
@@ -1269,85 +1526,46 @@ export function formatEstimatorWhatsAppMessage(
   locale: Locale = 'ar',
   config: CostEstimatorConfig = DEFAULT_ESTIMATOR_CONFIG,
 ): string {
-  const areaLabelsAr: Record<DahabAreaId, string> = {
-    mashraba: 'المشربة - دهب',
-    assalah: 'العسلة - دهب',
-    lighthouse: 'الممشى / اللايت هاوس - دهب',
-    lagoon: 'اللاجونا / المسبط - دهب',
-    other_sinai: 'جنوب سيناء (خارج دهب)',
-  };
-  const areaLabelsEn: Record<DahabAreaId, string> = {
-    mashraba: 'Mashraba, Dahab',
-    assalah: 'Assalah, Dahab',
-    lighthouse: 'Lighthouse / Promenade, Dahab',
-    lagoon: 'Lagoon / Masbat, Dahab',
-    other_sinai: 'South Sinai (Outside Dahab)',
-  };
-
-  const propLabelsAr: Record<PropertyTypeId, string> = {
-    villa: 'فيلا / منزل',
-    hotel: 'فندق / كامب سياحي',
-    cafe: 'مطعم / كافيه / مركز غوص',
-    shop: 'محل تجاري / مكتب',
-  };
-  const propLabelsEn: Record<PropertyTypeId, string> = {
-    villa: 'Villa / Home',
-    hotel: 'Hotel / Camp',
-    cafe: 'Cafe / Restaurant / Dive Center',
-    shop: 'Shop / Office',
-  };
-
+  const t = ESTIMATOR_CALC_COPY[locale];
   const isExact = result.minTotalEgp === result.maxTotalEgp;
 
-  if (locale === 'ar') {
-    const lines = [
-      'مرحباً فريق Compu Mob في دهب،',
-      'أرغب في معاينة مجانية وتأكيد التسعيرة التقديرية التالية من حاسبة الموقع:',
-      `• نوع المكان: ${propLabelsAr[input.propertyType]} (${areaLabelsAr[input.dahabArea]})`,
-    ];
-    if (result.specs.totalCameras > 0) {
-      lines.push(
-        `• كاميرات المراقبة: ${result.specs.totalCameras} كاميرا (${input.indoorCameras} داخلية + ${input.outdoorCameras} خارجية) · NVR ${result.specs.nvrChannels} قناة · هارد ${result.specs.storageTb}TB (${input.recordingDays} يوم)`,
-      );
-    }
-    if (result.specs.indoorAps > 0 || result.specs.outdoorAps > 0) {
-      lines.push(
-        `• الشبكات و WiFi: ${input.roomsCount} غرفة / ${input.floorsCount} طابق · ${result.specs.indoorAps} نقطة داخلية${result.specs.outdoorAps > 0 ? ` + ${result.specs.outdoorAps} خارجية` : ''}`,
-      );
-    }
-    if (config.enabledFeatures.allowUps && input.includeUps) {
-      lines.push(`• حماية الكهرباء: ${result.specs.upsLabel}`);
-    }
-    lines.push(
-      isExact
-        ? `• التكلفة التقديرية: ${formatEgp(result.estimatedTotalEgp, 'ar', config)}`
-        : `• النطاق التقديري: من ${formatEgp(result.minTotalEgp, 'ar', config)} إلى ${formatEgp(result.maxTotalEgp, 'ar', config)}`,
-    );
-    return lines.join('\n');
-  }
-
   const lines = [
-    'Hello Compu Mob Dahab team,',
-    'I would like to schedule a free site inspection to confirm this online estimate:',
-    `• Property: ${propLabelsEn[input.propertyType]} (${areaLabelsEn[input.dahabArea]})`,
+    t.waGreeting,
+    t.waIntro,
+    t.waPropertyLine(t.propLabels[input.propertyType], t.areaLabels[input.dahabArea]),
   ];
   if (result.specs.totalCameras > 0) {
     lines.push(
-      `• CCTV System: ${result.specs.totalCameras} cameras (${input.indoorCameras} indoor + ${input.outdoorCameras} outdoor) · ${result.specs.nvrChannels}-CH NVR · ${result.specs.storageTb}TB HDD (${input.recordingDays} days)`,
+      t.waCctvLine(
+        result.specs.totalCameras,
+        input.indoorCameras,
+        input.outdoorCameras,
+        result.specs.nvrChannels,
+        result.specs.storageTb,
+        input.recordingDays,
+      ),
     );
   }
   if (result.specs.indoorAps > 0 || result.specs.outdoorAps > 0) {
     lines.push(
-      `• Networking & WiFi: ${input.roomsCount} rooms / ${input.floorsCount} floors · ${result.specs.indoorAps} indoor APs${result.specs.outdoorAps > 0 ? ` + ${result.specs.outdoorAps} outdoor APs` : ''}`,
+      t.waNetLine(
+        input.roomsCount,
+        input.floorsCount,
+        result.specs.indoorAps,
+        result.specs.outdoorAps,
+      ),
     );
   }
   if (config.enabledFeatures.allowUps && input.includeUps) {
-    lines.push(`• Power Backup: ${result.specs.upsLabel}`);
+    lines.push(t.waUpsLine(result.specs.upsLabel));
   }
   lines.push(
     isExact
-      ? `• Estimated Total: ${formatEgp(result.estimatedTotalEgp, 'en', config)}`
-      : `• Estimated Range: ${formatEgp(result.minTotalEgp, 'en', config)} – ${formatEgp(result.maxTotalEgp, 'en', config)}`,
+      ? t.waExactTotal(formatEgp(result.estimatedTotalEgp, locale, config))
+      : t.waRangeTotal(
+          formatEgp(result.minTotalEgp, locale, config),
+          formatEgp(result.maxTotalEgp, locale, config),
+        ),
   );
   return lines.join('\n');
 }

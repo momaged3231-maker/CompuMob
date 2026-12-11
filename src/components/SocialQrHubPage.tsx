@@ -22,7 +22,7 @@ import {
 } from 'lucide-react';
 import { COMPUMOB_MAPS_PROFILE } from '../data/googleReviews';
 import { BRAND_ASSETS } from '../data/services';
-import type { Locale } from '../i18n/types';
+import { SUPPORTED_LOCALES, type Locale } from '../i18n/types';
 import { buildWhatsAppUrl } from '../utils/contact';
 import {
   generatePrintableQrCardDataUrl,
@@ -34,8 +34,11 @@ import {
 import {
   buildSocialHubShareUrl,
   buildVCardString,
+  DEFAULT_SOCIAL_HUB_CONFIG,
   isValidSocialUrl,
   type SocialHubConfig,
+  type SocialHubLink,
+  type SocialHubPhone,
 } from '../utils/socialHub';
 import {
   SOCIAL_PLATFORM_META,
@@ -52,6 +55,406 @@ interface SocialQrHubPageProps {
   onOpenProjects: () => void;
 }
 
+interface SocialHubUiStrings {
+  mainSite: string;
+  contactHubBadge: string;
+  languageLabel: string;
+  lightMode: string;
+  darkMode: string;
+  shareHubAria: string;
+  locationBadge: string;
+  sinceBadge: string;
+  vcardSaved: string;
+  saveContactBtn: string;
+  linkCopied: string;
+  copyLinkBtn: string;
+  qrJumpBtn: string;
+  directPhonesHeading: string;
+  linesUnit: string;
+  callBtn: string;
+  whatsappBtn: string;
+  copyNumberAria: string;
+  socialsHeading: string;
+  channelsUnit: string;
+  emptySocials: string;
+  emailLabel: string;
+  quickLinksAria: string;
+  fullWebsiteBtn: string;
+  costEstimatorBtn: string;
+  ourPortfolioBtn: string;
+  qrHeading: string;
+  qrSubheading: string;
+  qrImageAlt: (brandName: string) => string;
+  qrScanHint: string;
+  preparingCard: string;
+  downloadPrintCard: string;
+  downloadPng: string;
+  downloadSvg: string;
+  copyUrlAria: string;
+  copiedShort: string;
+  copyShort: string;
+  branchAddressLabel: string;
+  workingHoursLabel: string;
+  openMapsBtn: string;
+  defaultTagline: string;
+  defaultBio: string;
+  defaultAddress: string;
+  defaultHours: string;
+  defaultWhatsappPrefill: string;
+  defaultPhoneLabels: Record<string, string>;
+  defaultSocialTitles: Record<string, string>;
+}
+
+const SOCIAL_HUB_UI: Record<Locale, SocialHubUiStrings> = {
+  ar: {
+    mainSite: 'الموقع الرئيسي',
+    contactHubBadge: 'بطاقة التواصل',
+    languageLabel: 'اختيار اللغة',
+    lightMode: 'الوضع الفاتح',
+    darkMode: 'الوضع الداكن',
+    shareHubAria: 'مشاركة رابط البطاقة',
+    locationBadge: 'دهب، جنوب سيناء',
+    sinceBadge: 'منذ 2006',
+    vcardSaved: 'تم تنزيل جهة الاتصال (.vcf)',
+    saveContactBtn: 'حفظ أرقامنا في هاتفك',
+    linkCopied: 'تم نسخ الرابط',
+    copyLinkBtn: 'نسخ الرابط',
+    qrJumpBtn: 'كود QR',
+    directPhonesHeading: 'أرقام التواصل المباشر والواتساب',
+    linesUnit: 'أرقام',
+    callBtn: 'اتصال',
+    whatsappBtn: 'واتساب',
+    copyNumberAria: 'نسخ الرقم',
+    socialsHeading: 'صفحاتنا على السوشيال ميديا',
+    channelsUnit: 'قنوات',
+    emptySocials: 'يمكنك إضافة وتعديل روابط السوشيال ميديا من لوحة التحكم.',
+    emailLabel: 'البريد الإلكتروني',
+    quickLinksAria: 'روابط سريعة للموقع',
+    fullWebsiteBtn: 'الموقع الرئيسي',
+    costEstimatorBtn: 'حاسبة التكلفة',
+    ourPortfolioBtn: 'معرض أعمالنا',
+    qrHeading: 'كود QR لهذه الصفحة',
+    qrSubheading: 'جاهز للمسح الفوري والطباعة على الكروت واللافتات',
+    qrImageAlt: (brandName) => `رمز QR للتواصل مع ${brandName}`,
+    qrScanHint: 'وجّه كاميرا الهاتف لفتح جميع الأرقام والسوشيال',
+    preparingCard: 'جاري تجهيز البطاقة...',
+    downloadPrintCard: 'تحميل بطاقة QR جاهزة للطباعة (PNG)',
+    downloadPng: 'كود PNG عالي الدقة',
+    downloadSvg: 'ملف SVG للطباعة',
+    copyUrlAria: 'نسخ الرابط',
+    copiedShort: 'تم النسخ',
+    copyShort: 'نسخ',
+    branchAddressLabel: 'عنوان المقر',
+    workingHoursLabel: 'ساعات العمل',
+    openMapsBtn: 'افتح الاتجاهات على Google Maps',
+    defaultTagline: DEFAULT_SOCIAL_HUB_CONFIG.taglineAr,
+    defaultBio: DEFAULT_SOCIAL_HUB_CONFIG.bioAr,
+    defaultAddress: DEFAULT_SOCIAL_HUB_CONFIG.addressAr,
+    defaultHours: DEFAULT_SOCIAL_HUB_CONFIG.hoursAr,
+    defaultWhatsappPrefill: DEFAULT_SOCIAL_HUB_CONFIG.whatsappPrefillAr,
+    defaultPhoneLabels: {
+      'phone-1': 'الخط الأول — استشارات ومعاينات',
+      'phone-2': 'الخط الثاني — الدعم الفني والطلبات',
+    },
+    defaultSocialTitles: {
+      'social-facebook': 'صفحة فيسبوك الرسمية',
+      'social-instagram': 'إنستجرام',
+      'social-tiktok': 'تيك توك',
+      'social-maps': 'موقعنا وتقييماتنا على Google Maps',
+    },
+  },
+  en: {
+    mainSite: 'Main Site',
+    contactHubBadge: 'Contact Hub',
+    languageLabel: 'Select language',
+    lightMode: 'Light mode',
+    darkMode: 'Dark mode',
+    shareHubAria: 'Share contact hub link',
+    locationBadge: 'Dahab, South Sinai',
+    sinceBadge: 'Since 2006',
+    vcardSaved: 'Contact Downloaded (.vcf)',
+    saveContactBtn: 'Save Contact to Phone',
+    linkCopied: 'Link Copied',
+    copyLinkBtn: 'Copy Link',
+    qrJumpBtn: 'QR Code',
+    directPhonesHeading: 'Direct Call & WhatsApp',
+    linesUnit: 'lines',
+    callBtn: 'Call',
+    whatsappBtn: 'WhatsApp',
+    copyNumberAria: 'Copy number',
+    socialsHeading: 'Social Media & Official Links',
+    channelsUnit: 'channels',
+    emptySocials: 'Add or update social links from the Admin Dashboard.',
+    emailLabel: 'Email',
+    quickLinksAria: 'Quick Website Links',
+    fullWebsiteBtn: 'Full Website',
+    costEstimatorBtn: 'Cost Estimator',
+    ourPortfolioBtn: 'Our Portfolio',
+    qrHeading: 'QR Code for This Page',
+    qrSubheading: 'Ready to scan or print on business cards & flyers',
+    qrImageAlt: (brandName) => `QR Code for ${brandName}`,
+    qrScanHint: 'Point any phone camera to open all contacts',
+    preparingCard: 'Preparing Card...',
+    downloadPrintCard: 'Download Print-Ready QR Card (PNG)',
+    downloadPng: 'HD QR PNG',
+    downloadSvg: 'Vector SVG',
+    copyUrlAria: 'Copy URL',
+    copiedShort: 'Copied',
+    copyShort: 'Copy',
+    branchAddressLabel: 'Branch Address',
+    workingHoursLabel: 'Working Hours',
+    openMapsBtn: 'Open Directions on Google Maps',
+    defaultTagline: DEFAULT_SOCIAL_HUB_CONFIG.taglineEn,
+    defaultBio: DEFAULT_SOCIAL_HUB_CONFIG.bioEn,
+    defaultAddress: DEFAULT_SOCIAL_HUB_CONFIG.addressEn,
+    defaultHours: DEFAULT_SOCIAL_HUB_CONFIG.hoursEn,
+    defaultWhatsappPrefill: DEFAULT_SOCIAL_HUB_CONFIG.whatsappPrefillEn,
+    defaultPhoneLabels: {
+      'phone-1': 'Line 1 — Consultations & Site Visits',
+      'phone-2': 'Line 2 — Technical Support & Orders',
+    },
+    defaultSocialTitles: {
+      'social-facebook': 'Official Facebook Page',
+      'social-instagram': 'Instagram',
+      'social-tiktok': 'TikTok',
+      'social-maps': 'Location & Reviews on Google Maps',
+    },
+  },
+  de: {
+    mainSite: 'Hauptseite',
+    contactHubBadge: 'Kontaktkarte',
+    languageLabel: 'Sprache wählen',
+    lightMode: 'Heller Modus',
+    darkMode: 'Dunkler Modus',
+    shareHubAria: 'Kontakt-Link teilen',
+    locationBadge: 'Dahab, Süd-Sinai',
+    sinceBadge: 'Seit 2006',
+    vcardSaved: 'Kontakt gespeichert (.vcf)',
+    saveContactBtn: 'Kontakt im Telefon speichern',
+    linkCopied: 'Link kopiert',
+    copyLinkBtn: 'Link kopieren',
+    qrJumpBtn: 'QR-Code',
+    directPhonesHeading: 'Direktanruf & WhatsApp',
+    linesUnit: 'Leitungen',
+    callBtn: 'Anrufen',
+    whatsappBtn: 'WhatsApp',
+    copyNumberAria: 'Nummer kopieren',
+    socialsHeading: 'Social Media & offizielle Kanäle',
+    channelsUnit: 'Kanäle',
+    emptySocials: 'Social-Links können im Admin-Bereich hinzugefügt werden.',
+    emailLabel: 'E-Mail',
+    quickLinksAria: 'Schnellzugriff Website',
+    fullWebsiteBtn: 'Hauptseite',
+    costEstimatorBtn: 'Kostenrechner',
+    ourPortfolioBtn: 'Unsere Projekte',
+    qrHeading: 'QR-Code für diese Seite',
+    qrSubheading: 'Bereit zum Scannen oder Drucken auf Visitenkarten & Schildern',
+    qrImageAlt: (brandName) => `QR-Code für ${brandName}`,
+    qrScanHint: 'Handykamera darauf richten, um alle Kontakte zu öffnen',
+    preparingCard: 'Karte wird erstellt...',
+    downloadPrintCard: 'Druckfertige QR-Karte laden (PNG)',
+    downloadPng: 'HD QR PNG',
+    downloadSvg: 'Vektor-SVG',
+    copyUrlAria: 'URL kopieren',
+    copiedShort: 'Kopiert',
+    copyShort: 'Kopieren',
+    branchAddressLabel: 'Standortadresse',
+    workingHoursLabel: 'Öffnungszeiten',
+    openMapsBtn: 'Route in Google Maps öffnen',
+    defaultTagline: 'IT- & Smart-Security-Lösungen — Dahab',
+    defaultBio:
+      'Autorisierter Tiandy-Fachhändler in Dahab seit 2006 — Überwachungskameras, WiFi-Netzwerke, Smart Security, POS-Systeme, USV-Stromschutz, IT-Service & Schnelldruck.',
+    defaultAddress: 'Peace Rd · Dahab, Süd-Sinai, Ägypten',
+    defaultHours: 'Täglich 09:30 – 22:00 Uhr',
+    defaultWhatsappPrefill:
+      'Hallo Compu Mob Dahab Team, ich kontaktiere Sie über Ihre digitale QR-Kontaktkarte.',
+    defaultPhoneLabels: {
+      'phone-1': 'Leitung 1 — Beratung & Vor-Ort-Besichtigung',
+      'phone-2': 'Leitung 2 — Technischer Support & Bestellungen',
+    },
+    defaultSocialTitles: {
+      'social-facebook': 'Offizielle Facebook-Seite',
+      'social-instagram': 'Instagram',
+      'social-tiktok': 'TikTok',
+      'social-maps': 'Standort & Bewertungen auf Google Maps',
+    },
+  },
+  fr: {
+    mainSite: 'Site principal',
+    contactHubBadge: 'Carte de contact',
+    languageLabel: 'Choisir la langue',
+    lightMode: 'Mode clair',
+    darkMode: 'Mode sombre',
+    shareHubAria: 'Partager le lien de contact',
+    locationBadge: 'Dahab, Sinaï du Sud',
+    sinceBadge: 'Depuis 2006',
+    vcardSaved: 'Contact téléchargé (.vcf)',
+    saveContactBtn: 'Enregistrer le contact',
+    linkCopied: 'Lien copié',
+    copyLinkBtn: 'Copier le lien',
+    qrJumpBtn: 'Code QR',
+    directPhonesHeading: 'Appel direct & WhatsApp',
+    linesUnit: 'lignes',
+    callBtn: 'Appeler',
+    whatsappBtn: 'WhatsApp',
+    copyNumberAria: 'Copier le numéro',
+    socialsHeading: 'Réseaux sociaux & liens officiels',
+    channelsUnit: 'canaux',
+    emptySocials: 'Ajoutez ou modifiez vos liens depuis le tableau de bord.',
+    emailLabel: 'E-mail',
+    quickLinksAria: 'Liens rapides du site',
+    fullWebsiteBtn: 'Site complet',
+    costEstimatorBtn: 'Estimateur',
+    ourPortfolioBtn: 'Nos projets',
+    qrHeading: 'Code QR de cette page',
+    qrSubheading: 'Prêt à scanner ou imprimer sur vos cartes et flyers',
+    qrImageAlt: (brandName) => `Code QR pour ${brandName}`,
+    qrScanHint: 'Pointez la caméra pour ouvrir tous nos contacts',
+    preparingCard: 'Préparation de la carte...',
+    downloadPrintCard: 'Télécharger la carte QR imprimable (PNG)',
+    downloadPng: 'QR HD PNG',
+    downloadSvg: 'SVG Vectoriel',
+    copyUrlAria: "Copier l'URL",
+    copiedShort: 'Copié',
+    copyShort: 'Copier',
+    branchAddressLabel: 'Adresse du bureau',
+    workingHoursLabel: "Horaires d'ouverture",
+    openMapsBtn: "Ouvrir l'itinéraire sur Google Maps",
+    defaultTagline: 'Solutions IT & Sécurité Intelligente — Dahab',
+    defaultBio:
+      'Revendeur agréé Tiandy à Dahab depuis 2006 — Caméras de surveillance, réseaux WiFi, sécurité connectée, caisses POS, onduleurs UPS, maintenance IT et impression rapide.',
+    defaultAddress: 'Peace Rd · Dahab, Sinaï du Sud, Égypte',
+    defaultHours: 'Tous les jours 09h30 – 22h00',
+    defaultWhatsappPrefill:
+      'Bonjour équipe Compu Mob Dahab, je vous contacte via votre carte de contact QR.',
+    defaultPhoneLabels: {
+      'phone-1': 'Ligne 1 — Conseils & visites sur site',
+      'phone-2': 'Ligne 2 — Support technique & commandes',
+    },
+    defaultSocialTitles: {
+      'social-facebook': 'Page Facebook officielle',
+      'social-instagram': 'Instagram',
+      'social-tiktok': 'TikTok',
+      'social-maps': 'Localisation & avis sur Google Maps',
+    },
+  },
+  ru: {
+    mainSite: 'Главный сайт',
+    contactHubBadge: 'Визитка',
+    languageLabel: 'Выбор языка',
+    lightMode: 'Светлая тема',
+    darkMode: 'Тёмная тема',
+    shareHubAria: 'Поделиться ссылкой на визитку',
+    locationBadge: 'Дахаб, Южный Синай',
+    sinceBadge: 'С 2006 года',
+    vcardSaved: 'Контакт сохранён (.vcf)',
+    saveContactBtn: 'Сохранить контакты в телефон',
+    linkCopied: 'Ссылка скопирована',
+    copyLinkBtn: 'Копировать ссылку',
+    qrJumpBtn: 'QR-код',
+    directPhonesHeading: 'Прямые звонки и WhatsApp',
+    linesUnit: 'линии',
+    callBtn: 'Позвонить',
+    whatsappBtn: 'WhatsApp',
+    copyNumberAria: 'Скопировать номер',
+    socialsHeading: 'Соцсети и официальные каналы',
+    channelsUnit: 'каналов',
+    emptySocials: 'Добавьте ссылки соцсетей в панели администратора.',
+    emailLabel: 'Электронная почта',
+    quickLinksAria: 'Быстрые ссылки сайта',
+    fullWebsiteBtn: 'Основной сайт',
+    costEstimatorBtn: 'Калькулятор',
+    ourPortfolioBtn: 'Наши проекты',
+    qrHeading: 'QR-код этой страницы',
+    qrSubheading: 'Готов к сканированию и печати на визитках и вывесках',
+    qrImageAlt: (brandName) => `QR-код ${brandName}`,
+    qrScanHint: 'Наведите камеру телефона, чтобы открыть все контакты',
+    preparingCard: 'Подготовка карточки...',
+    downloadPrintCard: 'Скачать QR-карточку для печати (PNG)',
+    downloadPng: 'HD QR PNG',
+    downloadSvg: 'Вектор SVG',
+    copyUrlAria: 'Копировать URL',
+    copiedShort: 'Готово',
+    copyShort: 'Копировать',
+    branchAddressLabel: 'Адрес офиса',
+    workingHoursLabel: 'Часы работы',
+    openMapsBtn: 'Открыть маршрут в Google Maps',
+    defaultTagline: 'IT-решения и умные системы безопасности — Дахаб',
+    defaultBio:
+      'Авторизованный дилер Tiandy в Дахабе с 2006 года — видеонаблюдение, WiFi-сети, умная безопасность, POS-системы, ИБП (UPS), IT-поддержка и срочная печать.',
+    defaultAddress: 'Peace Rd · Дахаб, Южный Синай, Египет',
+    defaultHours: 'Ежедневно 09:30 – 22:00',
+    defaultWhatsappPrefill:
+      'Здравствуйте, команда Compu Mob Дахаб! Пишу вам с вашей цифровой QR-визитки.',
+    defaultPhoneLabels: {
+      'phone-1': 'Линия 1 — Консультации и выезд на объект',
+      'phone-2': 'Линия 2 — Техподдержка и заказы',
+    },
+    defaultSocialTitles: {
+      'social-facebook': 'Официальная страница Facebook',
+      'social-instagram': 'Instagram',
+      'social-tiktok': 'TikTok',
+      'social-maps': 'Локация и отзывы в Google Maps',
+    },
+  },
+};
+
+function resolveLocalizedField(
+  locale: Locale,
+  arValue: string,
+  enValue: string,
+  defaultEnValue: string,
+  localizedDefault: string,
+): string {
+  if (locale === 'ar') return arValue;
+  if (locale === 'en') return enValue;
+  // Preserve admin-customized English copy if edited; otherwise show translated default for de/fr/ru
+  if (enValue.trim() === defaultEnValue.trim()) {
+    return localizedDefault;
+  }
+  return enValue;
+}
+
+function resolvePhoneLabel(
+  phone: SocialHubPhone,
+  locale: Locale,
+  ui: SocialHubUiStrings,
+): string {
+  if (locale === 'ar') return phone.labelAr;
+  if (locale === 'en') return phone.labelEn;
+  const defaultPhone = DEFAULT_SOCIAL_HUB_CONFIG.phones.find(
+    (p) => p.id === phone.id,
+  );
+  if (
+    defaultPhone &&
+    phone.labelEn.trim() === defaultPhone.labelEn.trim() &&
+    ui.defaultPhoneLabels[phone.id]
+  ) {
+    return ui.defaultPhoneLabels[phone.id];
+  }
+  return phone.labelEn;
+}
+
+function resolveSocialTitle(
+  link: SocialHubLink,
+  locale: Locale,
+  ui: SocialHubUiStrings,
+): string {
+  if (locale === 'ar') return link.titleAr;
+  if (locale === 'en') return link.titleEn;
+  const defaultLink = DEFAULT_SOCIAL_HUB_CONFIG.socials.find(
+    (s) => s.id === link.id,
+  );
+  if (
+    defaultLink &&
+    link.titleEn.trim() === defaultLink.titleEn.trim() &&
+    ui.defaultSocialTitles[link.id]
+  ) {
+    return ui.defaultSocialTitles[link.id];
+  }
+  return link.titleEn;
+}
+
 export function SocialQrHubPage({
   config,
   locale,
@@ -61,7 +464,8 @@ export function SocialQrHubPage({
   onNavigateHome,
   onOpenProjects,
 }: SocialQrHubPageProps) {
-  const isAr = locale === 'ar';
+  const isRtl = locale === 'ar';
+  const ui = SOCIAL_HUB_UI[locale];
   const [qrDataUrl, setQrDataUrl] = useState<string>('');
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [downloadingCard, setDownloadingCard] = useState(false);
@@ -79,6 +483,42 @@ export function SocialQrHubPage({
         (s) => s.enabled && s.url.trim().length > 0 && isValidSocialUrl(s.url),
       ),
     [config.socials],
+  );
+
+  const tagline = resolveLocalizedField(
+    locale,
+    config.taglineAr,
+    config.taglineEn,
+    DEFAULT_SOCIAL_HUB_CONFIG.taglineEn,
+    ui.defaultTagline,
+  );
+  const bio = resolveLocalizedField(
+    locale,
+    config.bioAr,
+    config.bioEn,
+    DEFAULT_SOCIAL_HUB_CONFIG.bioEn,
+    ui.defaultBio,
+  );
+  const address = resolveLocalizedField(
+    locale,
+    config.addressAr,
+    config.addressEn,
+    DEFAULT_SOCIAL_HUB_CONFIG.addressEn,
+    ui.defaultAddress,
+  );
+  const hours = resolveLocalizedField(
+    locale,
+    config.hoursAr,
+    config.hoursEn,
+    DEFAULT_SOCIAL_HUB_CONFIG.hoursEn,
+    ui.defaultHours,
+  );
+  const whatsappPrefill = resolveLocalizedField(
+    locale,
+    config.whatsappPrefillAr,
+    config.whatsappPrefillEn,
+    DEFAULT_SOCIAL_HUB_CONFIG.whatsappPrefillEn,
+    ui.defaultWhatsappPrefill,
   );
 
   useEffect(() => {
@@ -112,12 +552,12 @@ export function SocialQrHubPage({
   };
 
   const handleNativeShare = async () => {
-    const shareTitle = `${config.brandName} — ${isAr ? config.taglineAr : config.taglineEn}`;
+    const shareTitle = `${config.brandName} — ${tagline}`;
     if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
       try {
         await navigator.share({
           title: shareTitle,
-          text: isAr ? config.bioAr : config.bioEn,
+          text: bio,
           url: shareUrl,
         });
         return;
@@ -160,65 +600,62 @@ export function SocialQrHubPage({
     }
   };
 
-  const whatsappPrefill = isAr
-    ? config.whatsappPrefillAr
-    : config.whatsappPrefillEn;
-
   return (
     <div
-      dir={isAr ? 'rtl' : 'ltr'}
+      dir={isRtl ? 'rtl' : 'ltr'}
       data-testid="social-qr-hub-page"
       className="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100"
     >
       {/* Compact Standalone Top Bar (<= 56px for mobile 15% cap) */}
       <header className="sticky top-0 z-30 h-14 border-b border-slate-200/90 dark:border-slate-800/90 bg-white/95 dark:bg-slate-950/95 backdrop-blur-md">
-        <div className="max-w-6xl mx-auto h-full px-4 sm:px-6 flex items-center justify-between gap-3">
+        <div className="max-w-6xl mx-auto h-full px-3.5 sm:px-6 flex items-center justify-between gap-2 sm:gap-3">
           <button
             type="button"
             onClick={() => onNavigateHome('top')}
             data-testid="qr-hub-back-home"
-            className="inline-flex items-center gap-1.5 min-h-[40px] px-2.5 -ms-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 min-h-[40px] px-2 -ms-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer whitespace-nowrap shrink-0"
           >
-            {isAr ? (
+            {isRtl ? (
               <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
             ) : (
               <ArrowLeft className="w-4 h-4 shrink-0" aria-hidden="true" />
             )}
-            <span>{isAr ? 'الموقع الرئيسي' : 'Main Site'}</span>
+            <span>{ui.mainSite}</span>
           </button>
 
-          <span className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white whitespace-nowrap shrink-0">
+          <span className="hidden xs:inline sm:inline text-xs sm:text-sm font-bold text-slate-900 dark:text-white whitespace-nowrap truncate">
             {config.brandName}
-            <span className="hidden sm:inline">
-              {' '}
-              · {isAr ? 'بطاقة التواصل' : 'Contact Hub'}
-            </span>
+            <span className="hidden sm:inline"> · {ui.contactHubBadge}</span>
           </span>
 
           <div className="flex items-center gap-1.5 shrink-0">
-            <button
-              type="button"
-              onClick={() => onChangeLocale(isAr ? 'en' : 'ar')}
-              data-testid="qr-hub-lang-toggle"
-              aria-label={isAr ? 'Switch to English' : 'التبديل إلى العربية'}
-              className="min-h-[40px] min-w-[40px] px-2.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-xs font-bold text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
-            >
-              {isAr ? 'EN' : 'عربي'}
-            </button>
+            {/* 5-Language Switcher matching main site */}
+            <div className="relative inline-flex items-center">
+              <Globe
+                className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400 pointer-events-none absolute start-2.5"
+                aria-hidden="true"
+              />
+              <select
+                value={locale}
+                onChange={(e) => onChangeLocale(e.target.value as Locale)}
+                data-testid="qr-hub-lang-toggle"
+                aria-label={ui.languageLabel}
+                className="min-h-[40px] ps-7 pe-2.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-xs font-bold text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+              >
+                {SUPPORTED_LOCALES.map((loc) => (
+                  <option key={loc.code} value={loc.code}>
+                    {loc.nativeName}
+                  </option>
+                ))}
+              </select>
+            </div>
+
             <button
               type="button"
               onClick={onToggleTheme}
               data-testid="qr-hub-theme-toggle"
-              aria-label={
-                isDark
-                  ? isAr
-                    ? 'الوضع الفاتح'
-                    : 'Light mode'
-                  : isAr
-                    ? 'الوضع الداكن'
-                    : 'Dark mode'
-              }
-              className="inline-flex items-center justify-center min-h-[40px] min-w-[40px] rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+              aria-label={isDark ? ui.lightMode : ui.darkMode}
+              className="inline-flex items-center justify-center min-h-[40px] min-w-[40px] rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer shrink-0"
             >
               {isDark ? (
                 <Sun className="w-4 h-4 text-amber-400" aria-hidden="true" />
@@ -230,11 +667,14 @@ export function SocialQrHubPage({
               type="button"
               onClick={() => void handleNativeShare()}
               data-testid="qr-hub-share-btn"
-              aria-label={isAr ? 'مشاركة رابط البطاقة' : 'Share contact hub link'}
-              className="inline-flex items-center justify-center min-h-[40px] min-w-[40px] rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+              aria-label={ui.shareHubAria}
+              className="inline-flex items-center justify-center min-h-[40px] min-w-[40px] rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer shrink-0"
             >
               {copiedKey === 'share-url' ? (
-                <Check className="w-4 h-4 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+                <Check
+                  className="w-4 h-4 text-emerald-600 dark:text-emerald-400"
+                  aria-hidden="true"
+                />
               ) : (
                 <Share2 className="w-4 h-4" aria-hidden="true" />
               )}
@@ -278,14 +718,12 @@ export function SocialQrHubPage({
                     {config.brandName}
                   </h1>
                   <p className="text-xs sm:text-base font-semibold text-[#0052cc] dark:text-blue-400 leading-snug">
-                    {isAr ? config.taglineAr : config.taglineEn}
+                    {tagline}
                   </p>
                   <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 pt-0.5">
-                    <span>{isAr ? 'دهب، جنوب سيناء' : 'Dahab, South Sinai'}</span>
+                    <span>{ui.locationBadge}</span>
                     <span aria-hidden="true">·</span>
-                    <span className="tabular-nums">
-                      {isAr ? 'منذ 2006' : 'Since 2006'}
-                    </span>
+                    <span className="tabular-nums">{ui.sinceBadge}</span>
                     <span aria-hidden="true">·</span>
                     <span className="tabular-nums font-semibold text-amber-600 dark:text-amber-400">
                       {COMPUMOB_MAPS_PROFILE.rating.toFixed(1)} ★ Google
@@ -294,9 +732,9 @@ export function SocialQrHubPage({
                 </div>
               </div>
 
-              {(isAr ? config.bioAr : config.bioEn) && (
+              {bio && (
                 <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                  {isAr ? config.bioAr : config.bioEn}
+                  {bio}
                 </p>
               )}
 
@@ -312,20 +750,12 @@ export function SocialQrHubPage({
                     {copiedKey === 'vcard' ? (
                       <>
                         <Check className="w-4 h-4 shrink-0" aria-hidden="true" />
-                        <span>
-                          {isAr
-                            ? 'تم تنزيل جهة الاتصال (.vcf)'
-                            : 'Contact Downloaded (.vcf)'}
-                        </span>
+                        <span>{ui.vcardSaved}</span>
                       </>
                     ) : (
                       <>
                         <UserPlus className="w-4 h-4 shrink-0" aria-hidden="true" />
-                        <span>
-                          {isAr
-                            ? 'حفظ أرقامنا في هاتفك'
-                            : 'Save Contact to Phone'}
-                        </span>
+                        <span>{ui.saveContactBtn}</span>
                       </>
                     )}
                   </button>
@@ -340,13 +770,16 @@ export function SocialQrHubPage({
                   >
                     {copiedKey === 'copy-link' ? (
                       <>
-                        <Check className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" aria-hidden="true" />
-                        <span>{isAr ? 'تم نسخ الرابط' : 'Link Copied'}</span>
+                        <Check
+                          className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0"
+                          aria-hidden="true"
+                        />
+                        <span>{ui.linkCopied}</span>
                       </>
                     ) : (
                       <>
                         <Copy className="w-4 h-4 shrink-0" aria-hidden="true" />
-                        <span>{isAr ? 'نسخ الرابط' : 'Copy Link'}</span>
+                        <span>{ui.copyLinkBtn}</span>
                       </>
                     )}
                   </button>
@@ -363,7 +796,7 @@ export function SocialQrHubPage({
                       className="lg:hidden min-h-[48px] inline-flex items-center justify-center gap-1.5 px-4 py-3 rounded-xl text-sm font-semibold text-slate-800 dark:text-slate-100 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-[0.98] transition-all cursor-pointer whitespace-nowrap shrink-0"
                     >
                       <QrCode className="w-4 h-4 shrink-0" aria-hidden="true" />
-                      <span>{isAr ? 'كود QR' : 'QR Code'}</span>
+                      <span>{ui.qrJumpBtn}</span>
                     </button>
                   )}
                 </div>
@@ -380,10 +813,10 @@ export function SocialQrHubPage({
                   id="qr-phones-heading"
                   className="text-base font-bold text-slate-950 dark:text-white"
                 >
-                  {isAr ? 'أرقام التواصل المباشر والواتساب' : 'Direct Call & WhatsApp'}
+                  {ui.directPhonesHeading}
                 </h2>
-                <span className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
-                  {activePhones.length} {isAr ? 'أرقام' : 'lines'}
+                <span className="text-xs text-slate-500 dark:text-slate-400 tabular-nums shrink-0">
+                  {activePhones.length} {ui.linesUnit}
                 </span>
               </div>
 
@@ -402,7 +835,7 @@ export function SocialQrHubPage({
                     >
                       <div className="min-w-0 space-y-0.5">
                         <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                          {isAr ? phone.labelAr : phone.labelEn}
+                          {resolvePhoneLabel(phone, locale, ui)}
                         </p>
                         <p
                           dir="ltr"
@@ -416,11 +849,11 @@ export function SocialQrHubPage({
                         {phone.enableCall && (
                           <a
                             href={`tel:${phone.display}`}
-                            aria-label={`${isAr ? 'اتصال' : 'Call'} ${phone.display}`}
+                            aria-label={`${ui.callBtn} ${phone.display}`}
                             className="flex-1 sm:flex-none min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-white bg-[#0052cc] hover:bg-[#003d99] transition-colors whitespace-nowrap"
                           >
                             <Phone className="w-4 h-4 shrink-0" aria-hidden="true" />
-                            <span>{isAr ? 'اتصال' : 'Call'}</span>
+                            <span>{ui.callBtn}</span>
                           </a>
                         )}
 
@@ -429,11 +862,14 @@ export function SocialQrHubPage({
                             href={waUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            aria-label={`${isAr ? 'واتساب' : 'WhatsApp'} ${phone.display}`}
+                            aria-label={`${ui.whatsappBtn} ${phone.display}`}
                             className="flex-1 sm:flex-none min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 transition-colors whitespace-nowrap"
                           >
-                            <MessageCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
-                            <span>{isAr ? 'واتساب' : 'WhatsApp'}</span>
+                            <MessageCircle
+                              className="w-4 h-4 shrink-0"
+                              aria-hidden="true"
+                            />
+                            <span>{ui.whatsappBtn}</span>
                           </a>
                         )}
 
@@ -441,11 +877,14 @@ export function SocialQrHubPage({
                           type="button"
                           onClick={() => void handleCopyText(phone.display, copyId)}
                           data-testid={`copy-${copyId}`}
-                          aria-label={`${isAr ? 'نسخ الرقم' : 'Copy number'} ${phone.display}`}
+                          aria-label={`${ui.copyNumberAria} ${phone.display}`}
                           className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors cursor-pointer shrink-0"
                         >
                           {copiedKey === copyId ? (
-                            <Check className="w-4 h-4 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+                            <Check
+                              className="w-4 h-4 text-emerald-600 dark:text-emerald-400"
+                              aria-hidden="true"
+                            />
                           ) : (
                             <Copy className="w-4 h-4" aria-hidden="true" />
                           )}
@@ -467,18 +906,16 @@ export function SocialQrHubPage({
                   id="qr-socials-heading"
                   className="text-base font-bold text-slate-950 dark:text-white"
                 >
-                  {isAr ? 'صفحاتنا على السوشيال ميديا' : 'Social Media & Official Links'}
+                  {ui.socialsHeading}
                 </h2>
-                <span className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
-                  {activeSocials.length} {isAr ? 'قنوات' : 'channels'}
+                <span className="text-xs text-slate-500 dark:text-slate-400 tabular-nums shrink-0">
+                  {activeSocials.length} {ui.channelsUnit}
                 </span>
               </div>
 
               {activeSocials.length === 0 ? (
                 <div className="p-6 text-center text-sm text-slate-500 dark:text-slate-400">
-                  {isAr
-                    ? 'يمكنك إضافة وتعديل روابط السوشيال ميديا من لوحة التحكم.'
-                    : 'Add or update social links from the Admin Dashboard.'}
+                  {ui.emptySocials}
                 </div>
               ) : (
                 <div className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -499,11 +936,14 @@ export function SocialQrHubPage({
                           <div
                             className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 ${meta.iconBgClass} ${meta.iconColorClass}`}
                           >
-                            <SocialPlatformIcon platform={link.platform} className="w-5 h-5" />
+                            <SocialPlatformIcon
+                              platform={link.platform}
+                              className="w-5 h-5"
+                            />
                           </div>
                           <div className="min-w-0">
                             <p className="text-sm sm:text-base font-bold text-slate-900 dark:text-white truncate">
-                              {isAr ? link.titleAr : link.titleEn}
+                              {resolveSocialTitle(link, locale, ui)}
                             </p>
                             {link.handle && (
                               <p
@@ -535,7 +975,7 @@ export function SocialQrHubPage({
                         </div>
                         <div className="min-w-0">
                           <p className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
-                            {isAr ? 'البريد الإلكتروني' : 'Email'}
+                            {ui.emailLabel}
                           </p>
                           <p
                             dir="ltr"
@@ -558,7 +998,7 @@ export function SocialQrHubPage({
             {/* 4. Quick Site Actions */}
             {config.showQuickSiteActions && (
               <section
-                aria-label={isAr ? 'روابط سريعة للموقع' : 'Quick Website Links'}
+                aria-label={ui.quickLinksAria}
                 className="grid grid-cols-1 sm:grid-cols-3 gap-3"
               >
                 <button
@@ -566,24 +1006,33 @@ export function SocialQrHubPage({
                   onClick={() => onNavigateHome('top')}
                   className="min-h-[52px] px-4 py-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 hover:border-[#0052cc] dark:hover:border-blue-500 flex items-center justify-center gap-2 text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100 transition-colors cursor-pointer whitespace-nowrap"
                 >
-                  <Globe className="w-4 h-4 text-[#0052cc] dark:text-blue-400 shrink-0" aria-hidden="true" />
-                  <span>{isAr ? 'الموقع الرئيسي' : 'Full Website'}</span>
+                  <Globe
+                    className="w-4 h-4 text-[#0052cc] dark:text-blue-400 shrink-0"
+                    aria-hidden="true"
+                  />
+                  <span>{ui.fullWebsiteBtn}</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => onNavigateHome('estimator')}
                   className="min-h-[52px] px-4 py-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 hover:border-[#0052cc] dark:hover:border-blue-500 flex items-center justify-center gap-2 text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100 transition-colors cursor-pointer whitespace-nowrap"
                 >
-                  <Calculator className="w-4 h-4 text-[#0052cc] dark:text-blue-400 shrink-0" aria-hidden="true" />
-                  <span>{isAr ? 'حاسبة التكلفة' : 'Cost Estimator'}</span>
+                  <Calculator
+                    className="w-4 h-4 text-[#0052cc] dark:text-blue-400 shrink-0"
+                    aria-hidden="true"
+                  />
+                  <span>{ui.costEstimatorBtn}</span>
                 </button>
                 <button
                   type="button"
                   onClick={onOpenProjects}
                   className="min-h-[52px] px-4 py-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 hover:border-[#0052cc] dark:hover:border-blue-500 flex items-center justify-center gap-2 text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100 transition-colors cursor-pointer whitespace-nowrap"
                 >
-                  <FolderKanban className="w-4 h-4 text-[#0052cc] dark:text-blue-400 shrink-0" aria-hidden="true" />
-                  <span>{isAr ? 'معرض أعمالنا' : 'Our Portfolio'}</span>
+                  <FolderKanban
+                    className="w-4 h-4 text-[#0052cc] dark:text-blue-400 shrink-0"
+                    aria-hidden="true"
+                  />
+                  <span>{ui.ourPortfolioBtn}</span>
                 </button>
               </section>
             )}
@@ -603,12 +1052,10 @@ export function SocialQrHubPage({
                   </div>
                   <div>
                     <h2 className="text-base font-bold text-slate-950 dark:text-white">
-                      {isAr ? 'كود QR لهذه الصفحة' : 'QR Code for This Page'}
+                      {ui.qrHeading}
                     </h2>
                     <p className="text-xs text-slate-500 dark:text-slate-400">
-                      {isAr
-                        ? 'جاهز للمسح الفوري والطباعة على الكروت واللافتات'
-                        : 'Ready to scan or print on business cards & flyers'}
+                      {ui.qrSubheading}
                     </p>
                   </div>
                 </div>
@@ -618,11 +1065,7 @@ export function SocialQrHubPage({
                   {qrDataUrl ? (
                     <img
                       src={qrDataUrl}
-                      alt={
-                        isAr
-                          ? `رمز QR للتواصل مع ${config.brandName}`
-                          : `QR Code for ${config.brandName}`
-                      }
+                      alt={ui.qrImageAlt(config.brandName)}
                       data-testid="qr-code-image"
                       width={260}
                       height={260}
@@ -632,9 +1075,7 @@ export function SocialQrHubPage({
                     <div className="w-56 h-56 sm:w-64 sm:h-64 rounded-xl bg-slate-100 animate-pulse" />
                   )}
                   <p className="mt-3 text-xs font-semibold text-slate-600 text-center">
-                    {isAr
-                      ? 'وجّه كاميرا الهاتف لفتح جميع الأرقام والسوشيال'
-                      : 'Point any phone camera to open all contacts'}
+                    {ui.qrScanHint}
                   </p>
                 </div>
 
@@ -649,13 +1090,7 @@ export function SocialQrHubPage({
                   >
                     <Download className="w-4 h-4 shrink-0" aria-hidden="true" />
                     <span>
-                      {downloadingCard
-                        ? isAr
-                          ? 'جاري تجهيز البطاقة...'
-                          : 'Preparing Card...'
-                        : isAr
-                          ? 'تحميل بطاقة QR جاهزة للطباعة (PNG)'
-                          : 'Download Print-Ready QR Card (PNG)'}
+                      {downloadingCard ? ui.preparingCard : ui.downloadPrintCard}
                     </span>
                   </button>
 
@@ -667,7 +1102,7 @@ export function SocialQrHubPage({
                       className="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors cursor-pointer whitespace-nowrap"
                     >
                       <Download className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                      <span>{isAr ? 'كود PNG عالي الدقة' : 'HD QR PNG'}</span>
+                      <span>{ui.downloadPng}</span>
                     </button>
                     <button
                       type="button"
@@ -676,7 +1111,7 @@ export function SocialQrHubPage({
                       className="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors cursor-pointer whitespace-nowrap"
                     >
                       <Download className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                      <span>{isAr ? 'ملف SVG للطباعة' : 'Vector SVG'}</span>
+                      <span>{ui.downloadSvg}</span>
                     </button>
                   </div>
                 </div>
@@ -693,16 +1128,10 @@ export function SocialQrHubPage({
                     <button
                       type="button"
                       onClick={() => void handleCopyText(shareUrl, 'qr-url-box')}
-                      aria-label={isAr ? 'نسخ الرابط' : 'Copy URL'}
+                      aria-label={ui.copyUrlAria}
                       className="text-xs font-bold text-[#0052cc] dark:text-blue-400 hover:underline cursor-pointer shrink-0"
                     >
-                      {copiedKey === 'qr-url-box'
-                        ? isAr
-                          ? 'تم النسخ'
-                          : 'Copied'
-                        : isAr
-                          ? 'نسخ'
-                          : 'Copy'}
+                      {copiedKey === 'qr-url-box' ? ui.copiedShort : ui.copyShort}
                     </button>
                   </div>
                 </div>
@@ -717,10 +1146,10 @@ export function SocialQrHubPage({
                   />
                   <div className="space-y-0.5">
                     <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-                      {isAr ? 'عنوان المقر' : 'Branch Address'}
+                      {ui.branchAddressLabel}
                     </p>
                     <p className="text-sm font-bold text-slate-900 dark:text-white">
-                      {isAr ? config.addressAr : config.addressEn}
+                      {address}
                     </p>
                   </div>
                 </div>
@@ -732,10 +1161,10 @@ export function SocialQrHubPage({
                   />
                   <div className="space-y-0.5">
                     <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-                      {isAr ? 'ساعات العمل' : 'Working Hours'}
+                      {ui.workingHoursLabel}
                     </p>
                     <p className="text-sm font-bold text-slate-900 dark:text-white tabular-nums">
-                      {isAr ? config.hoursAr : config.hoursEn}
+                      {hours}
                     </p>
                   </div>
                 </div>
@@ -747,11 +1176,7 @@ export function SocialQrHubPage({
                   className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-[#0052cc] dark:text-blue-400 bg-blue-50 dark:bg-blue-950/60 hover:bg-blue-100 dark:hover:bg-blue-900/60 transition-colors"
                 >
                   <MapPin className="w-4 h-4 shrink-0" aria-hidden="true" />
-                  <span>
-                    {isAr
-                      ? 'افتح الاتجاهات على Google Maps'
-                      : 'Open Directions on Google Maps'}
-                  </span>
+                  <span>{ui.openMapsBtn}</span>
                 </a>
               </div>
             </aside>
@@ -762,7 +1187,8 @@ export function SocialQrHubPage({
       {/* Quiet Minimal Footer */}
       <footer className="py-5 text-center text-xs text-slate-500 dark:text-slate-400 border-t border-slate-200/80 dark:border-slate-800/80">
         <span>
-          {config.brandName} · IT &amp; Smart Security System Solution · Trusted Since 2006
+          {config.brandName} · IT &amp; Smart Security System Solution · Trusted
+          Since 2006
         </span>
       </footer>
     </div>

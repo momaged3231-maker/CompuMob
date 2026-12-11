@@ -87,7 +87,15 @@ export function Footer({
                 data-testid="footer-open-social-hub"
                 className="text-emerald-400 hover:text-emerald-300 transition-colors cursor-pointer"
               >
-                {locale === 'ar' ? 'بطاقة التواصل و QR' : 'Social & QR Card'}
+                {(
+                  {
+                    ar: 'بطاقة التواصل و QR',
+                    en: 'Social & QR Card',
+                    de: 'Kontakt- & QR-Karte',
+                    fr: 'Carte Contact & QR',
+                    ru: 'Визитка и QR-код',
+                  } satisfies Record<Locale, string>
+                )[locale]}
               </button>
               <span aria-hidden="true" className="text-slate-700">
                 ·
@@ -98,7 +106,15 @@ export function Footer({
                 data-testid="footer-open-admin"
                 className="text-slate-400 hover:text-white transition-colors cursor-pointer"
               >
-                {locale === 'ar' ? 'لوحة التحكم' : 'Admin Dashboard'}
+                {(
+                  {
+                    ar: 'لوحة التحكم',
+                    en: 'Admin Dashboard',
+                    de: 'Admin-Bereich',
+                    fr: 'Administration',
+                    ru: 'Панель управления',
+                  } satisfies Record<Locale, string>
+                )[locale]}
               </button>
             </div>
           </div>
