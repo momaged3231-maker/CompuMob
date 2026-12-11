@@ -7,7 +7,12 @@ import {
   type CmsProjectRecord,
   type PortfolioDisplayMode,
 } from '../utils/cmsValidation';
-import { ScrollReveal, StaggerContainer, StaggerItem } from './MotionPrimitives';
+import {
+  AnimatedHairline,
+  ScrollReveal,
+  SpotlightCard,
+  StaggerContainer,
+} from './MotionPrimitives';
 
 interface PortfolioPreviewSectionProps {
   locale: Locale;
@@ -61,15 +66,20 @@ export function PortfolioPreviewSection({
           </button>
         </ScrollReveal>
 
+        <AnimatedHairline
+          isRtl={isRtl}
+          className="h-px w-full bg-gradient-to-r from-[#0052cc]/30 via-slate-200 dark:via-slate-800 to-transparent mb-8"
+        />
+
         <StaggerContainer
-          staggerDelay={0.06}
+          staggerDelay={0.07}
           className="grid grid-cols-1 md:grid-cols-3 gap-6"
         >
           {featuredThree.map((project) => (
-            <StaggerItem
+            <SpotlightCard
               key={project.id}
               as="article"
-              className="group flex flex-col rounded-xl overflow-hidden bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 transition-all duration-200 hover:-translate-y-1 hover:shadow-md"
+              className="group flex flex-col rounded-xl overflow-hidden bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 hover:border-[#0052cc]/60 dark:hover:border-blue-500/60"
             >
               <button
                 type="button"
@@ -125,7 +135,7 @@ export function PortfolioPreviewSection({
                   <ForwardArrow className="w-4 h-4" aria-hidden="true" />
                 </button>
               </div>
-            </StaggerItem>
+            </SpotlightCard>
           ))}
         </StaggerContainer>
       </div>

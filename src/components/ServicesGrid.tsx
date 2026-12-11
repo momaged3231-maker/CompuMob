@@ -2,9 +2,10 @@ import { ArrowLeft, ArrowRight } from 'lucide-react';
 import type { ServiceItem } from '../data/services';
 import type { Locale, UiCopy } from '../i18n/types';
 import {
+  AnimatedHairline,
   ScrollReveal,
+  SpotlightCard,
   StaggerContainer,
-  StaggerItem,
 } from './MotionPrimitives';
 import { ServiceMediaFrame } from './ServiceMediaFrame';
 
@@ -66,10 +67,15 @@ export function ServicesGrid({
           )}
         </ScrollReveal>
 
+        <AnimatedHairline
+          isRtl={isRtl}
+          className="h-px w-full bg-gradient-to-r from-[#0052cc]/30 via-slate-200 dark:via-slate-800 to-transparent mb-8"
+        />
+
         {/* Clean Symmetrical 4-Column Services Grid */}
         <StaggerContainer
           testId="services-grid"
-          staggerDelay={0.04}
+          staggerDelay={0.05}
           className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"
         >
           {services.map((service: ServiceItem) => {
@@ -77,11 +83,11 @@ export function ServicesGrid({
               hasFilter && !highlightedSlugs?.includes(service.slug);
 
             return (
-              <StaggerItem
+              <SpotlightCard
                 key={service.slug}
                 as="article"
                 testId={`service-card-${service.slug}`}
-                className={`group flex flex-col justify-between rounded-xl overflow-hidden bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 transition-all duration-200 hover:-translate-y-1 hover:shadow-md hover:border-[#0052cc]/50 dark:hover:border-blue-500/50 ${
+                className={`group flex flex-col justify-between rounded-xl overflow-hidden bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 hover:border-[#0052cc]/60 dark:hover:border-blue-500/60 ${
                   isDimmed ? 'opacity-45' : 'opacity-100'
                 }`}
               >
@@ -128,7 +134,7 @@ export function ServicesGrid({
                     />
                   </button>
                 </div>
-              </StaggerItem>
+              </SpotlightCard>
             );
           })}
         </StaggerContainer>

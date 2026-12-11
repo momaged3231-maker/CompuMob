@@ -6,7 +6,11 @@ import {
   GOOGLE_REVIEWS_UI,
 } from '../data/googleReviews';
 import type { Locale } from '../i18n/types';
-import { ScrollReveal, StaggerContainer, StaggerItem } from './MotionPrimitives';
+import {
+  ScrollReveal,
+  SpotlightCard,
+  StaggerContainer,
+} from './MotionPrimitives';
 
 interface GoogleReviewsSectionProps {
   locale: Locale;
@@ -91,14 +95,14 @@ export function GoogleReviewsSection({ locale }: GoogleReviewsSectionProps) {
 
         {/* Top 3 Curated Review Cards */}
         <StaggerContainer
-          staggerDelay={0.06}
+          staggerDelay={0.07}
           className="grid grid-cols-1 md:grid-cols-3 gap-6"
         >
           {topReviews.map((review) => (
-            <StaggerItem
+            <SpotlightCard
               key={review.id}
               as="article"
-              className="flex flex-col justify-between gap-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 p-6"
+              className="flex flex-col justify-between gap-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 hover:border-[#0052cc]/50 dark:hover:border-blue-500/50 p-6"
             >
               <div className="space-y-3">
                 <StarRow rating={review.rating} />
@@ -115,7 +119,7 @@ export function GoogleReviewsSection({ locale }: GoogleReviewsSectionProps) {
                   {review.roleOrArea}
                 </p>
               </div>
-            </StaggerItem>
+            </SpotlightCard>
           ))}
         </StaggerContainer>
       </div>

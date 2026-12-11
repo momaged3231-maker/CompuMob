@@ -4,7 +4,11 @@ import { COMPUMOB_MAPS_PROFILE } from '../data/googleReviews';
 import { CONTACT_PHONES } from '../data/services';
 import type { Locale, UiCopy } from '../i18n/types';
 import { buildWhatsAppUrl } from '../utils/contact';
-import { ScrollReveal } from './MotionPrimitives';
+import {
+  ScrollParallaxFrame,
+  ScrollReveal,
+  SpotlightCard,
+} from './MotionPrimitives';
 
 interface LocationMapSectionProps {
   locale: Locale;
@@ -65,9 +69,9 @@ export function LocationMapSection({ locale, copy }: LocationMapSectionProps) {
         </ScrollReveal>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
-          {/* Embedded Google Map (mounted lazily on scroll) */}
-          <ScrollReveal className="lg:col-span-7 flex">
-            <div className="relative h-[300px] sm:h-[360px] lg:h-full lg:min-h-[360px] w-full rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900">
+          {/* Embedded Google Map (mounted lazily on scroll with subtle depth) */}
+          <ScrollParallaxFrame className="lg:col-span-7 flex">
+            <div className="relative h-[300px] sm:h-[360px] lg:h-full lg:min-h-[360px] w-full rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900 shadow-md shadow-slate-900/5 dark:shadow-black/30">
               {shouldLoadMap ? (
                 <iframe
                   key={locale}
@@ -85,11 +89,15 @@ export function LocationMapSection({ locale, copy }: LocationMapSectionProps) {
                 </div>
               )}
             </div>
-          </ScrollReveal>
+          </ScrollParallaxFrame>
 
-          {/* Single Clean Location Summary Card */}
+          {/* Single Clean Location Summary Card with Cursor Spotlight */}
           <ScrollReveal delay={0.08} className="lg:col-span-5 flex">
-            <div className="w-full rounded-xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 p-6 sm:p-7 flex flex-col justify-between gap-6">
+            <SpotlightCard
+              as="div"
+              enableTilt={false}
+              className="w-full rounded-xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 hover:border-[#0052cc]/50 dark:hover:border-blue-500/50 p-6 sm:p-7 flex flex-col justify-between gap-6"
+            >
               <div className="space-y-4">
                 <div className="flex items-start gap-3">
                   <span className="w-10 h-10 rounded-lg bg-slate-100 dark:bg-slate-800 text-[#0052cc] dark:text-blue-400 flex items-center justify-center shrink-0">
@@ -150,7 +158,7 @@ export function LocationMapSection({ locale, copy }: LocationMapSectionProps) {
                   <span>{copy.contactSection.whatsappBtn}</span>
                 </a>
               </div>
-            </div>
+            </SpotlightCard>
           </ScrollReveal>
         </div>
       </div>

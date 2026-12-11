@@ -22,7 +22,11 @@ import { GoogleReviewsSection } from './components/GoogleReviewsSection';
 import { Header } from './components/Header';
 import { HeroSection } from './components/HeroSection';
 import { LocationMapSection } from './components/LocationMapSection';
-import { ScrollReveal } from './components/MotionPrimitives';
+import {
+  CursorGlowField,
+  ScrollReveal,
+  ScrollToTopRing,
+} from './components/MotionPrimitives';
 import { PortfolioPreviewSection } from './components/PortfolioPreviewSection';
 import { ServicesGrid } from './components/ServicesGrid';
 import type { SectorId } from './data/services';
@@ -489,6 +493,7 @@ function AppContent() {
   return (
     <MotionConfig reducedMotion="user">
       <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+        <CursorGlowField />
         {layoutConfig.announcementText.trim() && route.view !== 'admin' && (
           <div className="bg-[#0052cc] text-white text-xs sm:text-sm font-semibold text-center px-4 py-2">
             {layoutConfig.announcementText}
@@ -588,6 +593,11 @@ function AppContent() {
           onOpenProjects={() => handleOpenProjects()}
           onOpenAdmin={handleOpenAdmin}
           onSelectService={handleSelectService}
+        />
+
+        <ScrollToTopRing
+          isRtl={locale === 'ar'}
+          label={locale === 'ar' ? 'العودة للأعلى' : 'Back to top'}
         />
       </div>
     </MotionConfig>

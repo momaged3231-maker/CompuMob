@@ -1,8 +1,13 @@
+import { useRef } from 'react';
 import { ArrowLeft, ArrowRight, Phone } from 'lucide-react';
-import { motion } from 'motion/react';
+import { motion, useScroll, useTransform } from 'motion/react';
 import { CONTACT_PHONES, type ServiceItem } from '../data/services';
 import type { Locale, UiCopy } from '../i18n/types';
-import { PRECISION_EASE } from './MotionPrimitives';
+import {
+  InteractiveTiltStage,
+  MagneticWrap,
+  PRECISION_EASE,
+} from './MotionPrimitives';
 
 interface HeroSectionProps {
   isDark: boolean;
@@ -26,22 +31,33 @@ export function HeroSection({
 }: HeroSectionProps) {
   const isRtl = locale === 'ar';
   const ForwardArrow = isRtl ? ArrowLeft : ArrowRight;
+  const sectionRef = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ['start start', 'end start'],
+  });
+  const textY = useTransform(scrollYProgress, [0, 1], [0, 32]);
+  const textOpacity = useTransform(scrollYProgress, [0, 0.85], [1, 0.35]);
 
   return (
     <section
+      ref={sectionRef}
       id="top"
       className="relative overflow-hidden tech-bg-hero border-b border-slate-200 dark:border-slate-800"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 lg:py-20">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-          {/* Calm Editorial Column */}
+          {/* Editorial Column with Scroll-Linked Depth */}
           <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, ease: PRECISION_EASE }}
-            className="lg:col-span-7 space-y-6"
+            style={{ y: textY, opacity: textOpacity }}
+            className="lg:col-span-7 space-y-6 will-change-transform"
           >
-            <p className="text-xs sm:text-sm font-semibold text-[#0052cc] dark:text-blue-400">
+            <motion.p
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.48, ease: PRECISION_EASE }}
+              className="text-xs sm:text-sm font-semibold text-[#0052cc] dark:text-blue-400"
+            >
               <span>{copy.hero.locationTag}</span>
               <span aria-hidden="true" className="mx-2 text-slate-400">
                 ·
@@ -49,37 +65,68 @@ export function HeroSection({
               <span className="tabular-nums text-slate-600 dark:text-slate-400 font-medium">
                 {copy.hero.sinceTag}
               </span>
-            </p>
+            </motion.p>
 
-            <h1 className="text-3xl sm:text-5xl lg:text-[3.25rem] font-extrabold tracking-tight text-slate-950 dark:text-white leading-[1.18] sm:leading-[1.15] max-w-2xl">
+            <motion.h1
+              initial={{ opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.54, delay: 0.05, ease: PRECISION_EASE }}
+              className="text-3xl sm:text-5xl lg:text-[3.25rem] font-extrabold tracking-tight text-slate-950 dark:text-white leading-[1.18] sm:leading-[1.15] max-w-2xl"
+            >
               {headlineOverride?.trim() || copy.hero.headline}
-            </h1>
+            </motion.h1>
 
-            <p className="text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed max-w-xl">
+            <motion.p
+              initial={{ opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.54, delay: 0.11, ease: PRECISION_EASE }}
+              className="text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed max-w-xl"
+            >
               {subtitleOverride?.trim() || copy.hero.subtitle}
-            </p>
+            </motion.p>
 
-            <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 sm:gap-4 pt-1">
-              <button
-                type="button"
-                onClick={onRequestConsultation}
-                className="inline-flex items-center justify-center px-6 py-3.5 text-sm sm:text-base font-semibold text-white bg-[#0052cc] hover:bg-[#003d99] rounded-xl sm:rounded-lg transition-all duration-150 hover:-translate-y-0.5 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-blue-600 dark:focus-visible:ring-offset-slate-950"
-              >
-                {copy.hero.primaryCta}
-              </button>
+            <motion.div
+              initial={{ opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.54, delay: 0.16, ease: PRECISION_EASE }}
+              className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 sm:gap-4 pt-1"
+            >
+              <MagneticWrap className="w-full sm:w-auto">
+                <button
+                  type="button"
+                  onClick={onRequestConsultation}
+                  className="cta-sheen w-full sm:w-auto inline-flex items-center justify-center px-6 py-3.5 text-sm sm:text-base font-semibold text-white bg-[#0052cc] hover:bg-[#003d99] rounded-xl sm:rounded-lg shadow-md shadow-blue-600/20 hover:shadow-lg hover:shadow-blue-600/30 transition-all duration-200 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-blue-600 dark:focus-visible:ring-offset-slate-950"
+                >
+                  {copy.hero.primaryCta}
+                </button>
+              </MagneticWrap>
 
-              <button
-                type="button"
-                onClick={onExploreServices}
-                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 text-sm sm:text-base font-semibold text-slate-900 dark:text-slate-100 bg-white/90 hover:bg-slate-100 dark:bg-slate-900 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700/90 rounded-xl sm:rounded-lg transition-all duration-150 hover:-translate-y-0.5 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
-              >
-                <span>{copy.hero.secondaryCta}</span>
-                <ForwardArrow className="w-4 h-4" aria-hidden="true" />
-              </button>
-            </div>
+              <MagneticWrap strength={5} className="w-full sm:w-auto">
+                <button
+                  type="button"
+                  onClick={onExploreServices}
+                  className="group w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 text-sm sm:text-base font-semibold text-slate-900 dark:text-slate-100 bg-white/90 hover:bg-slate-100 dark:bg-slate-900 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700/90 rounded-xl sm:rounded-lg transition-all duration-200 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                >
+                  <span>{copy.hero.secondaryCta}</span>
+                  <ForwardArrow
+                    className={`w-4 h-4 transition-transform duration-200 ${
+                      isRtl
+                        ? 'group-hover:-translate-x-1'
+                        : 'group-hover:translate-x-1'
+                    }`}
+                    aria-hidden="true"
+                  />
+                </button>
+              </MagneticWrap>
+            </motion.div>
 
             {/* Quiet Direct Phone Line */}
-            <div className="pt-5 border-t border-slate-200/80 dark:border-slate-800 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-slate-600 dark:text-slate-400">
+            <motion.div
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.54, delay: 0.22, ease: PRECISION_EASE }}
+              className="pt-5 border-t border-slate-200/80 dark:border-slate-800 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-slate-600 dark:text-slate-400"
+            >
               {CONTACT_PHONES.map((phone) => (
                 <a
                   key={phone.display}
@@ -94,29 +141,31 @@ export function HeroSection({
                   <span>{phone.display}</span>
                 </a>
               ))}
-            </div>
+            </motion.div>
           </motion.div>
 
-          {/* Single Clean Visual Anchor */}
+          {/* 3D Interactive Tilt + Glare + Scroll Parallax Visual Anchor */}
           <motion.div
-            initial={{ opacity: 0, y: 18 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.55, delay: 0.08, ease: PRECISION_EASE }}
+            initial={{ opacity: 0, y: 22, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ duration: 0.62, delay: 0.08, ease: PRECISION_EASE }}
             className="lg:col-span-5"
           >
-            <div className="relative aspect-[4/3] rounded-2xl overflow-hidden bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-lg shadow-slate-900/5 dark:shadow-black/30">
-              <img
-                src="/src/assets/images/hero_tiandy_dahab_1797013528406.webp"
-                alt="Tiandy ColorMaker CCTV cameras installed by Compu Mob in Dahab, South Sinai"
-                width={800}
-                height={598}
-                loading="eager"
-                decoding="async"
-                fetchPriority="high"
-                referrerPolicy="no-referrer"
-                className="w-full h-full object-cover object-center"
-              />
-            </div>
+            <InteractiveTiltStage maxTilt={6.5} parallaxOffset={24}>
+              <div className="relative aspect-[4/3] rounded-2xl overflow-hidden bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-xl shadow-slate-900/10 dark:shadow-black/45">
+                <img
+                  src="/src/assets/images/hero_tiandy_dahab_1797013528406.webp"
+                  alt="Tiandy ColorMaker CCTV cameras installed by Compu Mob in Dahab, South Sinai"
+                  width={800}
+                  height={598}
+                  loading="eager"
+                  decoding="async"
+                  fetchPriority="high"
+                  referrerPolicy="no-referrer"
+                  className="w-full h-full object-cover object-center transition-transform duration-500 ease-out group-hover/tilt:scale-[1.03]"
+                />
+              </div>
+            </InteractiveTiltStage>
           </motion.div>
         </div>
       </div>
