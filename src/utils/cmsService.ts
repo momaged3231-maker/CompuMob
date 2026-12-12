@@ -44,6 +44,10 @@ import {
   sanitizeHeaderConfig,
   type HeaderConfig,
 } from './headerConfig';
+import {
+  sanitizePageSectionsConfig,
+  type PageSectionsConfig,
+} from './pageSections';
 
 function timestampToMs(value: unknown): number | undefined {
   if (value instanceof Timestamp) {
@@ -510,6 +514,24 @@ export async function saveHeaderConfig(
   const docPath = 'siteConfig/header';
   try {
     await setDoc(doc(db, 'siteConfig', 'header'), {
+      ...clean,
+      updatedByUid: uid,
+      updatedAt: serverTimestamp(),
+    });
+    return clean;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, docPath);
+  }
+}
+
+export async function savePageSectionsConfig(
+  config: PageSectionsConfig,
+  uid: string,
+): Promise<PageSectionsConfig> {
+  const clean = sanitizePageSectionsConfig(config);
+  const docPath = 'siteConfig/sections';
+  try {
+    await setDoc(doc(db, 'siteConfig', 'sections'), {
       ...clean,
       updatedByUid: uid,
       updatedAt: serverTimestamp(),

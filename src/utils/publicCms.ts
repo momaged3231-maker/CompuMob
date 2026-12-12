@@ -27,6 +27,10 @@ import {
   sanitizeHeaderConfig,
   type HeaderConfig,
 } from './headerConfig';
+import {
+  sanitizePageSectionsConfig,
+  type PageSectionsConfig,
+} from './pageSections';
 
 function timestampToMs(value: unknown): number | undefined {
   if (value instanceof Timestamp) {
@@ -131,4 +135,12 @@ export async function fetchHeaderConfig(): Promise<HeaderConfig> {
     return sanitizeHeaderConfig(null);
   }
   return sanitizeHeaderConfig(snap.data() as Partial<HeaderConfig>);
+}
+
+export async function fetchPageSectionsConfig(): Promise<PageSectionsConfig> {
+  const snap = await getDoc(doc(db, 'siteConfig', 'sections'));
+  if (!snap.exists()) {
+    return sanitizePageSectionsConfig(null);
+  }
+  return sanitizePageSectionsConfig(snap.data() as Partial<PageSectionsConfig>);
 }

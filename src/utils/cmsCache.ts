@@ -16,6 +16,10 @@ import {
   sanitizeHeaderConfig,
   type HeaderConfig,
 } from './headerConfig';
+import {
+  sanitizePageSectionsConfig,
+  type PageSectionsConfig,
+} from './pageSections';
 
 export const PUBLIC_CMS_CACHE_KEY = 'compumob_public_cms_v1';
 export const PUBLIC_CMS_MAX_AGE_MS = 1000 * 60 * 60 * 6; // 6 hours max stale window
@@ -26,6 +30,7 @@ export interface CachedPublicCmsPayload {
   estimatorConfig: CostEstimatorConfig;
   socialHubConfig: SocialHubConfig;
   headerConfig: HeaderConfig;
+  pageSectionsConfig: PageSectionsConfig;
   projects: CmsProjectRecord[];
   articles: CmsArticleRecord[];
 }
@@ -66,6 +71,7 @@ export function readCachedPublicCms(
       estimatorConfig: sanitizeEstimatorConfig(parsed.estimatorConfig),
       socialHubConfig: sanitizeSocialHubConfig(parsed.socialHubConfig),
       headerConfig: sanitizeHeaderConfig(parsed.headerConfig),
+      pageSectionsConfig: sanitizePageSectionsConfig(parsed.pageSectionsConfig),
       projects: Array.isArray(parsed.projects) ? parsed.projects : [],
       articles: Array.isArray(parsed.articles) ? parsed.articles : [],
     };
@@ -77,11 +83,12 @@ export function readCachedPublicCms(
 export function writeCachedPublicCms(
   payload: Omit<
     CachedPublicCmsPayload,
-    'savedAt' | 'estimatorConfig' | 'socialHubConfig' | 'headerConfig'
+    'savedAt' | 'estimatorConfig' | 'socialHubConfig' | 'headerConfig' | 'pageSectionsConfig'
   > & {
     estimatorConfig?: CostEstimatorConfig;
     socialHubConfig?: SocialHubConfig;
     headerConfig?: HeaderConfig;
+    pageSectionsConfig?: PageSectionsConfig;
   },
   storage: StorageLike | null = getDefaultStorage(),
   nowMs = Date.now(),
@@ -94,6 +101,7 @@ export function writeCachedPublicCms(
       estimatorConfig: sanitizeEstimatorConfig(payload.estimatorConfig),
       socialHubConfig: sanitizeSocialHubConfig(payload.socialHubConfig),
       headerConfig: sanitizeHeaderConfig(payload.headerConfig),
+      pageSectionsConfig: sanitizePageSectionsConfig(payload.pageSectionsConfig),
       projects: payload.projects,
       articles: payload.articles,
     };

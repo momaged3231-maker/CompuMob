@@ -10,10 +10,14 @@ import {
 } from './MotionPrimitives';
 import { getServiceImageSrc, ServiceMediaFrame } from './ServiceMediaFrame';
 
+import type { BuiltInSectionOverride } from '../utils/pageSections';
+
 interface ServicesGridProps {
   locale: Locale;
   copy: UiCopy;
   services: ServiceItem[];
+  sectionOverride?: BuiltInSectionOverride;
+  serviceImageOverrides?: Record<string, string>;
   onSelectService: (slug: string) => void;
   highlightedSlugs?: string[];
   activeSectorLabel?: string | null;

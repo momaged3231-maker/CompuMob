@@ -10,6 +10,8 @@ import {
 } from './MotionPrimitives';
 import { OptimizedImage } from './OptimizedImage';
 
+import type { BuiltInSectionOverride } from '../utils/pageSections';
+
 interface HeroSectionProps {
   isDark: boolean;
   locale: Locale;
@@ -17,6 +19,7 @@ interface HeroSectionProps {
   services: ServiceItem[];
   headlineOverride?: string;
   subtitleOverride?: string;
+  sectionOverride?: BuiltInSectionOverride;
   onRequestConsultation: () => void;
   onExploreServices: () => void;
   onSelectService: (slug: string) => void;
