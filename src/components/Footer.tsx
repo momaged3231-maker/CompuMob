@@ -184,6 +184,16 @@ export function Footer({
                   </a>
                 </li>
               ))}
+              <li className="pt-2 border-t border-slate-800">
+                <a
+                  href="mailto:info@compumob.com"
+                  dir="ltr"
+                  className="inline-flex items-center gap-2 text-xs font-semibold text-slate-300 hover:text-white transition-colors truncate"
+                >
+                  <span className="w-4 h-4 text-blue-400 shrink-0 inline-flex items-center justify-center font-bold">@</span>
+                  <span className="truncate">info@compumob.com</span>
+                </a>
+              </li>
             </ul>
           </div>
         </div>

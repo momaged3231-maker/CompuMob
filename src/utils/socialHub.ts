@@ -99,7 +99,7 @@ export const DEFAULT_SOCIAL_HUB_CONFIG: SocialHubConfig = {
   addressEn: 'Peace Rd · Dahab, South Sinai, Egypt',
   hoursAr: 'يومياً 09:30 صباحاً – 10:00 مساءً',
   hoursEn: 'Daily 09:30 AM – 10:00 PM',
-  email: '',
+  email: 'info@compumob.com',
   whatsappPrefillAr:
     'مرحباً فريق Compu Mob دهب، أتواصل معكم عبر بطاقة التواصل الرقمية (QR).',
   whatsappPrefillEn:
