@@ -13,6 +13,7 @@ import {
   FileText,
   FolderKanban,
   ImagePlus,
+  Layers,
   LayoutTemplate,
   Loader2,
   LogOut,
@@ -34,6 +35,7 @@ import { getBackgroundPatternById } from '../data/backgroundPatterns';
 import { AdminBackgroundStudio } from './AdminBackgroundStudio';
 import { AdminEstimatorSettings } from './AdminEstimatorSettings';
 import { AdminHeaderSettings } from './AdminHeaderSettings';
+import { AdminSectionsStudio } from './AdminSectionsStudio';
 import { AdminSocialHubSettings } from './AdminSocialHubSettings';
 import type { ProjectCategoryId, ProjectPhoto } from '../data/projects';
 import {
@@ -54,6 +56,7 @@ import {
   saveCmsProject,
   saveCostEstimatorConfig,
   saveHeaderConfig,
+  savePageSectionsConfig,
   saveSiteLayoutConfig,
   saveSocialHubConfig,
   uploadAdminImage,
@@ -84,6 +87,11 @@ import {
   type HeaderConfig,
 } from '../utils/headerConfig';
 import {
+  DEFAULT_PAGE_SECTIONS_CONFIG,
+  sanitizePageSectionsConfig,
+  type PageSectionsConfig,
+} from '../utils/pageSections';
+import {
   DEFAULT_SOCIAL_HUB_CONFIG,
   sanitizeSocialHubConfig,
   type SocialHubConfig,
@@ -97,12 +105,14 @@ interface AdminDashboardProps {
   isDark: boolean;
   layoutConfig: SiteLayoutConfig;
   headerConfig: HeaderConfig;
+  pageSectionsConfig: PageSectionsConfig;
   estimatorConfig: CostEstimatorConfig;
   socialHubConfig: SocialHubConfig;
   onPreviewLayout?: (draft: SiteLayoutConfig | null) => void;
   onPreviewHeader?: (draft: HeaderConfig | null) => void;
   onLayoutSaved: (next: SiteLayoutConfig) => void;
   onHeaderConfigSaved: (next: HeaderConfig) => void;
+  onPageSectionsSaved: (next: PageSectionsConfig) => void;
   onEstimatorConfigSaved: (next: CostEstimatorConfig) => void;
   onSocialHubSaved: (next: SocialHubConfig) => void;
   onDataChanged: () => Promise<void>;
@@ -114,6 +124,7 @@ interface AdminDashboardProps {
 type AdminTab =
   | 'projects'
   | 'articles'
+  | 'sections'
   | 'layout'
   | 'header'
   | 'backgrounds'
@@ -237,12 +248,14 @@ export function AdminDashboard({
   isDark,
   layoutConfig,
   headerConfig,
+  pageSectionsConfig,
   estimatorConfig,
   socialHubConfig,
   onPreviewLayout,
   onPreviewHeader,
   onLayoutSaved,
   onHeaderConfigSaved,
+  onPageSectionsSaved,
   onEstimatorConfigSaved,
   onSocialHubSaved,
   onDataChanged,
@@ -328,6 +341,15 @@ export function AdminDashboard({
     text: string;
   } | null>(null);
 
+  // Page Sections & Freestyle Studio state
+  const [sectionsDraft, setSectionsDraft] =
+    useState<PageSectionsConfig>(pageSectionsConfig);
+  const [savingSections, setSavingSections] = useState(false);
+  const [sectionsFeedback, setSectionsFeedback] = useState<{
+    type: 'success' | 'error';
+    text: string;
+  } | null>(null);
+
   // Social & QR Hub settings state
   const [socialHubDraft, setSocialHubDraft] =
     useState<SocialHubConfig>(socialHubConfig);
@@ -344,6 +366,10 @@ export function AdminDashboard({
   useEffect(() => {
     setHeaderDraft(headerConfig);
   }, [headerConfig]);
+
+  useEffect(() => {
+    setSectionsDraft(pageSectionsConfig);
+  }, [pageSectionsConfig]);
 
   useEffect(() => {
     setEstimatorDraft(estimatorConfig);
@@ -901,6 +927,34 @@ export function AdminDashboard({
     setHeaderFeedback(null);
   };
 
+  // --- Page Sections & Freestyle Studio handlers ---
+  const handleSaveSections = async () => {
+    if (!authUser) return;
+    setSavingSections(true);
+    setSectionsFeedback(null);
+    try {
+      const saved = await savePageSectionsConfig(sectionsDraft, authUser.uid);
+      setSectionsDraft(saved);
+      onPageSectionsSaved(saved);
+      setSectionsFeedback({
+        type: 'success',
+        text: 'تم حفظ تعديلات الأقسام والـ Freestyle وتطبيقها مباشرة على الموقع!',
+      });
+    } catch {
+      setSectionsFeedback({
+        type: 'error',
+        text: 'تعذر حفظ إعدادات الأقسام، تأكد من اتصال الإنترنت وحاول مرة أخرى.',
+      });
+    } finally {
+      setSavingSections(false);
+    }
+  };
+
+  const handleResetSections = () => {
+    setSectionsDraft(sanitizePageSectionsConfig(DEFAULT_PAGE_SECTIONS_CONFIG));
+    setSectionsFeedback(null);
+  };
+
   // --- Gate 1: Loading Auth ---
   if (!authReady) {
     return (
@@ -1185,6 +1239,27 @@ export function AdminDashboard({
           >
             <FileText className="w-4 h-4" />
             <span>المواضيع والمقالات ({articles.length})</span>
+          </button>
+
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'sections'}
+            data-testid="admin-tab-sections"
+            onClick={() => setActiveTab('sections')}
+            className={`flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-3 rounded-xl text-xs sm:text-sm font-bold transition-colors cursor-pointer ${
+              activeTab === 'sections'
+                ? 'bg-[#0052cc] text-white'
+                : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+            }`}
+          >
+            <Layers className="w-4 h-4" />
+            <span>
+              استوديو الأقسام
+              {sectionsDraft.customSections.length > 0
+                ? ` (${sectionsDraft.customSections.length})`
+                : ''}
+            </span>
           </button>
 
           <button
@@ -2674,6 +2749,25 @@ export function AdminDashboard({
             }}
             onSave={() => void handleSaveHeader()}
             onResetDefaults={handleResetHeader}
+          />
+        )}
+
+        {/* ================================================================
+            TAB 8: SECTIONS & FREESTYLE PAGE BUILDER STUDIO
+            ================================================================ */}
+        {activeTab === 'sections' && (
+          <AdminSectionsStudio
+            draft={sectionsDraft}
+            fallbackBuiltInOrder={layoutDraft.sectionOrder}
+            fallbackHiddenSections={layoutDraft.hiddenSections}
+            saving={savingSections}
+            feedback={sectionsFeedback}
+            onChange={(next) => {
+              setSectionsFeedback(null);
+              setSectionsDraft(next);
+            }}
+            onSave={() => void handleSaveSections()}
+            onResetDefaults={handleResetSections}
           />
         )}
       </div>

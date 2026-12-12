@@ -20,6 +20,10 @@ import { ContactSection } from './components/ContactSection';
 import { CostEstimatorSection } from './components/CostEstimatorSection';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Footer } from './components/Footer';
+import {
+  BuiltInSectionEnhancer,
+  FreestyleSectionView,
+} from './components/FreestyleSectionView';
 import { GoogleReviewsSection } from './components/GoogleReviewsSection';
 import { Header } from './components/Header';
 import { HeroSection } from './components/HeroSection';
@@ -128,6 +132,12 @@ import {
   type HeaderConfig,
 } from './utils/headerConfig';
 import {
+  DEFAULT_PAGE_SECTIONS_CONFIG,
+  resolveEffectiveSectionOrder,
+  type BuiltInSectionOverride,
+  type PageSectionsConfig,
+} from './utils/pageSections';
+import {
   DEFAULT_SOCIAL_HUB_CONFIG,
   isSocialHubHash,
   type SocialHubConfig,
@@ -213,6 +223,10 @@ function AppContent() {
   const [headerConfig, setHeaderConfig] = useState<HeaderConfig>(
     () => initialCmsCache?.headerConfig ?? DEFAULT_HEADER_CONFIG,
   );
+  const [pageSectionsConfig, setPageSectionsConfig] =
+    useState<PageSectionsConfig>(
+      () => initialCmsCache?.pageSectionsConfig ?? DEFAULT_PAGE_SECTIONS_CONFIG,
+    );
   const [estimatorConfig, setEstimatorConfig] = useState<CostEstimatorConfig>(
     () => initialCmsCache?.estimatorConfig ?? DEFAULT_ESTIMATOR_CONFIG,
   );
@@ -229,7 +243,79 @@ function AppContent() {
   const effectiveHeader =
     route.view === 'admin' && previewHeader ? previewHeader : headerConfig;
 
-  const copy = UI_COPY[locale];
+  const baseCopy = UI_COPY[locale];
+  const copy = useMemo(() => {
+    const pick = (
+      ov: BuiltInSectionOverride | undefined,
+      field: 'eyebrow' | 'heading' | 'subtitle',
+      fallback: string,
+    ): string => {
+      if (!ov) return fallback;
+      const ar =
+        field === 'eyebrow'
+          ? ov.eyebrowAr
+          : field === 'heading'
+            ? ov.headingAr
+            : ov.subtitleAr;
+      const en =
+        field === 'eyebrow'
+          ? ov.eyebrowEn
+          : field === 'heading'
+            ? ov.headingEn
+            : ov.subtitleEn;
+      const chosen = locale === 'ar' ? ar.trim() : en.trim() || ar.trim();
+      return chosen || fallback;
+    };
+
+    const ov = pageSectionsConfig.builtInOverrides;
+    const hasAny =
+      ov.whyProcess || ov.sectors || ov.location || ov.faq || ov.contact;
+    if (!hasAny) return baseCopy;
+
+    return {
+      ...baseCopy,
+      whySection: ov.whyProcess
+        ? {
+            ...baseCopy.whySection,
+            eyebrow: pick(ov.whyProcess, 'eyebrow', baseCopy.whySection.eyebrow),
+            heading: pick(ov.whyProcess, 'heading', baseCopy.whySection.heading),
+            subtitle: pick(ov.whyProcess, 'subtitle', baseCopy.whySection.subtitle),
+          }
+        : baseCopy.whySection,
+      sectorsSection: ov.sectors
+        ? {
+            ...baseCopy.sectorsSection,
+            eyebrow: pick(ov.sectors, 'eyebrow', baseCopy.sectorsSection.eyebrow),
+            heading: pick(ov.sectors, 'heading', baseCopy.sectorsSection.heading),
+            subtitle: pick(ov.sectors, 'subtitle', baseCopy.sectorsSection.subtitle),
+          }
+        : baseCopy.sectorsSection,
+      mapSection: ov.location
+        ? {
+            ...baseCopy.mapSection,
+            eyebrow: pick(ov.location, 'eyebrow', baseCopy.mapSection.eyebrow),
+            heading: pick(ov.location, 'heading', baseCopy.mapSection.heading),
+            subtitle: pick(ov.location, 'subtitle', baseCopy.mapSection.subtitle),
+          }
+        : baseCopy.mapSection,
+      faqSection: ov.faq
+        ? {
+            ...baseCopy.faqSection,
+            eyebrow: pick(ov.faq, 'eyebrow', baseCopy.faqSection.eyebrow),
+            heading: pick(ov.faq, 'heading', baseCopy.faqSection.heading),
+          }
+        : baseCopy.faqSection,
+      contactSection: ov.contact
+        ? {
+            ...baseCopy.contactSection,
+            eyebrow: pick(ov.contact, 'eyebrow', baseCopy.contactSection.eyebrow),
+            heading: pick(ov.contact, 'heading', baseCopy.contactSection.heading),
+            subtitle: pick(ov.contact, 'subtitle', baseCopy.contactSection.subtitle),
+          }
+        : baseCopy.contactSection,
+    };
+  }, [baseCopy, locale, pageSectionsConfig.builtInOverrides]);
+
   const localeMeta = useMemo(
     () =>
       SUPPORTED_LOCALES.find((l) => l.code === locale) ?? SUPPORTED_LOCALES[0],
@@ -289,6 +375,7 @@ function AppContent() {
       articlesRes,
       layoutRes,
       headerRes,
+      pageSectionsRes,
       estimatorRes,
       socialHubRes,
     ] = await Promise.allSettled([
@@ -296,6 +383,7 @@ function AppContent() {
       publicCms.fetchPublicArticles(),
       publicCms.fetchSiteLayoutConfig(),
       publicCms.fetchHeaderConfig(),
+      publicCms.fetchPageSectionsConfig(),
       publicCms.fetchCostEstimatorConfig(),
       publicCms.fetchSocialHubConfig(),
     ]);
@@ -316,6 +404,10 @@ function AppContent() {
       headerRes.status === 'fulfilled'
         ? headerRes.value
         : (existingCache?.headerConfig ?? DEFAULT_HEADER_CONFIG);
+    const nextPageSections =
+      pageSectionsRes.status === 'fulfilled'
+        ? pageSectionsRes.value
+        : (existingCache?.pageSectionsConfig ?? DEFAULT_PAGE_SECTIONS_CONFIG);
     const nextEstimator =
       estimatorRes.status === 'fulfilled'
         ? estimatorRes.value
@@ -337,6 +429,9 @@ function AppContent() {
     if (headerRes.status === 'fulfilled') {
       setHeaderConfig(nextHeader);
     }
+    if (pageSectionsRes.status === 'fulfilled') {
+      setPageSectionsConfig(nextPageSections);
+    }
     if (estimatorRes.status === 'fulfilled') {
       setEstimatorConfig(nextEstimator);
     }
@@ -349,6 +444,7 @@ function AppContent() {
       articlesRes.status === 'fulfilled' ||
       layoutRes.status === 'fulfilled' ||
       headerRes.status === 'fulfilled' ||
+      pageSectionsRes.status === 'fulfilled' ||
       estimatorRes.status === 'fulfilled' ||
       socialHubRes.status === 'fulfilled'
     ) {
@@ -357,6 +453,7 @@ function AppContent() {
         articles: nextArticles,
         layout: nextLayout,
         headerConfig: nextHeader,
+        pageSectionsConfig: nextPageSections,
         estimatorConfig: nextEstimator,
         socialHubConfig: nextSocialHub,
       });
@@ -540,19 +637,72 @@ function AppContent() {
     ? getLocalizedServicesForSector(locale, selectedSector).map((s) => s.slug)
     : undefined;
 
-  const renderHomeSection = (sectionId: HomeSectionId): ReactNode => {
+  const effectiveSectionOrder = useMemo(
+    () =>
+      resolveEffectiveSectionOrder(
+        pageSectionsConfig,
+        layoutConfig.sectionOrder,
+      ),
+    [pageSectionsConfig, layoutConfig.sectionOrder],
+  );
+
+  const effectiveHiddenSections = useMemo<string[]>(() => {
+    if (
+      pageSectionsConfig.sectionOrder.length > 0 ||
+      pageSectionsConfig.hiddenSections.length > 0
+    ) {
+      return pageSectionsConfig.hiddenSections;
+    }
+    return layoutConfig.hiddenSections;
+  }, [
+    pageSectionsConfig.sectionOrder,
+    pageSectionsConfig.hiddenSections,
+    layoutConfig.hiddenSections,
+  ]);
+
+  const renderHomeSection = (sectionId: string): ReactNode => {
     if (
       sectionId !== 'hero' &&
-      layoutConfig.hiddenSections.includes(sectionId)
+      effectiveHiddenSections.includes(sectionId)
     ) {
       return null;
     }
 
-    switch (sectionId) {
+    if (sectionId.startsWith('custom-')) {
+      const customSec = pageSectionsConfig.customSections.find(
+        (s) => s.id === sectionId,
+      );
+      if (!customSec) return null;
+      return (
+        <FreestyleSectionView
+          key={customSec.id}
+          section={customSec}
+          locale={locale}
+          copy={copy}
+          onNavigateHome={handleNavigateHome}
+          onOpenProjects={() => handleOpenProjects()}
+          onOpenSocialHub={handleOpenSocialHub}
+          onRequestConsultation={() => handleRequestConsultation()}
+        />
+      );
+    }
+
+    const builtInId = sectionId as HomeSectionId;
+    const override = pageSectionsConfig.builtInOverrides[builtInId];
+    const wrapBuiltIn = (node: ReactNode) => (
+      <BuiltInSectionEnhancer
+        key={builtInId}
+        override={override}
+        locale={locale}
+      >
+        {node}
+      </BuiltInSectionEnhancer>
+    );
+
+    switch (builtInId) {
       case 'hero':
-        return (
+        return wrapBuiltIn(
           <HeroSection
-            key="hero"
             isDark={isDark}
             locale={locale}
             copy={copy}
@@ -563,42 +713,43 @@ function AppContent() {
             subtitleOverride={
               locale === 'ar' ? layoutConfig.heroSubtitleOverride : undefined
             }
+            sectionOverride={override}
             onRequestConsultation={() => handleRequestConsultation()}
             onExploreServices={() => scrollToElement('services')}
             onSelectService={handleSelectService}
-          />
+          />,
         );
       case 'services':
-        return (
+        return wrapBuiltIn(
           <ServicesGrid
-            key="services"
             locale={locale}
             copy={copy}
             services={localizedServices}
+            sectionOverride={override}
+            serviceImageOverrides={pageSectionsConfig.serviceImageOverrides}
             onSelectService={handleSelectService}
             highlightedSlugs={highlightedSlugs}
             activeSectorLabel={activeSectorObj?.name ?? null}
             onClearSectorFilter={() => setSectorFilterActive(false)}
-          />
+          />,
         );
       case 'estimator':
-        return (
+        return wrapBuiltIn(
           <CostEstimatorSection
-            key="estimator"
             locale={locale}
             config={estimatorConfig}
             onBookWithEstimate={handleBookFromEstimator}
-          />
+          />,
         );
       case 'whyProcess':
-        return (
-          <Suspense key="whyProcess" fallback={null}>
+        return wrapBuiltIn(
+          <Suspense fallback={null}>
             <WhyAndProcessSection copy={copy} />
-          </Suspense>
+          </Suspense>,
         );
       case 'sectors':
-        return (
-          <Suspense key="sectors" fallback={null}>
+        return wrapBuiltIn(
+          <Suspense fallback={null}>
             <SectorsSection
               locale={locale}
               copy={copy}
@@ -606,32 +757,32 @@ function AppContent() {
               onSelectSector={handleSelectSector}
               onOpenService={handleSelectService}
             />
-          </Suspense>
+          </Suspense>,
         );
       case 'portfolio':
-        return (
+        return wrapBuiltIn(
           <PortfolioPreviewSection
-            key="portfolio"
             locale={locale}
             customProjects={customProjects}
             portfolioDisplayMode={layoutConfig.portfolioDisplayMode}
             onOpenProjects={handleOpenProjects}
-          />
+          />,
         );
       case 'articles':
-        return publicArticles.length > 0 ? (
-          <Suspense key="articles" fallback={null}>
-            <ArticlesSection locale={locale} articles={publicArticles} />
-          </Suspense>
-        ) : null;
+        return publicArticles.length > 0
+          ? wrapBuiltIn(
+              <Suspense fallback={null}>
+                <ArticlesSection locale={locale} articles={publicArticles} />
+              </Suspense>,
+            )
+          : null;
       case 'reviews':
-        return <GoogleReviewsSection key="reviews" locale={locale} />;
+        return wrapBuiltIn(<GoogleReviewsSection locale={locale} />);
       case 'location':
-        return <LocationMapSection key="location" locale={locale} copy={copy} />;
+        return wrapBuiltIn(<LocationMapSection locale={locale} copy={copy} />);
       case 'faq':
-        return (
+        return wrapBuiltIn(
           <section
-            key="faq"
             id="faq"
             className="scroll-mt-20 py-12 sm:py-16 lg:py-24 tech-bg-surface border-b border-slate-200 dark:border-slate-800"
           >
@@ -651,18 +802,17 @@ function AppContent() {
                 />
               </Suspense>
             </ScrollReveal>
-          </section>
+          </section>,
         );
       case 'contact':
-        return (
+        return wrapBuiltIn(
           <ContactSection
-            key="contact"
             locale={locale}
             copy={copy}
             services={localizedServices}
             preselectedService={preselectedContactService}
             prefilledMessage={prefilledContactMessage}
-          />
+          />,
         );
       default:
         return null;
@@ -737,6 +887,7 @@ function AppContent() {
                 isDark={isDark}
                 layoutConfig={layoutConfig}
                 headerConfig={headerConfig}
+                pageSectionsConfig={pageSectionsConfig}
                 estimatorConfig={estimatorConfig}
                 socialHubConfig={socialHubConfig}
                 onPreviewLayout={setPreviewLayout}
@@ -747,6 +898,7 @@ function AppContent() {
                   writeCachedPublicCms({
                     layout: next,
                     headerConfig,
+                    pageSectionsConfig,
                     estimatorConfig,
                     socialHubConfig,
                     projects: customProjects,
@@ -759,6 +911,19 @@ function AppContent() {
                   writeCachedPublicCms({
                     layout: layoutConfig,
                     headerConfig: next,
+                    pageSectionsConfig,
+                    estimatorConfig,
+                    socialHubConfig,
+                    projects: customProjects,
+                    articles: publicArticles,
+                  });
+                }}
+                onPageSectionsSaved={(next) => {
+                  setPageSectionsConfig(next);
+                  writeCachedPublicCms({
+                    layout: layoutConfig,
+                    headerConfig,
+                    pageSectionsConfig: next,
                     estimatorConfig,
                     socialHubConfig,
                     projects: customProjects,
@@ -770,6 +935,7 @@ function AppContent() {
                   writeCachedPublicCms({
                     layout: layoutConfig,
                     headerConfig,
+                    pageSectionsConfig,
                     estimatorConfig: next,
                     socialHubConfig,
                     projects: customProjects,
@@ -781,6 +947,7 @@ function AppContent() {
                   writeCachedPublicCms({
                     layout: layoutConfig,
                     headerConfig,
+                    pageSectionsConfig,
                     estimatorConfig,
                     socialHubConfig: next,
                     projects: customProjects,
@@ -837,7 +1004,7 @@ function AppContent() {
               />
             </>
           ) : (
-            <>{layoutConfig.sectionOrder.map((id) => renderHomeSection(id))}</>
+            <>{effectiveSectionOrder.map((id) => renderHomeSection(id))}</>
           )}
         </main>
 
