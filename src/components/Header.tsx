@@ -338,7 +338,7 @@ export function Header({
                   fetchPriority="high"
                   referrerPolicy="no-referrer"
                   className={`${logoHeightClass} w-auto object-contain transition-transform duration-200 hover:scale-[1.03] active:scale-[0.98] ${
-                    useDarkLogo ? 'mix-blend-lighten' : 'mix-blend-multiply'
+                    useDarkLogo ? 'mix-blend-screen' : 'mix-blend-multiply'
                   }`}
                 />
               )}

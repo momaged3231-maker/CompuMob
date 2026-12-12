@@ -28,7 +28,7 @@ import { GoogleReviewsSection } from './components/GoogleReviewsSection';
 import { Header } from './components/Header';
 import { HeroSection } from './components/HeroSection';
 import { LocationMapSection } from './components/LocationMapSection';
-import { MobileBottomContactBar } from './components/MobileBottomContactBar';
+import { FloatingContactWidget } from './components/FloatingContactWidget';
 import {
   CursorGlowField,
   ScrollReveal,
@@ -1041,7 +1041,7 @@ function AppContent() {
           }
         />
 
-        <MobileBottomContactBar locale={locale} copy={copy} />
+        <FloatingContactWidget locale={locale} copy={copy} />
       </div>
     </MotionConfig>
   );

@@ -42,7 +42,7 @@ export function Footer({
                 e.preventDefault();
                 onNavigateHome('top');
               }}
-              className="inline-block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded-md"
+              className="inline-block bg-slate-900/95 border border-slate-800/90 rounded-2xl p-3 shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
             >
               <img
                 src={BRAND_ASSETS.logoDark}
@@ -52,7 +52,7 @@ export function Footer({
                 loading="lazy"
                 decoding="async"
                 referrerPolicy="no-referrer"
-                className="h-16 sm:h-20 w-auto object-contain mix-blend-lighten"
+                className="h-14 sm:h-18 w-auto object-contain mix-blend-screen"
               />
             </a>
             <p className="text-sm text-slate-400 leading-relaxed max-w-sm">

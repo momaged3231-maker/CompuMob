@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -6,7 +6,6 @@ import {
   Check,
   Clock,
   Copy,
-  Download,
   ExternalLink,
   FolderKanban,
   Globe,
@@ -15,7 +14,6 @@ import {
   MessageCircle,
   Moon,
   Phone,
-  QrCode,
   Share2,
   Sun,
   UserPlus,
@@ -25,11 +23,7 @@ import { BRAND_ASSETS } from '../data/services';
 import { SUPPORTED_LOCALES, type Locale } from '../i18n/types';
 import { buildWhatsAppUrl } from '../utils/contact';
 import {
-  generatePrintableQrCardDataUrl,
-  generateQrDataUrl,
-  generateQrSvgString,
   triggerBlobDownload,
-  triggerDataUrlDownload,
 } from '../utils/qrExport';
 import {
   buildSocialHubShareUrl,
@@ -68,7 +62,6 @@ interface SocialHubUiStrings {
   saveContactBtn: string;
   linkCopied: string;
   copyLinkBtn: string;
-  qrJumpBtn: string;
   directPhonesHeading: string;
   linesUnit: string;
   callBtn: string;
@@ -82,15 +75,6 @@ interface SocialHubUiStrings {
   fullWebsiteBtn: string;
   costEstimatorBtn: string;
   ourPortfolioBtn: string;
-  qrHeading: string;
-  qrSubheading: string;
-  qrImageAlt: (brandName: string) => string;
-  qrScanHint: string;
-  preparingCard: string;
-  downloadPrintCard: string;
-  downloadPng: string;
-  downloadSvg: string;
-  copyUrlAria: string;
   copiedShort: string;
   copyShort: string;
   branchAddressLabel: string;
@@ -119,7 +103,6 @@ const SOCIAL_HUB_UI: Record<Locale, SocialHubUiStrings> = {
     saveContactBtn: 'حفظ أرقامنا في هاتفك',
     linkCopied: 'تم نسخ الرابط',
     copyLinkBtn: 'نسخ الرابط',
-    qrJumpBtn: 'كود QR',
     directPhonesHeading: 'أرقام التواصل المباشر والواتساب',
     linesUnit: 'أرقام',
     callBtn: 'اتصال',
@@ -133,15 +116,6 @@ const SOCIAL_HUB_UI: Record<Locale, SocialHubUiStrings> = {
     fullWebsiteBtn: 'الموقع الرئيسي',
     costEstimatorBtn: 'حاسبة التكلفة',
     ourPortfolioBtn: 'معرض أعمالنا',
-    qrHeading: 'كود QR لهذه الصفحة',
-    qrSubheading: 'جاهز للمسح الفوري والطباعة على الكروت واللافتات',
-    qrImageAlt: (brandName) => `رمز QR للتواصل مع ${brandName}`,
-    qrScanHint: 'وجّه كاميرا الهاتف لفتح جميع الأرقام والسوشيال',
-    preparingCard: 'جاري تجهيز البطاقة...',
-    downloadPrintCard: 'تحميل بطاقة QR جاهزة للطباعة (PNG)',
-    downloadPng: 'كود PNG عالي الدقة',
-    downloadSvg: 'ملف SVG للطباعة',
-    copyUrlAria: 'نسخ الرابط',
     copiedShort: 'تم النسخ',
     copyShort: 'نسخ',
     branchAddressLabel: 'عنوان المقر',
@@ -176,7 +150,6 @@ const SOCIAL_HUB_UI: Record<Locale, SocialHubUiStrings> = {
     saveContactBtn: 'Save Contact to Phone',
     linkCopied: 'Link Copied',
     copyLinkBtn: 'Copy Link',
-    qrJumpBtn: 'QR Code',
     directPhonesHeading: 'Direct Call & WhatsApp',
     linesUnit: 'lines',
     callBtn: 'Call',
@@ -190,15 +163,6 @@ const SOCIAL_HUB_UI: Record<Locale, SocialHubUiStrings> = {
     fullWebsiteBtn: 'Full Website',
     costEstimatorBtn: 'Cost Estimator',
     ourPortfolioBtn: 'Our Portfolio',
-    qrHeading: 'QR Code for This Page',
-    qrSubheading: 'Ready to scan or print on business cards & flyers',
-    qrImageAlt: (brandName) => `QR Code for ${brandName}`,
-    qrScanHint: 'Point any phone camera to open all contacts',
-    preparingCard: 'Preparing Card...',
-    downloadPrintCard: 'Download Print-Ready QR Card (PNG)',
-    downloadPng: 'HD QR PNG',
-    downloadSvg: 'Vector SVG',
-    copyUrlAria: 'Copy URL',
     copiedShort: 'Copied',
     copyShort: 'Copy',
     branchAddressLabel: 'Branch Address',
@@ -233,7 +197,6 @@ const SOCIAL_HUB_UI: Record<Locale, SocialHubUiStrings> = {
     saveContactBtn: 'Kontakt im Telefon speichern',
     linkCopied: 'Link kopiert',
     copyLinkBtn: 'Link kopieren',
-    qrJumpBtn: 'QR-Code',
     directPhonesHeading: 'Direktanruf & WhatsApp',
     linesUnit: 'Leitungen',
     callBtn: 'Anrufen',
@@ -247,172 +210,131 @@ const SOCIAL_HUB_UI: Record<Locale, SocialHubUiStrings> = {
     fullWebsiteBtn: 'Hauptseite',
     costEstimatorBtn: 'Kostenrechner',
     ourPortfolioBtn: 'Unsere Projekte',
-    qrHeading: 'QR-Code für diese Seite',
-    qrSubheading: 'Bereit zum Scannen oder Drucken auf Visitenkarten & Schildern',
-    qrImageAlt: (brandName) => `QR-Code für ${brandName}`,
-    qrScanHint: 'Handykamera darauf richten, um alle Kontakte zu öffnen',
-    preparingCard: 'Karte wird erstellt...',
-    downloadPrintCard: 'Druckfertige QR-Karte laden (PNG)',
-    downloadPng: 'HD QR PNG',
-    downloadSvg: 'Vektor-SVG',
-    copyUrlAria: 'URL kopieren',
     copiedShort: 'Kopiert',
     copyShort: 'Kopieren',
-    branchAddressLabel: 'Standortadresse',
-    workingHoursLabel: 'Öffnungszeiten',
-    openMapsBtn: 'Route in Google Maps öffnen',
-    defaultTagline: 'IT- & Smart-Security-Lösungen — Dahab',
-    defaultBio:
-      'Autorisierter Tiandy-Fachhändler in Dahab seit 2006 — Überwachungskameras, WiFi-Netzwerke, Smart Security, POS-Systeme, USV-Stromschutz, IT-Service & Schnelldruck.',
-    defaultAddress: 'Peace Rd · Dahab, Süd-Sinai, Ägypten',
-    defaultHours: 'Täglich 09:30 – 22:00 Uhr',
-    defaultWhatsappPrefill:
-      'Hallo Compu Mob Dahab Team, ich kontaktiere Sie über Ihre digitale QR-Kontaktkarte.',
+    branchAddressLabel: 'Branch Address',
+    workingHoursLabel: 'Working Hours',
+    openMapsBtn: 'Open Directions on Google Maps',
+    defaultTagline: DEFAULT_SOCIAL_HUB_CONFIG.taglineEn,
+    defaultBio: DEFAULT_SOCIAL_HUB_CONFIG.bioEn,
+    defaultAddress: DEFAULT_SOCIAL_HUB_CONFIG.addressEn,
+    defaultHours: DEFAULT_SOCIAL_HUB_CONFIG.hoursEn,
+    defaultWhatsappPrefill: DEFAULT_SOCIAL_HUB_CONFIG.whatsappPrefillEn,
     defaultPhoneLabels: {
-      'phone-1': 'Leitung 1 — Beratung & Vor-Ort-Besichtigung',
-      'phone-2': 'Leitung 2 — Technischer Support & Bestellungen',
+      'phone-1': 'Leitung 1',
+      'phone-2': 'Leitung 2',
     },
     defaultSocialTitles: {
-      'social-facebook': 'Offizielle Facebook-Seite',
+      'social-facebook': 'Facebook',
       'social-instagram': 'Instagram',
       'social-tiktok': 'TikTok',
-      'social-maps': 'Standort & Bewertungen auf Google Maps',
+      'social-maps': 'Google Maps',
     },
   },
   fr: {
-    mainSite: 'Site principal',
-    contactHubBadge: 'Carte de contact',
+    mainSite: 'Site Principal',
+    contactHubBadge: 'Hub Contact',
     languageLabel: 'Choisir la langue',
     lightMode: 'Mode clair',
     darkMode: 'Mode sombre',
-    shareHubAria: 'Partager le lien de contact',
-    locationBadge: 'Dahab, Sinaï du Sud',
+    shareHubAria: 'Partager le lien',
+    locationBadge: 'Dahab, Sud-Sinaï',
     sinceBadge: 'Depuis 2006',
-    vcardSaved: 'Contact téléchargé (.vcf)',
+    vcardSaved: 'Contact Téléchargé (.vcf)',
     saveContactBtn: 'Enregistrer le contact',
-    linkCopied: 'Lien copié',
+    linkCopied: 'Lien Copié',
     copyLinkBtn: 'Copier le lien',
-    qrJumpBtn: 'Code QR',
     directPhonesHeading: 'Appel direct & WhatsApp',
     linesUnit: 'lignes',
     callBtn: 'Appeler',
     whatsappBtn: 'WhatsApp',
     copyNumberAria: 'Copier le numéro',
-    socialsHeading: 'Réseaux sociaux & liens officiels',
+    socialsHeading: 'Réseaux Sociaux & Liens',
     channelsUnit: 'canaux',
-    emptySocials: 'Ajoutez ou modifiez vos liens depuis le tableau de bord.',
+    emptySocials: 'Ajoutez des liens depuis le tableau de bord.',
     emailLabel: 'E-mail',
-    quickLinksAria: 'Liens rapides du site',
-    fullWebsiteBtn: 'Site complet',
+    quickLinksAria: 'Liens rapides',
+    fullWebsiteBtn: 'Site Principal',
     costEstimatorBtn: 'Estimateur',
-    ourPortfolioBtn: 'Nos projets',
-    qrHeading: 'Code QR de cette page',
-    qrSubheading: 'Prêt à scanner ou imprimer sur vos cartes et flyers',
-    qrImageAlt: (brandName) => `Code QR pour ${brandName}`,
-    qrScanHint: 'Pointez la caméra pour ouvrir tous nos contacts',
-    preparingCard: 'Préparation de la carte...',
-    downloadPrintCard: 'Télécharger la carte QR imprimable (PNG)',
-    downloadPng: 'QR HD PNG',
-    downloadSvg: 'SVG Vectoriel',
-    copyUrlAria: "Copier l'URL",
+    ourPortfolioBtn: 'Nos Réalisations',
     copiedShort: 'Copié',
     copyShort: 'Copier',
-    branchAddressLabel: 'Adresse du bureau',
-    workingHoursLabel: "Horaires d'ouverture",
-    openMapsBtn: "Ouvrir l'itinéraire sur Google Maps",
-    defaultTagline: 'Solutions IT & Sécurité Intelligente — Dahab',
-    defaultBio:
-      'Revendeur agréé Tiandy à Dahab depuis 2006 — Caméras de surveillance, réseaux WiFi, sécurité connectée, caisses POS, onduleurs UPS, maintenance IT et impression rapide.',
-    defaultAddress: 'Peace Rd · Dahab, Sinaï du Sud, Égypte',
-    defaultHours: 'Tous les jours 09h30 – 22h00',
-    defaultWhatsappPrefill:
-      'Bonjour équipe Compu Mob Dahab, je vous contacte via votre carte de contact QR.',
-    defaultPhoneLabels: {
-      'phone-1': 'Ligne 1 — Conseils & visites sur site',
-      'phone-2': 'Ligne 2 — Support technique & commandes',
-    },
+    branchAddressLabel: 'Adresse',
+    workingHoursLabel: 'Heures d’ouverture',
+    openMapsBtn: 'Ouvrir sur Google Maps',
+    defaultTagline: DEFAULT_SOCIAL_HUB_CONFIG.taglineEn,
+    defaultBio: DEFAULT_SOCIAL_HUB_CONFIG.bioEn,
+    defaultAddress: DEFAULT_SOCIAL_HUB_CONFIG.addressEn,
+    defaultHours: DEFAULT_SOCIAL_HUB_CONFIG.hoursEn,
+    defaultWhatsappPrefill: DEFAULT_SOCIAL_HUB_CONFIG.whatsappPrefillEn,
+    defaultPhoneLabels: { 'phone-1': 'Ligne 1', 'phone-2': 'Ligne 2' },
     defaultSocialTitles: {
-      'social-facebook': 'Page Facebook officielle',
+      'social-facebook': 'Facebook',
       'social-instagram': 'Instagram',
       'social-tiktok': 'TikTok',
-      'social-maps': 'Localisation & avis sur Google Maps',
+      'social-maps': 'Google Maps',
     },
   },
   ru: {
     mainSite: 'Главный сайт',
-    contactHubBadge: 'Визитка',
-    languageLabel: 'Выбор языка',
+    contactHubBadge: 'Контакты',
+    languageLabel: 'Выбрать язык',
     lightMode: 'Светлая тема',
-    darkMode: 'Тёмная тема',
-    shareHubAria: 'Поделиться ссылкой на визитку',
+    darkMode: 'Темная тема',
+    shareHubAria: 'Поделиться ссылкой',
     locationBadge: 'Дахаб, Южный Синай',
     sinceBadge: 'С 2006 года',
-    vcardSaved: 'Контакт сохранён (.vcf)',
-    saveContactBtn: 'Сохранить контакты в телефон',
+    vcardSaved: 'Контакт скачан (.vcf)',
+    saveContactBtn: 'Сохранить контакт',
     linkCopied: 'Ссылка скопирована',
     copyLinkBtn: 'Копировать ссылку',
-    qrJumpBtn: 'QR-код',
-    directPhonesHeading: 'Прямые звонки и WhatsApp',
+    directPhonesHeading: 'Прямая связь и WhatsApp',
     linesUnit: 'линии',
-    callBtn: 'Позвонить',
+    callBtn: 'Звонок',
     whatsappBtn: 'WhatsApp',
-    copyNumberAria: 'Скопировать номер',
-    socialsHeading: 'Соцсети и официальные каналы',
+    copyNumberAria: 'Копировать номер',
+    socialsHeading: 'Соцсети и каналы',
     channelsUnit: 'каналов',
-    emptySocials: 'Добавьте ссылки соцсетей в панели администратора.',
-    emailLabel: 'Электронная почта',
-    quickLinksAria: 'Быстрые ссылки сайта',
-    fullWebsiteBtn: 'Основной сайт',
+    emptySocials: 'Добавьте ссылки из панели администратора.',
+    emailLabel: 'Эл. почта',
+    quickLinksAria: 'Быстрые ссылки',
+    fullWebsiteBtn: 'Главный сайт',
     costEstimatorBtn: 'Калькулятор',
-    ourPortfolioBtn: 'Наши проекты',
-    qrHeading: 'QR-код этой страницы',
-    qrSubheading: 'Готов к сканированию и печати на визитках и вывесках',
-    qrImageAlt: (brandName) => `QR-код ${brandName}`,
-    qrScanHint: 'Наведите камеру телефона, чтобы открыть все контакты',
-    preparingCard: 'Подготовка карточки...',
-    downloadPrintCard: 'Скачать QR-карточку для печати (PNG)',
-    downloadPng: 'HD QR PNG',
-    downloadSvg: 'Вектор SVG',
-    copyUrlAria: 'Копировать URL',
-    copiedShort: 'Готово',
-    copyShort: 'Копировать',
+    ourPortfolioBtn: 'Портфолио',
+    copiedShort: 'Скопировано',
+    copyShort: 'Копия',
     branchAddressLabel: 'Адрес офиса',
     workingHoursLabel: 'Часы работы',
-    openMapsBtn: 'Открыть маршрут в Google Maps',
-    defaultTagline: 'IT-решения и умные системы безопасности — Дахаб',
-    defaultBio:
-      'Авторизованный дилер Tiandy в Дахабе с 2006 года — видеонаблюдение, WiFi-сети, умная безопасность, POS-системы, ИБП (UPS), IT-поддержка и срочная печать.',
-    defaultAddress: 'Peace Rd · Дахаб, Южный Синай, Египет',
-    defaultHours: 'Ежедневно 09:30 – 22:00',
-    defaultWhatsappPrefill:
-      'Здравствуйте, команда Compu Mob Дахаб! Пишу вам с вашей цифровой QR-визитки.',
-    defaultPhoneLabels: {
-      'phone-1': 'Линия 1 — Консультации и выезд на объект',
-      'phone-2': 'Линия 2 — Техподдержка и заказы',
-    },
+    openMapsBtn: 'Открыть в Google Maps',
+    defaultTagline: DEFAULT_SOCIAL_HUB_CONFIG.taglineEn,
+    defaultBio: DEFAULT_SOCIAL_HUB_CONFIG.bioEn,
+    defaultAddress: DEFAULT_SOCIAL_HUB_CONFIG.addressEn,
+    defaultHours: DEFAULT_SOCIAL_HUB_CONFIG.hoursEn,
+    defaultWhatsappPrefill: DEFAULT_SOCIAL_HUB_CONFIG.whatsappPrefillEn,
+    defaultPhoneLabels: { 'phone-1': 'Линия 1', 'phone-2': 'Линия 2' },
     defaultSocialTitles: {
-      'social-facebook': 'Официальная страница Facebook',
+      'social-facebook': 'Facebook',
       'social-instagram': 'Instagram',
       'social-tiktok': 'TikTok',
-      'social-maps': 'Локация и отзывы в Google Maps',
+      'social-maps': 'Google Maps',
     },
   },
 };
 
 function resolveLocalizedField(
   locale: Locale,
-  arValue: string,
-  enValue: string,
-  defaultEnValue: string,
-  localizedDefault: string,
+  arVal: string,
+  enVal: string,
+  fallbackEn: string,
+  defaultUiVal: string,
 ): string {
-  if (locale === 'ar') return arValue;
-  if (locale === 'en') return enValue;
-  // Preserve admin-customized English copy if edited; otherwise show translated default for de/fr/ru
-  if (enValue.trim() === defaultEnValue.trim()) {
-    return localizedDefault;
+  if (locale === 'ar') {
+    return arVal.trim() ? arVal : defaultUiVal;
   }
-  return enValue;
+  if (enVal.trim() && enVal.trim() !== fallbackEn) {
+    return enVal;
+  }
+  return defaultUiVal;
 }
 
 function resolvePhoneLabel(
@@ -420,19 +342,15 @@ function resolvePhoneLabel(
   locale: Locale,
   ui: SocialHubUiStrings,
 ): string {
-  if (locale === 'ar') return phone.labelAr;
-  if (locale === 'en') return phone.labelEn;
-  const defaultPhone = DEFAULT_SOCIAL_HUB_CONFIG.phones.find(
-    (p) => p.id === phone.id,
-  );
-  if (
-    defaultPhone &&
-    phone.labelEn.trim() === defaultPhone.labelEn.trim() &&
-    ui.defaultPhoneLabels[phone.id]
-  ) {
-    return ui.defaultPhoneLabels[phone.id];
+  if (locale === 'ar' && phone.labelAr.trim()) {
+    return phone.labelAr;
   }
-  return phone.labelEn;
+  if (locale !== 'ar' && phone.labelEn.trim()) {
+    return phone.labelEn;
+  }
+  const defaultLabel = ui.defaultPhoneLabels[phone.id];
+  if (defaultLabel) return defaultLabel;
+  return locale === 'ar' ? 'رقم تواصل' : 'Contact Phone';
 }
 
 function resolveSocialTitle(
@@ -440,8 +358,9 @@ function resolveSocialTitle(
   locale: Locale,
   ui: SocialHubUiStrings,
 ): string {
-  if (locale === 'ar') return link.titleAr;
-  if (locale === 'en') return link.titleEn;
+  if (locale === 'ar' && link.titleAr.trim()) {
+    return link.titleAr;
+  }
   const defaultLink = DEFAULT_SOCIAL_HUB_CONFIG.socials.find(
     (s) => s.id === link.id,
   );
@@ -466,9 +385,7 @@ export function SocialQrHubPage({
 }: SocialQrHubPageProps) {
   const isRtl = locale === 'ar';
   const ui = SOCIAL_HUB_UI[locale];
-  const [qrDataUrl, setQrDataUrl] = useState<string>('');
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
-  const [downloadingCard, setDownloadingCard] = useState(false);
 
   const shareUrl = useMemo(() => buildSocialHubShareUrl(config), [config]);
 
@@ -521,20 +438,6 @@ export function SocialQrHubPage({
     ui.defaultWhatsappPrefill,
   );
 
-  useEffect(() => {
-    let active = true;
-    void generateQrDataUrl(shareUrl, config.qrColor, 640)
-      .then((url) => {
-        if (active) setQrDataUrl(url);
-      })
-      .catch(() => {
-        if (active) setQrDataUrl('');
-      });
-    return () => {
-      active = false;
-    };
-  }, [shareUrl, config.qrColor]);
-
   const markCopied = (key: string) => {
     setCopiedKey(key);
     window.setTimeout(() => {
@@ -573,31 +476,6 @@ export function SocialQrHubPage({
     const blob = new Blob([vcf], { type: 'text/vcard;charset=utf-8' });
     triggerBlobDownload(blob, 'Compu-Mob-Dahab.vcf');
     markCopied('vcard');
-  };
-
-  const handleDownloadQrPng = async () => {
-    const hiRes = await generateQrDataUrl(shareUrl, config.qrColor, 1200);
-    triggerDataUrlDownload(hiRes, 'Compu-Mob-QR.png');
-  };
-
-  const handleDownloadQrSvg = async () => {
-    const svg = await generateQrSvgString(shareUrl, config.qrColor);
-    const blob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
-    triggerBlobDownload(blob, 'Compu-Mob-QR.svg');
-  };
-
-  const handleDownloadPrintableCard = async () => {
-    setDownloadingCard(true);
-    try {
-      const cardUrl = await generatePrintableQrCardDataUrl(
-        shareUrl,
-        config,
-        BRAND_ASSETS.logoDark,
-      );
-      triggerDataUrlDownload(cardUrl, 'Compu-Mob-QR-Card-Print.png');
-    } finally {
-      setDownloadingCard(false);
-    }
   };
 
   return (
@@ -683,505 +561,371 @@ export function SocialQrHubPage({
         </div>
       </header>
 
-      {/* Main Responsive Canvas: Full 2-column executive layout on Desktop, Thumb-first on Mobile */}
-      <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
-        <div
-          className={`grid grid-cols-1 gap-6 lg:gap-8 items-start ${
-            config.showQrCardOnPublicPage ? 'lg:grid-cols-12' : 'max-w-3xl mx-auto'
-          }`}
-        >
-          {/* PRIMARY COLUMN: Brand Profile, Direct Phones & Social Channels */}
-          <div
-            className={
-              config.showQrCardOnPublicPage
-                ? 'lg:col-span-7 space-y-6'
-                : 'space-y-6'
-            }
-          >
-            {/* 1. Brand Identity Card */}
-            <section className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 p-5 sm:p-7 space-y-4 sm:space-y-5">
-              <div className="flex items-center gap-3.5 sm:gap-5">
-                <div className="w-20 sm:w-28 h-16 sm:h-20 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800 flex items-center justify-center p-2 sm:p-2.5 shrink-0">
-                  <img
-                    src={isDark ? BRAND_ASSETS.logoDark : BRAND_ASSETS.logoLight}
-                    alt={config.brandName}
-                    width={160}
-                    height={90}
-                    referrerPolicy="no-referrer"
-                    className={`max-h-full w-auto object-contain ${
-                      isDark ? 'mix-blend-lighten' : 'mix-blend-multiply'
-                    }`}
-                  />
-                </div>
-                <div className="space-y-1 min-w-0">
-                  <h1 className="text-xl sm:text-3xl font-extrabold text-slate-950 dark:text-white tracking-tight">
-                    {config.brandName}
-                  </h1>
-                  <p className="text-xs sm:text-base font-semibold text-[#0052cc] dark:text-blue-400 leading-snug">
-                    {tagline}
-                  </p>
-                  <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 pt-0.5">
-                    <span>{ui.locationBadge}</span>
-                    <span aria-hidden="true">·</span>
-                    <span className="tabular-nums">{ui.sinceBadge}</span>
-                    <span aria-hidden="true">·</span>
-                    <span className="tabular-nums font-semibold text-amber-600 dark:text-amber-400">
-                      {COMPUMOB_MAPS_PROFILE.rating.toFixed(1)} ★ Google
-                    </span>
-                  </div>
-                </div>
+      {/* Main Responsive Canvas: Clean Single Column Contact Hub */}
+      <main className="flex-1 w-full max-w-3xl mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-6">
+        {/* 1. Brand Identity Card */}
+        <section className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 p-5 sm:p-7 space-y-4 sm:space-y-5">
+          <div className="flex items-center gap-3.5 sm:gap-5">
+            <div className="w-20 sm:w-28 h-16 sm:h-20 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800 flex items-center justify-center p-2 sm:p-2.5 shrink-0">
+              <img
+                src={isDark ? BRAND_ASSETS.logoDark : BRAND_ASSETS.logoLight}
+                alt={config.brandName}
+                width={160}
+                height={90}
+                referrerPolicy="no-referrer"
+                className={`max-h-full w-auto object-contain ${
+                  isDark ? 'mix-blend-lighten' : 'mix-blend-multiply'
+                }`}
+              />
+            </div>
+            <div className="space-y-1 min-w-0">
+              <h1 className="text-xl sm:text-3xl font-extrabold text-slate-950 dark:text-white tracking-tight">
+                {config.brandName}
+              </h1>
+              <p className="text-xs sm:text-base font-semibold text-[#0052cc] dark:text-blue-400 leading-snug">
+                {tagline}
+              </p>
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 pt-0.5">
+                <span>{ui.locationBadge}</span>
+                <span aria-hidden="true">·</span>
+                <span className="tabular-nums">{ui.sinceBadge}</span>
+                <span aria-hidden="true">·</span>
+                <span className="tabular-nums font-semibold text-amber-600 dark:text-amber-400">
+                  {COMPUMOB_MAPS_PROFILE.rating.toFixed(1)} ★ Google
+                </span>
               </div>
+            </div>
+          </div>
 
-              {bio && (
-                <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                  {bio}
-                </p>
-              )}
+          {bio && (
+            <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+              {bio}
+            </p>
+          )}
 
-              {/* Primary Action Row: Save Contact (vCard) + Copy Hub Link */}
-              <div className="flex flex-col sm:flex-row gap-3 pt-1">
-                {config.showVCardButton && (
-                  <button
-                    type="button"
-                    onClick={handleDownloadVCard}
-                    data-testid="qr-hub-save-vcard"
-                    className="flex-1 min-h-[48px] inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-sm font-bold text-white bg-[#0052cc] hover:bg-[#003d99] active:scale-[0.98] transition-all cursor-pointer whitespace-nowrap"
-                  >
-                    {copiedKey === 'vcard' ? (
-                      <>
-                        <Check className="w-4 h-4 shrink-0" aria-hidden="true" />
-                        <span>{ui.vcardSaved}</span>
-                      </>
-                    ) : (
-                      <>
-                        <UserPlus className="w-4 h-4 shrink-0" aria-hidden="true" />
-                        <span>{ui.saveContactBtn}</span>
-                      </>
-                    )}
-                  </button>
+          {/* Primary Action Row: Save Contact (vCard) + Copy Hub Link */}
+          <div className="flex flex-col sm:flex-row gap-3 pt-1">
+            {config.showVCardButton && (
+              <button
+                type="button"
+                onClick={handleDownloadVCard}
+                data-testid="qr-hub-save-vcard"
+                className="flex-1 min-h-[48px] inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-sm font-bold text-white bg-[#0052cc] hover:bg-[#003d99] active:scale-[0.98] transition-all cursor-pointer whitespace-nowrap"
+              >
+                {copiedKey === 'vcard' ? (
+                  <>
+                    <Check className="w-4 h-4 shrink-0" aria-hidden="true" />
+                    <span>{ui.vcardSaved}</span>
+                  </>
+                ) : (
+                  <>
+                    <UserPlus className="w-4 h-4 shrink-0" aria-hidden="true" />
+                    <span>{ui.saveContactBtn}</span>
+                  </>
                 )}
+              </button>
+            )}
 
-                <div className="flex gap-2.5 sm:w-auto">
-                  <button
-                    type="button"
-                    onClick={() => void handleCopyText(shareUrl, 'copy-link')}
-                    data-testid="qr-hub-copy-link"
-                    className="flex-1 sm:flex-none min-h-[48px] inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-3 rounded-xl text-sm font-semibold text-slate-800 dark:text-slate-100 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-[0.98] transition-all cursor-pointer whitespace-nowrap"
-                  >
-                    {copiedKey === 'copy-link' ? (
-                      <>
-                        <Check
-                          className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0"
+            <button
+              type="button"
+              onClick={() => void handleCopyText(shareUrl, 'copy-link')}
+              data-testid="qr-hub-copy-link"
+              className="flex-1 min-h-[48px] inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-3 rounded-xl text-sm font-semibold text-slate-800 dark:text-slate-100 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-[0.98] transition-all cursor-pointer whitespace-nowrap"
+            >
+              {copiedKey === 'copy-link' ? (
+                <>
+                  <Check
+                    className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0"
+                    aria-hidden="true"
+                  />
+                  <span>{ui.linkCopied}</span>
+                </>
+              ) : (
+                <>
+                  <Copy className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <span>{ui.copyLinkBtn}</span>
+                </>
+              )}
+            </button>
+          </div>
+        </section>
+
+        {/* 2. Direct Phone Numbers & WhatsApp Hub */}
+        <section
+          aria-labelledby="qr-phones-heading"
+          className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 overflow-hidden"
+        >
+          <div className="px-5 sm:px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
+            <h2
+              id="qr-phones-heading"
+              className="text-base font-bold text-slate-950 dark:text-white"
+            >
+              {ui.directPhonesHeading}
+            </h2>
+            <span className="text-xs text-slate-500 dark:text-slate-400 tabular-nums shrink-0">
+              {activePhones.length} {ui.linesUnit}
+            </span>
+          </div>
+
+          <div className="divide-y divide-slate-100 dark:divide-slate-800">
+            {activePhones.map((phone) => {
+              const waUrl = buildWhatsAppUrl(
+                phone.international || phone.display,
+                whatsappPrefill,
+              );
+              const copyId = `phone-${phone.id}`;
+              return (
+                <div
+                  key={phone.id}
+                  data-testid={`qr-phone-row-${phone.id}`}
+                  className="p-4 sm:px-6 sm:py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5"
+                >
+                  <div className="min-w-0 space-y-0.5">
+                    <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                      {resolvePhoneLabel(phone, locale, ui)}
+                    </p>
+                    <p
+                      dir="ltr"
+                      className="text-lg sm:text-xl font-extrabold text-slate-950 dark:text-white tabular-nums tracking-tight inline-block"
+                    >
+                      {phone.display}
+                    </p>
+                  </div>
+
+                  <div className="flex items-center gap-2 shrink-0">
+                    {phone.enableCall && (
+                      <a
+                        href={`tel:${phone.display}`}
+                        aria-label={`${ui.callBtn} ${phone.display}`}
+                        className="flex-1 sm:flex-none min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-white bg-[#0052cc] hover:bg-[#003d99] transition-colors whitespace-nowrap"
+                      >
+                        <Phone className="w-4 h-4 shrink-0" aria-hidden="true" />
+                        <span>{ui.callBtn}</span>
+                      </a>
+                    )}
+
+                    {phone.enableWhatsApp && (
+                      <a
+                        href={waUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`${ui.whatsappBtn} ${phone.display}`}
+                        className="flex-1 sm:flex-none min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 transition-colors whitespace-nowrap"
+                      >
+                        <MessageCircle
+                          className="w-4 h-4 shrink-0"
                           aria-hidden="true"
                         />
-                        <span>{ui.linkCopied}</span>
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="w-4 h-4 shrink-0" aria-hidden="true" />
-                        <span>{ui.copyLinkBtn}</span>
-                      </>
+                        <span>{ui.whatsappBtn}</span>
+                      </a>
                     )}
-                  </button>
 
-                  {config.showQrCardOnPublicPage && (
                     <button
                       type="button"
-                      onClick={() =>
-                        document
-                          .getElementById('qr-code-section')
-                          ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-                      }
-                      data-testid="qr-hub-jump-qr"
-                      className="lg:hidden min-h-[48px] inline-flex items-center justify-center gap-1.5 px-4 py-3 rounded-xl text-sm font-semibold text-slate-800 dark:text-slate-100 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-[0.98] transition-all cursor-pointer whitespace-nowrap shrink-0"
+                      onClick={() => void handleCopyText(phone.display, copyId)}
+                      data-testid={`copy-${copyId}`}
+                      aria-label={`${ui.copyNumberAria} ${phone.display}`}
+                      className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors cursor-pointer shrink-0"
                     >
-                      <QrCode className="w-4 h-4 shrink-0" aria-hidden="true" />
-                      <span>{ui.qrJumpBtn}</span>
-                    </button>
-                  )}
-                </div>
-              </div>
-            </section>
-
-            {/* 2. Direct Phone Numbers & WhatsApp Hub */}
-            <section
-              aria-labelledby="qr-phones-heading"
-              className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 overflow-hidden"
-            >
-              <div className="px-5 sm:px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
-                <h2
-                  id="qr-phones-heading"
-                  className="text-base font-bold text-slate-950 dark:text-white"
-                >
-                  {ui.directPhonesHeading}
-                </h2>
-                <span className="text-xs text-slate-500 dark:text-slate-400 tabular-nums shrink-0">
-                  {activePhones.length} {ui.linesUnit}
-                </span>
-              </div>
-
-              <div className="divide-y divide-slate-100 dark:divide-slate-800">
-                {activePhones.map((phone) => {
-                  const waUrl = buildWhatsAppUrl(
-                    phone.international || phone.display,
-                    whatsappPrefill,
-                  );
-                  const copyId = `phone-${phone.id}`;
-                  return (
-                    <div
-                      key={phone.id}
-                      data-testid={`qr-phone-row-${phone.id}`}
-                      className="p-4 sm:px-6 sm:py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5"
-                    >
-                      <div className="min-w-0 space-y-0.5">
-                        <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                          {resolvePhoneLabel(phone, locale, ui)}
-                        </p>
-                        <p
-                          dir="ltr"
-                          className="text-lg sm:text-xl font-extrabold text-slate-950 dark:text-white tabular-nums tracking-tight inline-block"
-                        >
-                          {phone.display}
-                        </p>
-                      </div>
-
-                      <div className="flex items-center gap-2 shrink-0">
-                        {phone.enableCall && (
-                          <a
-                            href={`tel:${phone.display}`}
-                            aria-label={`${ui.callBtn} ${phone.display}`}
-                            className="flex-1 sm:flex-none min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-white bg-[#0052cc] hover:bg-[#003d99] transition-colors whitespace-nowrap"
-                          >
-                            <Phone className="w-4 h-4 shrink-0" aria-hidden="true" />
-                            <span>{ui.callBtn}</span>
-                          </a>
-                        )}
-
-                        {phone.enableWhatsApp && (
-                          <a
-                            href={waUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            aria-label={`${ui.whatsappBtn} ${phone.display}`}
-                            className="flex-1 sm:flex-none min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 transition-colors whitespace-nowrap"
-                          >
-                            <MessageCircle
-                              className="w-4 h-4 shrink-0"
-                              aria-hidden="true"
-                            />
-                            <span>{ui.whatsappBtn}</span>
-                          </a>
-                        )}
-
-                        <button
-                          type="button"
-                          onClick={() => void handleCopyText(phone.display, copyId)}
-                          data-testid={`copy-${copyId}`}
-                          aria-label={`${ui.copyNumberAria} ${phone.display}`}
-                          className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors cursor-pointer shrink-0"
-                        >
-                          {copiedKey === copyId ? (
-                            <Check
-                              className="w-4 h-4 text-emerald-600 dark:text-emerald-400"
-                              aria-hidden="true"
-                            />
-                          ) : (
-                            <Copy className="w-4 h-4" aria-hidden="true" />
-                          )}
-                        </button>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </section>
-
-            {/* 3. Social Media & Channels Directory */}
-            <section
-              aria-labelledby="qr-socials-heading"
-              className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 overflow-hidden"
-            >
-              <div className="px-5 sm:px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
-                <h2
-                  id="qr-socials-heading"
-                  className="text-base font-bold text-slate-950 dark:text-white"
-                >
-                  {ui.socialsHeading}
-                </h2>
-                <span className="text-xs text-slate-500 dark:text-slate-400 tabular-nums shrink-0">
-                  {activeSocials.length} {ui.channelsUnit}
-                </span>
-              </div>
-
-              {activeSocials.length === 0 ? (
-                <div className="p-6 text-center text-sm text-slate-500 dark:text-slate-400">
-                  {ui.emptySocials}
-                </div>
-              ) : (
-                <div className="divide-y divide-slate-100 dark:divide-slate-800">
-                  {activeSocials.map((link) => {
-                    const meta = SOCIAL_PLATFORM_META[link.platform];
-                    const isMailOrTel =
-                      link.url.startsWith('mailto:') || link.url.startsWith('tel:');
-                    return (
-                      <a
-                        key={link.id}
-                        href={link.url}
-                        target={isMailOrTel ? undefined : '_blank'}
-                        rel={isMailOrTel ? undefined : 'noopener noreferrer'}
-                        data-testid={`qr-social-link-${link.id}`}
-                        className="group min-h-[64px] px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3.5 hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors"
-                      >
-                        <div className="flex items-center gap-3.5 min-w-0">
-                          <div
-                            className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 ${meta.iconBgClass} ${meta.iconColorClass}`}
-                          >
-                            <SocialPlatformIcon
-                              platform={link.platform}
-                              className="w-5 h-5"
-                            />
-                          </div>
-                          <div className="min-w-0">
-                            <p className="text-sm sm:text-base font-bold text-slate-900 dark:text-white truncate">
-                              {resolveSocialTitle(link, locale, ui)}
-                            </p>
-                            {link.handle && (
-                              <p
-                                dir="ltr"
-                                className="text-xs text-slate-500 dark:text-slate-400 truncate inline-block"
-                              >
-                                {link.handle}
-                              </p>
-                            )}
-                          </div>
-                        </div>
-
-                        <ExternalLink
-                          className="w-4 h-4 text-slate-400 group-hover:text-[#0052cc] dark:group-hover:text-blue-400 transition-transform duration-150 group-hover:-translate-y-0.5 shrink-0"
+                      {copiedKey === copyId ? (
+                        <Check
+                          className="w-4 h-4 text-emerald-600 dark:text-emerald-400"
                           aria-hidden="true"
                         />
-                      </a>
-                    );
-                  })}
+                      ) : (
+                        <Copy className="w-4 h-4" aria-hidden="true" />
+                      )}
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
 
-                  {config.email.trim() && (
-                    <a
-                      href={`mailto:${config.email.trim()}`}
-                      className="group min-h-[64px] px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3.5 hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors"
-                    >
-                      <div className="flex items-center gap-3.5 min-w-0">
-                        <div className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
-                          <Mail className="w-5 h-5" aria-hidden="true" />
-                        </div>
-                        <div className="min-w-0">
-                          <p className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
-                            {ui.emailLabel}
-                          </p>
+        {/* 3. Social Media & Channels Directory */}
+        <section
+          aria-labelledby="qr-socials-heading"
+          className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 overflow-hidden"
+        >
+          <div className="px-5 sm:px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
+            <h2
+              id="qr-socials-heading"
+              className="text-base font-bold text-slate-950 dark:text-white"
+            >
+              {ui.socialsHeading}
+            </h2>
+            <span className="text-xs text-slate-500 dark:text-slate-400 tabular-nums shrink-0">
+              {activeSocials.length} {ui.channelsUnit}
+            </span>
+          </div>
+
+          {activeSocials.length === 0 ? (
+            <div className="p-6 text-center text-sm text-slate-500 dark:text-slate-400">
+              {ui.emptySocials}
+            </div>
+          ) : (
+            <div className="divide-y divide-slate-100 dark:divide-slate-800">
+              {activeSocials.map((link) => {
+                const meta = SOCIAL_PLATFORM_META[link.platform];
+                const isMailOrTel =
+                  link.url.startsWith('mailto:') || link.url.startsWith('tel:');
+                return (
+                  <a
+                    key={link.id}
+                    href={link.url}
+                    target={isMailOrTel ? undefined : '_blank'}
+                    rel={isMailOrTel ? undefined : 'noopener noreferrer'}
+                    data-testid={`qr-social-link-${link.id}`}
+                    className="group min-h-[64px] px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3.5 hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors"
+                  >
+                    <div className="flex items-center gap-3.5 min-w-0">
+                      <div
+                        className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 ${meta.iconBgClass} ${meta.iconColorClass}`}
+                      >
+                        <SocialPlatformIcon
+                          platform={link.platform}
+                          className="w-5 h-5"
+                        />
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-sm sm:text-base font-bold text-slate-900 dark:text-white truncate">
+                          {resolveSocialTitle(link, locale, ui)}
+                        </p>
+                        {link.handle && (
                           <p
                             dir="ltr"
                             className="text-xs text-slate-500 dark:text-slate-400 truncate inline-block"
                           >
-                            {config.email.trim()}
+                            {link.handle}
                           </p>
-                        </div>
+                        )}
                       </div>
-                      <ExternalLink
-                        className="w-4 h-4 text-slate-400 group-hover:text-[#0052cc] dark:group-hover:text-blue-400 shrink-0"
-                        aria-hidden="true"
-                      />
-                    </a>
-                  )}
-                </div>
-              )}
-            </section>
+                    </div>
 
-            {/* 4. Quick Site Actions */}
-            {config.showQuickSiteActions && (
-              <section
-                aria-label={ui.quickLinksAria}
-                className="grid grid-cols-1 sm:grid-cols-3 gap-3"
-              >
-                <button
-                  type="button"
-                  onClick={() => onNavigateHome('top')}
-                  className="min-h-[52px] px-4 py-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 hover:border-[#0052cc] dark:hover:border-blue-500 flex items-center justify-center gap-2 text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100 transition-colors cursor-pointer whitespace-nowrap"
+                    <ExternalLink
+                      className="w-4 h-4 text-slate-400 group-hover:text-[#0052cc] dark:group-hover:text-blue-400 transition-transform duration-150 group-hover:-translate-y-0.5 shrink-0"
+                      aria-hidden="true"
+                    />
+                  </a>
+                );
+              })}
+
+              {config.email.trim() && (
+                <a
+                  href={`mailto:${config.email.trim()}`}
+                  className="group min-h-[64px] px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3.5 hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors"
                 >
-                  <Globe
-                    className="w-4 h-4 text-[#0052cc] dark:text-blue-400 shrink-0"
+                  <div className="flex items-center gap-3.5 min-w-0">
+                    <div className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+                      <Mail className="w-5 h-5" aria-hidden="true" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
+                        {ui.emailLabel}
+                      </p>
+                      <p
+                        dir="ltr"
+                        className="text-xs text-slate-500 dark:text-slate-400 truncate inline-block"
+                      >
+                        {config.email.trim()}
+                      </p>
+                    </div>
+                  </div>
+                  <ExternalLink
+                    className="w-4 h-4 text-slate-400 group-hover:text-[#0052cc] dark:group-hover:text-blue-400 shrink-0"
                     aria-hidden="true"
                   />
-                  <span>{ui.fullWebsiteBtn}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onNavigateHome('estimator')}
-                  className="min-h-[52px] px-4 py-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 hover:border-[#0052cc] dark:hover:border-blue-500 flex items-center justify-center gap-2 text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100 transition-colors cursor-pointer whitespace-nowrap"
-                >
-                  <Calculator
-                    className="w-4 h-4 text-[#0052cc] dark:text-blue-400 shrink-0"
-                    aria-hidden="true"
-                  />
-                  <span>{ui.costEstimatorBtn}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={onOpenProjects}
-                  className="min-h-[52px] px-4 py-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 hover:border-[#0052cc] dark:hover:border-blue-500 flex items-center justify-center gap-2 text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100 transition-colors cursor-pointer whitespace-nowrap"
-                >
-                  <FolderKanban
-                    className="w-4 h-4 text-[#0052cc] dark:text-blue-400 shrink-0"
-                    aria-hidden="true"
-                  />
-                  <span>{ui.ourPortfolioBtn}</span>
-                </button>
-              </section>
-            )}
+                </a>
+              )}
+            </div>
+          )}
+        </section>
+
+        {/* 4. Branch Location & Working Hours */}
+        <section className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 p-5 sm:p-6 space-y-4">
+          <div className="flex items-start gap-3">
+            <MapPin
+              className="w-5 h-5 text-[#0052cc] dark:text-blue-400 mt-0.5 shrink-0"
+              aria-hidden="true"
+            />
+            <div className="space-y-0.5">
+              <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                {ui.branchAddressLabel}
+              </p>
+              <p className="text-sm font-bold text-slate-900 dark:text-white">
+                {address}
+              </p>
+            </div>
           </div>
 
-          {/* SECONDARY COLUMN: Scannable QR Code Card & Location Info */}
-          {config.showQrCardOnPublicPage && (
-            <aside
-              id="qr-code-section"
-              className="lg:col-span-5 lg:sticky lg:top-20 scroll-mt-16 space-y-6"
+          <div className="flex items-start gap-3">
+            <Clock
+              className="w-5 h-5 text-[#0052cc] dark:text-blue-400 mt-0.5 shrink-0"
+              aria-hidden="true"
+            />
+            <div className="space-y-0.5">
+              <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                {ui.workingHoursLabel}
+              </p>
+              <p className="text-sm font-bold text-slate-900 dark:text-white tabular-nums">
+                {hours}
+              </p>
+            </div>
+          </div>
+
+          <a
+            href={COMPUMOB_MAPS_PROFILE.mapsPlaceUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-[#0052cc] dark:text-blue-400 bg-blue-50 dark:bg-blue-950/60 hover:bg-blue-100 dark:hover:bg-blue-900/60 transition-colors"
+          >
+            <MapPin className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <span>{ui.openMapsBtn}</span>
+          </a>
+        </section>
+
+        {/* 5. Quick Site Actions */}
+        {config.showQuickSiteActions && (
+          <section
+            aria-label={ui.quickLinksAria}
+            className="grid grid-cols-1 sm:grid-cols-3 gap-3"
+          >
+            <button
+              type="button"
+              onClick={() => onNavigateHome('top')}
+              className="min-h-[52px] px-4 py-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 hover:border-[#0052cc] dark:hover:border-blue-500 flex items-center justify-center gap-2 text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100 transition-colors cursor-pointer whitespace-nowrap"
             >
-              {/* Scannable QR Card */}
-              <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 p-5 sm:p-6 space-y-5">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-9 h-9 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-[#0052cc] dark:text-blue-400 flex items-center justify-center shrink-0">
-                    <QrCode className="w-5 h-5" aria-hidden="true" />
-                  </div>
-                  <div>
-                    <h2 className="text-base font-bold text-slate-950 dark:text-white">
-                      {ui.qrHeading}
-                    </h2>
-                    <p className="text-xs text-slate-500 dark:text-slate-400">
-                      {ui.qrSubheading}
-                    </p>
-                  </div>
-                </div>
-
-                {/* High-contrast white frame ensures instant scanning in dark mode too */}
-                <div className="rounded-2xl bg-white p-5 border border-slate-200 flex flex-col items-center justify-center">
-                  {qrDataUrl ? (
-                    <img
-                      src={qrDataUrl}
-                      alt={ui.qrImageAlt(config.brandName)}
-                      data-testid="qr-code-image"
-                      width={260}
-                      height={260}
-                      className="w-56 h-56 sm:w-64 sm:h-64 object-contain"
-                    />
-                  ) : (
-                    <div className="w-56 h-56 sm:w-64 sm:h-64 rounded-xl bg-slate-100 animate-pulse" />
-                  )}
-                  <p className="mt-3 text-xs font-semibold text-slate-600 text-center">
-                    {ui.qrScanHint}
-                  </p>
-                </div>
-
-                {/* Download & Print Actions */}
-                <div className="space-y-2.5">
-                  <button
-                    type="button"
-                    disabled={downloadingCard}
-                    onClick={() => void handleDownloadPrintableCard()}
-                    data-testid="qr-download-print-card"
-                    className="w-full min-h-[46px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold text-white bg-slate-950 hover:bg-slate-800 dark:bg-[#0052cc] dark:hover:bg-[#003d99] disabled:opacity-60 transition-colors cursor-pointer"
-                  >
-                    <Download className="w-4 h-4 shrink-0" aria-hidden="true" />
-                    <span>
-                      {downloadingCard ? ui.preparingCard : ui.downloadPrintCard}
-                    </span>
-                  </button>
-
-                  <div className="grid grid-cols-2 gap-2.5">
-                    <button
-                      type="button"
-                      onClick={() => void handleDownloadQrPng()}
-                      data-testid="qr-download-png"
-                      className="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors cursor-pointer whitespace-nowrap"
-                    >
-                      <Download className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                      <span>{ui.downloadPng}</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => void handleDownloadQrSvg()}
-                      data-testid="qr-download-svg"
-                      className="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors cursor-pointer whitespace-nowrap"
-                    >
-                      <Download className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                      <span>{ui.downloadSvg}</span>
-                    </button>
-                  </div>
-                </div>
-
-                {/* Direct Encoded URL Strip */}
-                <div className="pt-2 border-t border-slate-100 dark:border-slate-800">
-                  <div className="flex items-center gap-2 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800 px-3 py-2">
-                    <code
-                      dir="ltr"
-                      className="flex-1 text-[11px] font-mono text-slate-600 dark:text-slate-300 truncate"
-                    >
-                      {shareUrl}
-                    </code>
-                    <button
-                      type="button"
-                      onClick={() => void handleCopyText(shareUrl, 'qr-url-box')}
-                      aria-label={ui.copyUrlAria}
-                      className="text-xs font-bold text-[#0052cc] dark:text-blue-400 hover:underline cursor-pointer shrink-0"
-                    >
-                      {copiedKey === 'qr-url-box' ? ui.copiedShort : ui.copyShort}
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-              {/* Branch Location & Working Hours */}
-              <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 p-5 sm:p-6 space-y-4">
-                <div className="flex items-start gap-3">
-                  <MapPin
-                    className="w-5 h-5 text-[#0052cc] dark:text-blue-400 mt-0.5 shrink-0"
-                    aria-hidden="true"
-                  />
-                  <div className="space-y-0.5">
-                    <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-                      {ui.branchAddressLabel}
-                    </p>
-                    <p className="text-sm font-bold text-slate-900 dark:text-white">
-                      {address}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-3">
-                  <Clock
-                    className="w-5 h-5 text-[#0052cc] dark:text-blue-400 mt-0.5 shrink-0"
-                    aria-hidden="true"
-                  />
-                  <div className="space-y-0.5">
-                    <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-                      {ui.workingHoursLabel}
-                    </p>
-                    <p className="text-sm font-bold text-slate-900 dark:text-white tabular-nums">
-                      {hours}
-                    </p>
-                  </div>
-                </div>
-
-                <a
-                  href={COMPUMOB_MAPS_PROFILE.mapsPlaceUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-[#0052cc] dark:text-blue-400 bg-blue-50 dark:bg-blue-950/60 hover:bg-blue-100 dark:hover:bg-blue-900/60 transition-colors"
-                >
-                  <MapPin className="w-4 h-4 shrink-0" aria-hidden="true" />
-                  <span>{ui.openMapsBtn}</span>
-                </a>
-              </div>
-            </aside>
-          )}
-        </div>
+              <Globe
+                className="w-4 h-4 text-[#0052cc] dark:text-blue-400 shrink-0"
+                aria-hidden="true"
+              />
+              <span>{ui.fullWebsiteBtn}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigateHome('estimator')}
+              className="min-h-[52px] px-4 py-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 hover:border-[#0052cc] dark:hover:border-blue-500 flex items-center justify-center gap-2 text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100 transition-colors cursor-pointer whitespace-nowrap"
+            >
+              <Calculator
+                className="w-4 h-4 text-[#0052cc] dark:text-blue-400 shrink-0"
+                aria-hidden="true"
+              />
+              <span>{ui.costEstimatorBtn}</span>
+            </button>
+            <button
+              type="button"
+              onClick={onOpenProjects}
+              className="min-h-[52px] px-4 py-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 hover:border-[#0052cc] dark:hover:border-blue-500 flex items-center justify-center gap-2 text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100 transition-colors cursor-pointer whitespace-nowrap"
+            >
+              <FolderKanban
+                className="w-4 h-4 text-[#0052cc] dark:text-blue-400 shrink-0"
+                aria-hidden="true"
+              />
+              <span>{ui.ourPortfolioBtn}</span>
+            </button>
+          </section>
+        )}
       </main>
 
       {/* Quiet Minimal Footer */}
