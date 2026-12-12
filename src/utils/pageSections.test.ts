@@ -5,24 +5,112 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { ALL_HOME_SECTIONS, type HomeSectionId } from './cmsValidation';
 import {
   DEFAULT_PAGE_SECTIONS_CONFIG,
   sanitizePageSectionsConfig,
   resolveEffectiveSectionOrder,
+  resolveEffectiveHiddenSections,
+  syncLayoutIntoPageSections,
+  extractBuiltInOrderAndHidden,
   reorderSectionList,
   clampElementBounds,
   createFreestyleSectionFromTemplate,
 } from './pageSections';
 
-test('sanitizePageSectionsConfig returns clean defaults on null or empty input', () => {
+test('sanitizePageSectionsConfig returns empty sectionOrder on null so layoutConfig remains active', () => {
   const sanitized = sanitizePageSectionsConfig(null);
-  assert.equal(sanitized.sectionOrder.length, DEFAULT_PAGE_SECTIONS_CONFIG.sectionOrder.length);
+  assert.deepEqual(sanitized.sectionOrder, []);
+  assert.deepEqual(sanitized.hiddenSections, []);
   assert.equal(sanitized.customSections.length, 0);
+});
+
+test('resolveEffectiveSectionOrder and resolveEffectiveHiddenSections defer to layoutConfig when sections studio is untouched', () => {
+  const customLayoutOrder: HomeSectionId[] = [
+    'hero',
+    'estimator',
+    'services',
+    ...ALL_HOME_SECTIONS.filter(
+      (id) => id !== 'hero' && id !== 'estimator' && id !== 'services',
+    ),
+  ];
+  const customLayoutHidden: HomeSectionId[] = ['faq', 'articles'];
+
+  const order = resolveEffectiveSectionOrder(
+    DEFAULT_PAGE_SECTIONS_CONFIG,
+    customLayoutOrder,
+  );
+  const hidden = resolveEffectiveHiddenSections(
+    DEFAULT_PAGE_SECTIONS_CONFIG,
+    customLayoutHidden,
+  );
+
+  assert.equal(order[1], 'estimator');
+  assert.equal(order[2], 'services');
+  assert.deepEqual(hidden, ['faq', 'articles']);
+});
+
+test('syncLayoutIntoPageSections updates built-in order & hidden sections while preserving custom Freestyle sections', () => {
+  const promo = createFreestyleSectionFromTemplate('promo-banner');
+  const existingSections = sanitizePageSectionsConfig({
+    sectionOrder: ['hero', promo.id, 'services', 'estimator'],
+    hiddenSections: [promo.id, 'reviews'],
+    customSections: [promo],
+  });
+
+  const newLayoutOrder: HomeSectionId[] = [
+    'hero',
+    'estimator',
+    'services',
+    ...ALL_HOME_SECTIONS.filter(
+      (id) => id !== 'hero' && id !== 'estimator' && id !== 'services',
+    ),
+  ];
+  const newLayoutHidden: HomeSectionId[] = ['faq'];
+
+  const synced = syncLayoutIntoPageSections(
+    existingSections,
+    newLayoutOrder,
+    newLayoutHidden,
+  );
+
+  // Custom promo stays at index 1 while built-in estimator moves ahead of services
+  assert.equal(synced.sectionOrder[0], 'hero');
+  assert.equal(synced.sectionOrder[1], promo.id);
+  assert.equal(synced.sectionOrder[2], 'estimator');
+  assert.equal(synced.sectionOrder[3], 'services');
+
+  // Built-in hidden becomes ['faq'] (reviews unhidden), custom hidden promo is preserved
+  assert.equal(synced.hiddenSections.includes('faq'), true);
+  assert.equal(synced.hiddenSections.includes(promo.id), true);
+  assert.equal(synced.hiddenSections.includes('reviews'), false);
+});
+
+test('extractBuiltInOrderAndHidden syncs Sections Studio edits back to SiteLayoutConfig', () => {
+  const promo = createFreestyleSectionFromTemplate('promo-banner');
+  const sections = sanitizePageSectionsConfig({
+    sectionOrder: ['hero', promo.id, 'contact', 'services'],
+    hiddenSections: [promo.id, 'faq', 'hero'],
+    customSections: [promo],
+  });
+
+  const extracted = extractBuiltInOrderAndHidden(
+    sections,
+    [...ALL_HOME_SECTIONS],
+    [],
+  );
+
+  assert.equal(extracted.sectionOrder[0], 'hero');
+  assert.equal(extracted.sectionOrder[1], 'contact');
+  assert.equal(extracted.sectionOrder[2], 'services');
+  assert.equal(extracted.sectionOrder.includes(promo.id as HomeSectionId), false);
+  assert.deepEqual(extracted.hiddenSections, ['faq']);
 });
 
 test('sanitizePageSectionsConfig blocks dangerous URLs and caps arrays', () => {
   const payload = {
     sectionOrder: ['hero', 'services', 'invalid_sec'],
+    hiddenSections: ['hero', 'faq', 'invalid_sec'],
     customSections: [
       {
         id: 'custom-test',
@@ -42,6 +130,7 @@ test('sanitizePageSectionsConfig blocks dangerous URLs and caps arrays', () => {
   assert.equal(sanitized.sectionOrder[0], 'hero');
   assert.equal(sanitized.sectionOrder[1], 'services');
   assert.equal(sanitized.sectionOrder.includes('custom-test'), true);
+  assert.deepEqual(sanitized.hiddenSections, ['faq']);
   assert.equal(sanitized.customSections.length, 1);
   assert.equal(sanitized.customSections[0].elements[0].buttonHref, '');
 });

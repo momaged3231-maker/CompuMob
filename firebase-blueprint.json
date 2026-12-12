@@ -733,6 +733,53 @@
         "updatedByUid",
         "updatedAt"
       ]
+    },
+    "PageSectionsConfig": {
+      "title": "PageSectionsConfig",
+      "description": "Homepage section ordering, visibility toggles, built-in section text/image overrides, service card image overrides, and custom Freestyle sections managed in Sections Studio.",
+      "type": "object",
+      "properties": {
+        "sectionOrder": {
+          "type": "array",
+          "description": "Bounded ordered list of built-in and custom section IDs (max 30)."
+        },
+        "hiddenSections": {
+          "type": "array",
+          "description": "Bounded list of hidden section IDs excluding hero (max 30)."
+        },
+        "builtInOverrides": {
+          "type": "object",
+          "description": "Map of built-in section IDs to localized text, image, surface tone, and padding overrides."
+        },
+        "serviceImageOverrides": {
+          "type": "object",
+          "description": "Map of service slugs to custom uploaded or external image URLs."
+        },
+        "customSections": {
+          "type": "array",
+          "description": "Bounded list of up to 8 custom Freestyle canvas sections (max 16 elements each)."
+        },
+        "updatedByUid": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128,
+          "description": "UID of admin who last updated page sections configuration."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        }
+      },
+      "required": [
+        "sectionOrder",
+        "hiddenSections",
+        "builtInOverrides",
+        "serviceImageOverrides",
+        "customSections",
+        "updatedByUid",
+        "updatedAt"
+      ]
     }
   },
   "firestore": {
@@ -750,7 +797,7 @@
     },
     "/siteConfig/{configId}": {
       "schema": { "$ref": "#/entities/SiteLayoutConfig" },
-      "description": "Site configuration documents ('layout' for SiteLayoutConfig, 'estimator' for CostEstimatorConfig, 'socialHub' for SocialHubConfig, 'header' for HeaderConfig). Publicly readable for rendering; writable strictly by verified admin."
+      "description": "Site configuration documents ('layout' for SiteLayoutConfig, 'estimator' for CostEstimatorConfig, 'socialHub' for SocialHubConfig, 'header' for HeaderConfig, 'sections' for PageSectionsConfig). Publicly readable for rendering; writable strictly by verified admin."
     }
   }
 }

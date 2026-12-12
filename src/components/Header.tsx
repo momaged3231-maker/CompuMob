@@ -249,10 +249,10 @@ export function Header({
 
   const logoHeightClass =
     headerConfig.logoSize === 'sm'
-      ? 'h-8 sm:h-9'
+      ? 'h-10 sm:h-11'
       : headerConfig.logoSize === 'lg'
-        ? 'h-12 sm:h-14'
-        : 'h-10 sm:h-12';
+        ? 'h-14 sm:h-16'
+        : 'h-12 sm:h-14';
 
   const navAlignmentClass =
     headerConfig.navAlignment === 'start'
@@ -525,7 +525,7 @@ export function Header({
                   aria-label={copy.nav.languageLabel}
                   value={locale}
                   onChange={(e) => onChangeLocale(e.target.value as Locale)}
-                  className={`appearance-none h-9 sm:h-10 rounded-lg border ps-7 sm:ps-8 pe-2 sm:pe-3 text-xs font-bold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 max-w-[92px] sm:max-w-none truncate ${
+                  className={`appearance-none h-9 sm:h-10 rounded-lg border ps-7 sm:ps-8 pe-2 sm:pe-3 text-xs font-bold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 max-w-[104px] sm:max-w-none truncate ${
                     isTinted
                       ? 'border-white/25 bg-white/10 text-white hover:bg-white/20 [&>option]:text-slate-900'
                       : 'border-slate-200 dark:border-slate-700/90 bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100 hover:border-blue-400/70 dark:hover:border-blue-500/60'

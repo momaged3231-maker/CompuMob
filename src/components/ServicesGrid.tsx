@@ -28,6 +28,8 @@ export function ServicesGrid({
   locale,
   copy,
   services,
+  sectionOverride,
+  serviceImageOverrides,
   onSelectService,
   highlightedSlugs,
   activeSectorLabel,
@@ -36,6 +38,20 @@ export function ServicesGrid({
   const hasFilter = Boolean(highlightedSlugs && highlightedSlugs.length > 0);
   const isRtl = locale === 'ar';
   const ForwardArrow = isRtl ? ArrowLeft : ArrowRight;
+
+  const pickOverride = (ar?: string, en?: string) =>
+    (isRtl ? ar : en)?.trim() || (isRtl ? en : ar)?.trim() || '';
+
+  const customEyebrow =
+    pickOverride(sectionOverride?.eyebrowAr, sectionOverride?.eyebrowEn) ||
+    copy.servicesSection.eyebrow;
+  const customHeading =
+    pickOverride(sectionOverride?.headingAr, sectionOverride?.headingEn) ||
+    copy.servicesSection.heading;
+  const customSubtitle = pickOverride(
+    sectionOverride?.subtitleAr,
+    sectionOverride?.subtitleEn,
+  );
 
   return (
     <section
@@ -46,11 +62,16 @@ export function ServicesGrid({
         <ScrollReveal className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
           <div className="max-w-xl space-y-2">
             <p className="text-sm font-semibold text-[#0052cc] dark:text-blue-400">
-              {copy.servicesSection.eyebrow}
+              {customEyebrow}
             </p>
             <h2 className="text-2xl sm:text-4xl font-extrabold text-slate-950 dark:text-white tracking-tight">
-              {copy.servicesSection.heading}
+              {customHeading}
             </h2>
+            {customSubtitle && (
+              <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 leading-relaxed">
+                {customSubtitle}
+              </p>
+            )}
           </div>
 
           {hasFilter && activeSectorLabel && onClearSectorFilter && (
@@ -86,6 +107,7 @@ export function ServicesGrid({
           {services.map((service: ServiceItem) => {
             const isDimmed =
               hasFilter && !highlightedSlugs?.includes(service.slug);
+            const customImg = serviceImageOverrides?.[service.slug]?.trim();
 
             return (
               <SpotlightCard
@@ -100,8 +122,12 @@ export function ServicesGrid({
                   <button
                     type="button"
                     onClick={() => onSelectService(service.slug)}
-                    onMouseEnter={() => prefetchImage(getServiceImageSrc(service.slug))}
-                    onFocus={() => prefetchImage(getServiceImageSrc(service.slug))}
+                    onMouseEnter={() =>
+                      prefetchImage(customImg || getServiceImageSrc(service.slug))
+                    }
+                    onFocus={() =>
+                      prefetchImage(customImg || getServiceImageSrc(service.slug))
+                    }
                     aria-label={service.title}
                     className="block w-full text-start cursor-pointer focus-visible:outline-none"
                   >
@@ -110,6 +136,7 @@ export function ServicesGrid({
                       alt={service.title}
                       variant="card"
                       minimal
+                      overrideSrc={customImg}
                     />
                   </button>
 

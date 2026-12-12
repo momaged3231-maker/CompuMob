@@ -24,6 +24,7 @@ import {
   DEFAULT_BUILTIN_OVERRIDE,
   MAX_CUSTOM_SECTIONS,
   reorderSectionList,
+  resolveEffectiveHiddenSections,
   resolveEffectiveSectionOrder,
   type BuiltInSectionOverride,
   type FreestyleSection,
@@ -134,10 +135,10 @@ export function AdminSectionsStudio({
   onResetDefaults,
 }: AdminSectionsStudioProps) {
   const effectiveOrder = resolveEffectiveSectionOrder(draft, fallbackBuiltInOrder);
-  const effectiveHidden =
-    draft.sectionOrder.length > 0 || draft.hiddenSections.length > 0
-      ? draft.hiddenSections
-      : fallbackHiddenSections;
+  const effectiveHidden = resolveEffectiveHiddenSections(
+    draft,
+    fallbackHiddenSections,
+  );
 
   const [selectedSectionId, setSelectedSectionId] = useState<string>(
     () => draft.customSections[0]?.id ?? 'hero',

@@ -369,6 +369,48 @@ service cloud.firestore {
         && data.updatedAt is timestamp;
     }
 
+    function isValidPageSectionsConfig(data) {
+      return data.keys().hasAll([
+          'sectionOrder', 'hiddenSections', 'builtInOverrides',
+          'serviceImageOverrides', 'customSections', 'updatedByUid', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'sectionOrder', 'hiddenSections', 'builtInOverrides',
+          'serviceImageOverrides', 'customSections', 'updatedByUid', 'updatedAt'
+        ])
+        && data.sectionOrder is list && data.sectionOrder.size() <= 30
+        && (
+          data.sectionOrder.size() == 0 || (
+            data.sectionOrder[0] is string && data.sectionOrder[0].size() <= 60
+          )
+        )
+        && data.hiddenSections is list && data.hiddenSections.size() <= 30
+        && (
+          data.hiddenSections.size() == 0 || (
+            data.hiddenSections[0] is string && data.hiddenSections[0].size() <= 60
+          )
+        )
+        && data.builtInOverrides is map && data.builtInOverrides.size() <= 12
+        && data.serviceImageOverrides is map && data.serviceImageOverrides.size() <= 12
+        && data.customSections is list && data.customSections.size() <= 8
+        && (
+          data.customSections.size() == 0 || (
+            data.customSections[0] is map
+            && data.customSections[0].keys().hasOnly([
+              'id', 'name', 'title', 'enabled', 'bgMode', 'bgColor',
+              'bgGradient', 'bgImageUrl', 'bgOverlayOpacity',
+              'minHeightDesktop', 'mobileMode', 'padding', 'elements'
+            ])
+            && data.customSections[0].id is string
+            && data.customSections[0].id.size() <= 60
+            && data.customSections[0].elements is list
+            && data.customSections[0].elements.size() <= 16
+          )
+        )
+        && data.updatedByUid is string && isValidId(data.updatedByUid)
+        && data.updatedAt is timestamp;
+    }
+
     // 4. Collection Rules
 
     // Admins (PII Isolated — strictly verified admins; users may only check their own email doc)
@@ -440,10 +482,10 @@ service cloud.firestore {
       allow delete: if isVerifiedUser() && isValidId(articleId) && isAdmin();
     }
 
-    // Site Layout, Styling, Cost Estimator, Social/QR Hub & Header Config (Public docs: layout, estimator, socialHub, header)
+    // Site Layout, Styling, Cost Estimator, Social/QR Hub, Header & Sections Studio Config (Public docs: layout, estimator, socialHub, header, sections)
     match /siteConfig/{configId} {
       allow get: if isValidId(configId) && (
-        configId == 'layout' || configId == 'estimator' || configId == 'socialHub' || configId == 'header'
+        configId == 'layout' || configId == 'estimator' || configId == 'socialHub' || configId == 'header' || configId == 'sections'
       );
       allow list: if false;
       allow create: if isVerifiedUser()
@@ -455,7 +497,8 @@ service cloud.firestore {
           (configId == 'layout' && isValidSiteLayout(incoming())) ||
           (configId == 'estimator' && isValidEstimatorConfig(incoming())) ||
           (configId == 'socialHub' && isValidSocialHubConfig(incoming())) ||
-          (configId == 'header' && isValidHeaderConfig(incoming()))
+          (configId == 'header' && isValidHeaderConfig(incoming())) ||
+          (configId == 'sections' && isValidPageSectionsConfig(incoming()))
         );
       allow update: if isVerifiedUser()
         && isValidId(configId)
@@ -499,6 +542,13 @@ service cloud.firestore {
               'showQuickCallButton', 'showQrHubButton', 'surfaceStyle', 'heightPreset',
               'logoSize', 'navAlignment', 'navLinkStyle', 'ctaStyle', 'ctaTarget',
               'ctaLabelAr', 'ctaLabelEn', 'navItems', 'updatedByUid', 'updatedAt'
+            ])
+          ) || (
+            configId == 'sections'
+            && isValidPageSectionsConfig(incoming())
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'sectionOrder', 'hiddenSections', 'builtInOverrides',
+              'serviceImageOverrides', 'customSections', 'updatedByUid', 'updatedAt'
             ])
           )
         );

@@ -288,6 +288,7 @@ interface ServiceMediaFrameProps {
   caption?: string;
   partnerLabel?: string;
   minimal?: boolean;
+  overrideSrc?: string;
 }
 
 export function ServiceMediaFrame({
@@ -297,10 +298,12 @@ export function ServiceMediaFrame({
   caption,
   partnerLabel,
   minimal = false,
+  overrideSrc,
 }: ServiceMediaFrameProps) {
-  const [imageError, setImageError] = useState(false);
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
   const media = SERVICE_MEDIA_MAP[slug] ?? { accentLabel: 'COMPU MOB · DAHAB' };
-  const hasPhoto = Boolean(media.src) && !imageError;
+  const resolvedSrc = overrideSrc?.trim() || media.src;
+  const hasPhoto = Boolean(resolvedSrc) && failedSrc !== resolvedSrc;
 
   const containerHeight =
     variant === 'hero'
@@ -315,9 +318,10 @@ export function ServiceMediaFrame({
           : ''
       }`}
     >
-      {hasPhoto && media.src ? (
+      {hasPhoto && resolvedSrc ? (
         <OptimizedImage
-          src={media.src}
+          key={resolvedSrc}
+          src={resolvedSrc}
           alt={alt}
           width={800}
           height={598}
@@ -327,7 +331,7 @@ export function ServiceMediaFrame({
               ? '(max-width: 1024px) 94vw, 680px'
               : '(max-width: 640px) 92vw, (max-width: 1024px) 46vw, 320px'
           }
-          onFatalError={() => setImageError(true)}
+          onFatalError={() => setFailedSrc(resolvedSrc)}
           className={`w-full h-full object-cover ${
             media.objectPosition ?? 'object-center'
           } ${media.imageScaleClass ?? 'group-hover:scale-[1.04]'}`}

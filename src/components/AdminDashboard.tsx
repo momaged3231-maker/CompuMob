@@ -88,7 +88,9 @@ import {
 } from '../utils/headerConfig';
 import {
   DEFAULT_PAGE_SECTIONS_CONFIG,
+  extractBuiltInOrderAndHidden,
   sanitizePageSectionsConfig,
+  syncLayoutIntoPageSections,
   type PageSectionsConfig,
 } from '../utils/pageSections';
 import {
@@ -110,9 +112,15 @@ interface AdminDashboardProps {
   socialHubConfig: SocialHubConfig;
   onPreviewLayout?: (draft: SiteLayoutConfig | null) => void;
   onPreviewHeader?: (draft: HeaderConfig | null) => void;
-  onLayoutSaved: (next: SiteLayoutConfig) => void;
+  onLayoutSaved: (
+    nextLayout: SiteLayoutConfig,
+    syncedSections?: PageSectionsConfig,
+  ) => void;
   onHeaderConfigSaved: (next: HeaderConfig) => void;
-  onPageSectionsSaved: (next: PageSectionsConfig) => void;
+  onPageSectionsSaved: (
+    nextSections: PageSectionsConfig,
+    syncedLayout?: SiteLayoutConfig,
+  ) => void;
   onEstimatorConfigSaved: (next: CostEstimatorConfig) => void;
   onSocialHubSaved: (next: SocialHubConfig) => void;
   onDataChanged: () => Promise<void>;
@@ -822,11 +830,27 @@ export function AdminDashboard({
     setSavingLayout(true);
     setLayoutFeedback(null);
     try {
-      const saved = await saveSiteLayoutConfig(layoutDraft, authUser.uid);
-      onLayoutSaved(saved);
+      const savedLayout = await saveSiteLayoutConfig(layoutDraft, authUser.uid);
+      const nextSectionsDraft = syncLayoutIntoPageSections(
+        sectionsDraft,
+        savedLayout.sectionOrder,
+        savedLayout.hiddenSections,
+      );
+      let syncedSections: PageSectionsConfig = nextSectionsDraft;
+      try {
+        syncedSections = await savePageSectionsConfig(
+          nextSectionsDraft,
+          authUser.uid,
+        );
+      } catch (syncErr) {
+        console.warn('Could not mirror layout order to siteConfig/sections:', syncErr);
+      }
+      setLayoutDraft(savedLayout);
+      setSectionsDraft(syncedSections);
+      onLayoutSaved(savedLayout, syncedSections);
       setLayoutFeedback({
         type: 'success',
-        text: 'تم حفظ تنسيق وترتيب الصفحة وتطبيقه مباشرة على الموقع!',
+        text: 'تم حفظ تنسيق وترتيب الصفحة وإظهار/إخفاء الأقسام وتطبيقه مباشرة على الموقع!',
       });
     } catch {
       setLayoutFeedback({
@@ -933,9 +957,29 @@ export function AdminDashboard({
     setSavingSections(true);
     setSectionsFeedback(null);
     try {
-      const saved = await savePageSectionsConfig(sectionsDraft, authUser.uid);
-      setSectionsDraft(saved);
-      onPageSectionsSaved(saved);
+      const savedSections = await savePageSectionsConfig(
+        sectionsDraft,
+        authUser.uid,
+      );
+      const extracted = extractBuiltInOrderAndHidden(
+        savedSections,
+        layoutDraft.sectionOrder,
+        layoutDraft.hiddenSections,
+      );
+      const nextLayoutDraft: SiteLayoutConfig = {
+        ...layoutDraft,
+        sectionOrder: extracted.sectionOrder,
+        hiddenSections: extracted.hiddenSections,
+      };
+      let syncedLayout: SiteLayoutConfig = nextLayoutDraft;
+      try {
+        syncedLayout = await saveSiteLayoutConfig(nextLayoutDraft, authUser.uid);
+      } catch (syncErr) {
+        console.warn('Could not mirror sections order to siteConfig/layout:', syncErr);
+      }
+      setSectionsDraft(savedSections);
+      setLayoutDraft(syncedLayout);
+      onPageSectionsSaved(savedSections, syncedLayout);
       setSectionsFeedback({
         type: 'success',
         text: 'تم حفظ تعديلات الأقسام والـ Freestyle وتطبيقها مباشرة على الموقع!',

@@ -30,6 +30,7 @@ export function HeroSection({
   copy,
   headlineOverride,
   subtitleOverride,
+  sectionOverride,
   onRequestConsultation,
   onExploreServices,
 }: HeroSectionProps) {
@@ -42,6 +43,33 @@ export function HeroSection({
   });
   const textY = useTransform(scrollYProgress, [0, 1], [0, 32]);
   const textOpacity = useTransform(scrollYProgress, [0, 0.85], [1, 0.35]);
+
+  const pickOverride = (ar?: string, en?: string) =>
+    (isRtl ? ar : en)?.trim() || (isRtl ? en : ar)?.trim() || '';
+
+  const customEyebrow = pickOverride(
+    sectionOverride?.eyebrowAr,
+    sectionOverride?.eyebrowEn,
+  );
+  const customHeadline =
+    pickOverride(sectionOverride?.headingAr, sectionOverride?.headingEn) ||
+    headlineOverride?.trim() ||
+    copy.hero.headline;
+  const customSubtitle =
+    pickOverride(sectionOverride?.subtitleAr, sectionOverride?.subtitleEn) ||
+    subtitleOverride?.trim() ||
+    copy.hero.subtitle;
+  const customPrimaryCta =
+    pickOverride(sectionOverride?.primaryCtaAr, sectionOverride?.primaryCtaEn) ||
+    copy.hero.primaryCta;
+  const customSecondaryCta =
+    pickOverride(
+      sectionOverride?.secondaryCtaAr,
+      sectionOverride?.secondaryCtaEn,
+    ) || copy.hero.secondaryCta;
+  const heroImageSrc =
+    sectionOverride?.imageUrl?.trim() ||
+    '/src/assets/images/hero_tiandy_dahab_1797013528406.webp';
 
   return (
     <section
@@ -62,13 +90,19 @@ export function HeroSection({
               transition={{ duration: 0.48, ease: PRECISION_EASE }}
               className="text-xs sm:text-sm font-semibold text-[#0052cc] dark:text-blue-400"
             >
-              <span>{copy.hero.locationTag}</span>
-              <span aria-hidden="true" className="mx-2 text-slate-400">
-                ·
-              </span>
-              <span className="tabular-nums text-slate-600 dark:text-slate-400 font-medium">
-                {copy.hero.sinceTag}
-              </span>
+              {customEyebrow ? (
+                <span>{customEyebrow}</span>
+              ) : (
+                <>
+                  <span>{copy.hero.locationTag}</span>
+                  <span aria-hidden="true" className="mx-2 text-slate-400">
+                    ·
+                  </span>
+                  <span className="tabular-nums text-slate-600 dark:text-slate-400 font-medium">
+                    {copy.hero.sinceTag}
+                  </span>
+                </>
+              )}
             </motion.p>
 
             <motion.h1
@@ -77,7 +111,7 @@ export function HeroSection({
               transition={{ duration: 0.54, delay: 0.05, ease: PRECISION_EASE }}
               className="text-3xl sm:text-5xl lg:text-[3.25rem] font-extrabold tracking-tight text-slate-950 dark:text-white leading-[1.18] sm:leading-[1.15] max-w-2xl"
             >
-              {headlineOverride?.trim() || copy.hero.headline}
+              {customHeadline}
             </motion.h1>
 
             <motion.p
@@ -86,7 +120,7 @@ export function HeroSection({
               transition={{ duration: 0.54, delay: 0.11, ease: PRECISION_EASE }}
               className="text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed max-w-xl"
             >
-              {subtitleOverride?.trim() || copy.hero.subtitle}
+              {customSubtitle}
             </motion.p>
 
             <motion.div
@@ -101,7 +135,7 @@ export function HeroSection({
                   onClick={onRequestConsultation}
                   className="cta-sheen w-full sm:w-auto inline-flex items-center justify-center px-6 py-3.5 text-sm sm:text-base font-semibold text-white bg-[#0052cc] hover:bg-[#003d99] rounded-xl sm:rounded-lg shadow-md shadow-blue-600/20 hover:shadow-lg hover:shadow-blue-600/30 transition-all duration-200 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-blue-600 dark:focus-visible:ring-offset-slate-950"
                 >
-                  {copy.hero.primaryCta}
+                  {customPrimaryCta}
                 </button>
               </MagneticWrap>
 
@@ -111,7 +145,7 @@ export function HeroSection({
                   onClick={onExploreServices}
                   className="group w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 text-sm sm:text-base font-semibold text-slate-900 dark:text-slate-100 bg-white/90 hover:bg-slate-100 dark:bg-slate-900 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700/90 rounded-xl sm:rounded-lg transition-all duration-200 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
                 >
-                  <span>{copy.hero.secondaryCta}</span>
+                  <span>{customSecondaryCta}</span>
                   <ForwardArrow
                     className={`w-4 h-4 transition-transform duration-200 ${
                       isRtl
@@ -158,7 +192,8 @@ export function HeroSection({
             <InteractiveTiltStage maxTilt={6.5} parallaxOffset={24}>
               <div className="relative aspect-[4/3] rounded-2xl overflow-hidden bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-xl shadow-slate-900/10 dark:shadow-black/45">
                 <OptimizedImage
-                  src="/src/assets/images/hero_tiandy_dahab_1797013528406.webp"
+                  key={heroImageSrc}
+                  src={heroImageSrc}
                   alt="Tiandy ColorMaker CCTV cameras installed by Compu Mob in Dahab, South Sinai"
                   width={800}
                   height={598}

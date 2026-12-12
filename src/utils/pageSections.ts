@@ -129,7 +129,7 @@ export const DEFAULT_BUILTIN_OVERRIDE: BuiltInSectionOverride = {
 };
 
 export const DEFAULT_PAGE_SECTIONS_CONFIG: PageSectionsConfig = {
-  sectionOrder: [...ALL_HOME_SECTIONS],
+  sectionOrder: [],
   hiddenSections: [],
   builtInOverrides: {},
   serviceImageOverrides: {},
@@ -337,13 +337,16 @@ export function sanitizePageSectionsConfig(
   input: unknown,
 ): PageSectionsConfig {
   if (!input || typeof input !== 'object') {
-    return { ...DEFAULT_PAGE_SECTIONS_CONFIG };
+    return {
+      sectionOrder: [],
+      hiddenSections: [],
+      builtInOverrides: {},
+      serviceImageOverrides: {},
+      customSections: [],
+    };
   }
   const raw = input as Record<string, unknown>;
 
-  const rawOrder = Array.isArray(raw.sectionOrder)
-    ? raw.sectionOrder.map(String)
-    : [...ALL_HOME_SECTIONS];
   const validSet = new Set<string>([...ALL_HOME_SECTIONS]);
   const customSectionsRaw = Array.isArray(raw.customSections)
     ? raw.customSections
@@ -354,21 +357,35 @@ export function sanitizePageSectionsConfig(
 
   customSectionsRaw.forEach((cs) => validSet.add(cs.id));
 
-  const sectionOrder = rawOrder
-    .filter((id) => validSet.has(id))
-    .slice(0, MAX_SECTION_ORDER_ITEMS);
+  const rawOrder = Array.isArray(raw.sectionOrder)
+    ? raw.sectionOrder.map(String)
+    : [];
 
-  // Ensure all valid sections are present in order
-  validSet.forEach((id) => {
-    if (!sectionOrder.includes(id)) {
-      sectionOrder.push(id);
+  let sectionOrder: string[] = [];
+  if (rawOrder.length > 0 || customSectionsRaw.length > 0) {
+    const seen = new Set<string>();
+    const deduped: string[] = [];
+    for (const id of rawOrder) {
+      if (validSet.has(id) && !seen.has(id)) {
+        seen.add(id);
+        deduped.push(id);
+      }
     }
-  });
+    validSet.forEach((id) => {
+      if (!seen.has(id)) {
+        seen.add(id);
+        deduped.push(id);
+      }
+    });
+    sectionOrder = deduped.slice(0, MAX_SECTION_ORDER_ITEMS);
+  }
 
   const rawHidden = Array.isArray(raw.hiddenSections)
     ? raw.hiddenSections.map(String)
     : [];
-  const hiddenSections = rawHidden.filter((id) => validSet.has(id));
+  const hiddenSections = Array.from(
+    new Set(rawHidden.filter((id) => id !== 'hero' && validSet.has(id))),
+  ).slice(0, MAX_SECTION_ORDER_ITEMS);
 
   const rawOverrides =
     raw.builtInOverrides && typeof raw.builtInOverrides === 'object'
@@ -691,13 +708,126 @@ export function resolveEffectiveSectionOrder(
     ...ALL_HOME_SECTIONS,
     ...config.customSections.map((s) => s.id),
   ]);
-  const filtered = list.filter((id) => validSet.has(id));
+  const seen = new Set<string>();
+  const filtered: string[] = [];
+  for (const id of list) {
+    if (validSet.has(id) && !seen.has(id)) {
+      seen.add(id);
+      filtered.push(id);
+    }
+  }
   validSet.forEach((id) => {
-    if (!filtered.includes(id)) {
+    if (!seen.has(id)) {
+      seen.add(id);
       filtered.push(id);
     }
   });
   return filtered;
+}
+
+export function resolveEffectiveHiddenSections(
+  config: PageSectionsConfig,
+  fallbackHidden: string[],
+): string[] {
+  const usesSectionsConfig =
+    config.sectionOrder.length > 0 || config.hiddenSections.length > 0;
+  const source = usesSectionsConfig ? config.hiddenSections : fallbackHidden;
+  const validSet = new Set<string>([
+    ...ALL_HOME_SECTIONS,
+    ...config.customSections.map((s) => s.id),
+  ]);
+  return Array.from(
+    new Set(source.filter((id) => id !== 'hero' && validSet.has(id))),
+  );
+}
+
+/**
+ * Synchronizes built-in section order & visibility edited in the Layout tab
+ * into PageSectionsConfig while preserving custom Freestyle sections and overrides.
+ */
+export function syncLayoutIntoPageSections(
+  sections: PageSectionsConfig,
+  layoutOrder: HomeSectionId[],
+  layoutHidden: HomeSectionId[],
+): PageSectionsConfig {
+  const builtInSet = new Set<string>(ALL_HOME_SECTIONS);
+  const customIds = new Set<string>(sections.customSections.map((s) => s.id));
+
+  // Normalize built-in order from layout
+  const cleanLayoutOrder: string[] = [];
+  for (const id of layoutOrder) {
+    if (builtInSet.has(id) && !cleanLayoutOrder.includes(id)) {
+      cleanLayoutOrder.push(id);
+    }
+  }
+  for (const id of ALL_HOME_SECTIONS) {
+    if (!cleanLayoutOrder.includes(id)) {
+      cleanLayoutOrder.push(id);
+    }
+  }
+
+  let nextOrder: string[];
+  if (customIds.size === 0) {
+    nextOrder = cleanLayoutOrder;
+  } else {
+    // Keep custom Freestyle sections in their relative slots while updating built-in order
+    const currentFull = resolveEffectiveSectionOrder(sections, cleanLayoutOrder);
+    let builtInCursor = 0;
+    nextOrder = [];
+    for (const id of currentFull) {
+      if (customIds.has(id)) {
+        nextOrder.push(id);
+      } else if (builtInCursor < cleanLayoutOrder.length) {
+        nextOrder.push(cleanLayoutOrder[builtInCursor++]);
+      }
+    }
+    while (builtInCursor < cleanLayoutOrder.length) {
+      nextOrder.push(cleanLayoutOrder[builtInCursor++]);
+    }
+  }
+
+  const customHidden = sections.hiddenSections.filter((id) => customIds.has(id));
+  const cleanLayoutHidden = layoutHidden.filter(
+    (id) => id !== 'hero' && builtInSet.has(id),
+  );
+  const nextHidden = Array.from(new Set([...cleanLayoutHidden, ...customHidden]));
+
+  return sanitizePageSectionsConfig({
+    ...sections,
+    sectionOrder: nextOrder,
+    hiddenSections: nextHidden,
+  });
+}
+
+/**
+ * Extracts built-in section order & hidden sections from PageSectionsConfig
+ * so the Layout tab stays in sync with changes saved in Sections Studio.
+ */
+export function extractBuiltInOrderAndHidden(
+  sections: PageSectionsConfig,
+  fallbackOrder: HomeSectionId[],
+  fallbackHidden: HomeSectionId[],
+): { sectionOrder: HomeSectionId[]; hiddenSections: HomeSectionId[] } {
+  const builtInSet = new Set<string>(ALL_HOME_SECTIONS);
+  const fullOrder = resolveEffectiveSectionOrder(sections, fallbackOrder);
+  const sectionOrder: HomeSectionId[] = [];
+  for (const id of fullOrder) {
+    if (builtInSet.has(id) && !sectionOrder.includes(id as HomeSectionId)) {
+      sectionOrder.push(id as HomeSectionId);
+    }
+  }
+  for (const id of ALL_HOME_SECTIONS) {
+    if (!sectionOrder.includes(id)) {
+      sectionOrder.push(id);
+    }
+  }
+
+  const fullHidden = resolveEffectiveHiddenSections(sections, fallbackHidden);
+  const hiddenSections = fullHidden.filter(
+    (id): id is HomeSectionId => id !== 'hero' && builtInSet.has(id),
+  );
+
+  return { sectionOrder, hiddenSections };
 }
 
 export function reorderSectionList(

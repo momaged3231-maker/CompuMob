@@ -28,6 +28,7 @@ import { GoogleReviewsSection } from './components/GoogleReviewsSection';
 import { Header } from './components/Header';
 import { HeroSection } from './components/HeroSection';
 import { LocationMapSection } from './components/LocationMapSection';
+import { MobileBottomContactBar } from './components/MobileBottomContactBar';
 import {
   CursorGlowField,
   ScrollReveal,
@@ -133,6 +134,7 @@ import {
 } from './utils/headerConfig';
 import {
   DEFAULT_PAGE_SECTIONS_CONFIG,
+  resolveEffectiveHiddenSections,
   resolveEffectiveSectionOrder,
   type BuiltInSectionOverride,
   type PageSectionsConfig,
@@ -646,19 +648,14 @@ function AppContent() {
     [pageSectionsConfig, layoutConfig.sectionOrder],
   );
 
-  const effectiveHiddenSections = useMemo<string[]>(() => {
-    if (
-      pageSectionsConfig.sectionOrder.length > 0 ||
-      pageSectionsConfig.hiddenSections.length > 0
-    ) {
-      return pageSectionsConfig.hiddenSections;
-    }
-    return layoutConfig.hiddenSections;
-  }, [
-    pageSectionsConfig.sectionOrder,
-    pageSectionsConfig.hiddenSections,
-    layoutConfig.hiddenSections,
-  ]);
+  const effectiveHiddenSections = useMemo<string[]>(
+    () =>
+      resolveEffectiveHiddenSections(
+        pageSectionsConfig,
+        layoutConfig.hiddenSections,
+      ),
+    [pageSectionsConfig, layoutConfig.hiddenSections],
+  );
 
   const renderHomeSection = (sectionId: string): ReactNode => {
     if (
@@ -892,13 +889,17 @@ function AppContent() {
                 socialHubConfig={socialHubConfig}
                 onPreviewLayout={setPreviewLayout}
                 onPreviewHeader={setPreviewHeader}
-                onLayoutSaved={(next) => {
-                  setLayoutConfig(next);
+                onLayoutSaved={(nextLayout, syncedSections) => {
+                  const nextSections = syncedSections ?? pageSectionsConfig;
+                  setLayoutConfig(nextLayout);
+                  if (syncedSections) {
+                    setPageSectionsConfig(syncedSections);
+                  }
                   setPreviewLayout(null);
                   writeCachedPublicCms({
-                    layout: next,
+                    layout: nextLayout,
                     headerConfig,
-                    pageSectionsConfig,
+                    pageSectionsConfig: nextSections,
                     estimatorConfig,
                     socialHubConfig,
                     projects: customProjects,
@@ -918,12 +919,16 @@ function AppContent() {
                     articles: publicArticles,
                   });
                 }}
-                onPageSectionsSaved={(next) => {
-                  setPageSectionsConfig(next);
+                onPageSectionsSaved={(nextSections, syncedLayout) => {
+                  const nextLayout = syncedLayout ?? layoutConfig;
+                  setPageSectionsConfig(nextSections);
+                  if (syncedLayout) {
+                    setLayoutConfig(syncedLayout);
+                  }
                   writeCachedPublicCms({
-                    layout: layoutConfig,
+                    layout: nextLayout,
                     headerConfig,
-                    pageSectionsConfig: next,
+                    pageSectionsConfig: nextSections,
                     estimatorConfig,
                     socialHubConfig,
                     projects: customProjects,
@@ -1035,6 +1040,8 @@ function AppContent() {
             )[locale]
           }
         />
+
+        <MobileBottomContactBar locale={locale} copy={copy} />
       </div>
     </MotionConfig>
   );
