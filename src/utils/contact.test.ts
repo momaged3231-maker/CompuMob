@@ -38,6 +38,7 @@ test('catalog contains all 9 required services with complete fields across all 5
     const copy = UI_COPY[loc.code];
     assert.ok(copy.hero.headline.length > 5, `${loc.code} missing hero headline`);
     assert.ok(copy.mapSection.heading.length > 5, `${loc.code} missing map heading`);
+    assert.ok(copy.servicesSection.checkPriceBtn.length > 2, `${loc.code} missing checkPriceBtn`);
     assert.equal(copy.sectorsSection.sectors.length, 6, `${loc.code} needs 6 sectors`);
 
     const localized = getLocalizedServices(loc.code);

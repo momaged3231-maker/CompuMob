@@ -101,6 +101,7 @@ export interface UiCopy {
     recommendedFor: string;
     showAll: string;
     detailsBtn: string;
+    checkPriceBtn: string;
     scopeCount: (n: number) => string;
   };
   whySection: {

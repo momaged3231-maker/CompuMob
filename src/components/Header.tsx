@@ -338,7 +338,7 @@ export function Header({
               {headerConfig.showLogo && (
                 <img
                   src={useDarkLogo ? BRAND_ASSETS.logoDark : BRAND_ASSETS.logoLight}
-                  alt="Compu Mob — IT & Smart Security System Solution"
+                  alt="Compu Mob — IT & Smart Security System Solutions"
                   width={180}
                   height={100}
                   decoding="async"

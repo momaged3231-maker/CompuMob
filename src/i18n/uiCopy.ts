@@ -50,6 +50,7 @@ export const UI_COPY: Record<Locale, UiCopy> = {
       recommendedFor: 'الخدمات الموصى بها لقطاع',
       showAll: 'عرض الكل',
       detailsBtn: 'تفاصيل الخدمة',
+      checkPriceBtn: 'استفسر عن السعر',
       scopeCount: (n) => `${n} محاور تنفيذ`,
     },
     whySection: {
@@ -242,6 +243,7 @@ export const UI_COPY: Record<Locale, UiCopy> = {
       recommendedFor: 'Recommended services for',
       showAll: 'Show all',
       detailsBtn: 'Service details',
+      checkPriceBtn: 'Check Price',
       scopeCount: (n) => `${n} key deliverables`,
     },
     whySection: {
@@ -544,6 +546,7 @@ export const UI_COPY: Record<Locale, UiCopy> = {
       recommendedFor: 'Empfohlene Leistungen für',
       showAll: 'Alle anzeigen',
       detailsBtn: 'Details ansehen',
+      checkPriceBtn: 'Preis anfragen',
       scopeCount: (n) => `${n} Leistungspunkte`,
     },
     whySection: {
@@ -844,6 +847,7 @@ export const UI_COPY: Record<Locale, UiCopy> = {
       recommendedFor: 'Services recommandés pour',
       showAll: 'Tout afficher',
       detailsBtn: 'Détails du service',
+      checkPriceBtn: 'Vérifier le prix',
       scopeCount: (n) => `${n} volets clés`,
     },
     whySection: {
@@ -1145,6 +1149,7 @@ export const UI_COPY: Record<Locale, UiCopy> = {
       recommendedFor: 'Рекомендуемые услуги для сектора:',
       showAll: 'Показать все',
       detailsBtn: 'Подробнее',
+      checkPriceBtn: 'Узнать цену',
       scopeCount: (n) => `${n} направления работ`,
     },
     whySection: {

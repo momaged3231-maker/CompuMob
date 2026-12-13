@@ -16,6 +16,7 @@ import {
 import {
   filterAccessoryCategories,
   getLocalizedMobileAccessories,
+  getPhotoForAccessoryCategory,
   type AccessoryCategoryId,
 } from '../data/mobileAccessories';
 import { COMPUMOB_MAPS_PROFILE } from '../data/googleReviews';
@@ -23,7 +24,7 @@ import { CONTACT_PHONES } from '../data/services';
 import type { Locale } from '../i18n/types';
 import { buildWhatsAppUrl } from '../utils/contact';
 import type { BuiltInSectionOverride } from '../utils/pageSections';
-import { ScrollReveal, StaggerContainer, StaggerItem } from './MotionPrimitives';
+import { ScrollReveal } from './MotionPrimitives';
 
 interface MobileAccessoriesSectionProps {
   locale: Locale;
@@ -152,127 +153,44 @@ export function MobileAccessoriesSection({
           </div>
         </ScrollReveal>
 
-        {/* Real Compu Mob Dahab Showroom Photo Strip (3 Authentic Portrait Frames) */}
-        <div className="space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-2 border-b border-slate-200/80 dark:border-slate-800">
-            <div>
-              <h3 className="text-base sm:text-lg font-extrabold text-slate-950 dark:text-white">
-                {data.galleryHeading}
-              </h3>
-              <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
-                {data.gallerySubheading}
-              </p>
+        {/* Category Filter Tabs + Category Cards with Embedded Showroom Photos */}
+        <div className="space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div
+              role="tablist"
+              aria-label={headingText}
+              className="flex flex-wrap items-center gap-2"
+            >
+              {CATEGORY_ORDER.map((catId) => {
+                const active = selectedCategory === catId;
+                return (
+                  <button
+                    key={catId}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    data-testid={`accessories-tab-${catId}`}
+                    onClick={() => setSelectedCategory(catId)}
+                    className={`px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc] ${
+                      active
+                        ? 'bg-[#0052cc] text-white shadow-sm'
+                        : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-800 hover:border-[#0052cc]/60 dark:hover:border-blue-500/60'
+                    }`}
+                  >
+                    {data.categoryTabLabels[catId]}
+                  </button>
+                );
+              })}
             </div>
-            <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 tabular-nums">
+            <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
               {data.storeBadge}
             </span>
           </div>
 
-          <StaggerContainer className="grid grid-cols-1 md:grid-cols-3 gap-5 lg:gap-6">
-            {data.gallery.map((photo, index) => {
-              const isHighlighted =
-                selectedCategory === 'all' ||
-                selectedCategory === photo.category ||
-                (selectedCategory === 'creator' &&
-                  photo.id === 'audio-creator-showcase');
-
-              return (
-                <StaggerItem key={photo.id}>
-                  <button
-                    type="button"
-                    onClick={() => setLightboxIndex(index)}
-                    data-testid={`accessory-photo-card-${photo.id}`}
-                    className={`group flex flex-col w-full h-full text-start rounded-2xl overflow-hidden bg-white dark:bg-slate-900 border transition-all duration-300 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc] ${
-                      isHighlighted
-                        ? 'border-slate-200 dark:border-slate-800 hover:border-[#0052cc] dark:hover:border-blue-500 shadow-sm hover:shadow-xl'
-                        : 'border-slate-200/60 dark:border-slate-800/60 opacity-65 hover:opacity-100'
-                    }`}
-                  >
-                    {/* Unobstructed 4:3 Studio Showroom Frame */}
-                    <div className="relative aspect-[4/3] w-full overflow-hidden bg-slate-900">
-                      <img
-                        src={photo.src}
-                        alt={photo.alt}
-                        loading="lazy"
-                        decoding="async"
-                        referrerPolicy="no-referrer"
-                        className="w-full h-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.03]"
-                      />
-                      {/* Subtle top-corner zoom indicator only (keeps 100% of shelves & Compu Mob sign unobstructed) */}
-                      <div className="absolute top-3 end-3">
-                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-slate-950/75 backdrop-blur-sm border border-white/15 text-[11px] font-semibold text-white group-hover:bg-[#0052cc] group-hover:border-[#0052cc] transition-colors">
-                          <ZoomIn className="w-3.5 h-3.5" aria-hidden="true" />
-                          <span>{data.zoomHint}</span>
-                        </span>
-                      </div>
-                    </div>
-
-                    {/* Clean Editorial Caption Body Below Photo */}
-                    <div className="flex-1 p-4 sm:p-5 flex flex-col justify-between gap-3">
-                      <div className="space-y-1.5">
-                        <p className="text-[11px] font-bold text-[#0052cc] dark:text-blue-400">
-                          {photo.eyebrow}
-                        </p>
-                        <h4 className="text-base sm:text-lg font-extrabold text-slate-950 dark:text-white leading-snug">
-                          {photo.title}
-                        </h4>
-                        <p className="text-xs sm:text-[13px] text-slate-600 dark:text-slate-400 leading-relaxed">
-                          {photo.caption}
-                        </p>
-                      </div>
-
-                      <div className="pt-2.5 flex flex-wrap gap-x-3 gap-y-1 text-[11px] font-semibold text-slate-700 dark:text-slate-300 border-t border-slate-100 dark:border-slate-800">
-                        {photo.highlights.map((item) => (
-                          <span key={item} className="inline-flex items-center gap-1">
-                            <Check
-                              className="w-3.5 h-3.5 text-[#0052cc] dark:text-blue-400 shrink-0"
-                              aria-hidden="true"
-                            />
-                            <span>{item}</span>
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  </button>
-                </StaggerItem>
-              );
-            })}
-          </StaggerContainer>
-        </div>
-
-        {/* Category Filter Tabs + Structured Product Catalog */}
-        <div className="space-y-5">
           <div
-            role="tablist"
-            aria-label={headingText}
-            className="flex flex-wrap items-center gap-2"
-          >
-            {CATEGORY_ORDER.map((catId) => {
-              const active = selectedCategory === catId;
-              return (
-                <button
-                  key={catId}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  data-testid={`accessories-tab-${catId}`}
-                  onClick={() => setSelectedCategory(catId)}
-                  className={`px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc] ${
-                    active
-                      ? 'bg-[#0052cc] text-white shadow-sm'
-                      : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-800 hover:border-[#0052cc]/60 dark:hover:border-blue-500/60'
-                  }`}
-                >
-                  {data.categoryTabLabels[catId]}
-                </button>
-              );
-            })}
-          </div>
-
-          <div
-            className={`grid gap-5 ${
+            className={`grid gap-6 ${
               visibleCategories.length === 1
-                ? 'grid-cols-1'
+                ? 'grid-cols-1 max-w-2xl'
                 : 'grid-cols-1 md:grid-cols-2'
             }`}
           >
@@ -282,54 +200,80 @@ export function MobileAccessoriesSection({
                 CONTACT_PHONES[0].international,
                 cat.whatsappQuery,
               );
+              const {
+                photo: categoryPhoto,
+                index: photoIndex,
+                objectPosition,
+              } = getPhotoForAccessoryCategory(cat.id, data.gallery);
 
               return (
                 <article
                   key={cat.id}
                   data-testid={`accessory-category-card-${cat.id}`}
-                  className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-6 flex flex-col justify-between gap-5 transition-colors hover:border-[#0052cc]/50 dark:hover:border-blue-500/50"
+                  className="rounded-2xl overflow-hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col justify-between transition-colors hover:border-[#0052cc]/50 dark:hover:border-blue-500/50 shadow-sm"
                 >
-                  <div className="space-y-4">
-                    <div className="flex items-start justify-between gap-4">
-                      <div className="flex items-center gap-3">
+                  <div>
+                    {categoryPhoto && (
+                      <button
+                        type="button"
+                        onClick={() => setLightboxIndex(photoIndex)}
+                        data-testid={`accessory-photo-card-${cat.id}`}
+                        aria-label={`${cat.title} — ${data.zoomHint}`}
+                        className="group relative block w-full aspect-[16/10] overflow-hidden bg-slate-900 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#0052cc]"
+                      >
+                        <img
+                          src={categoryPhoto.src}
+                          alt={categoryPhoto.alt}
+                          loading="lazy"
+                          decoding="async"
+                          referrerPolicy="no-referrer"
+                          className={`w-full h-full object-cover ${objectPosition} transition-transform duration-500 ease-out group-hover:scale-[1.03]`}
+                        />
+                        <div className="absolute top-3 end-3">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-slate-950/75 backdrop-blur-sm border border-white/15 text-[11px] font-semibold text-white group-hover:bg-[#0052cc] group-hover:border-[#0052cc] transition-colors">
+                            <ZoomIn className="w-3.5 h-3.5" aria-hidden="true" />
+                            <span>{data.zoomHint}</span>
+                          </span>
+                        </div>
+                      </button>
+                    )}
+
+                    <div className="p-5 sm:p-6 space-y-4">
+                      <div className="flex items-start gap-3">
                         <div className="w-11 h-11 rounded-xl bg-blue-50 dark:bg-blue-950/60 border border-blue-200/80 dark:border-blue-900 flex items-center justify-center shrink-0">
                           <Icon
                             className="w-5 h-5 text-[#0052cc] dark:text-blue-400"
                             aria-hidden="true"
                           />
                         </div>
-                        <div>
-                          <span className="text-[11px] font-mono font-bold text-[#0052cc] dark:text-blue-400 tabular-nums">
-                            {cat.number}
-                          </span>
+                        <div className="space-y-1">
                           <h3 className="text-base sm:text-lg font-extrabold text-slate-950 dark:text-white leading-snug">
                             {cat.title}
                           </h3>
+                          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
+                            {cat.subtitle}
+                          </p>
                         </div>
                       </div>
+
+                      <ul className="space-y-2 pt-1">
+                        {cat.items.map((item) => (
+                          <li
+                            key={item}
+                            className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-800 dark:text-slate-200"
+                          >
+                            <Check
+                              className="w-4 h-4 text-[#0052cc] dark:text-blue-400 mt-0.5 shrink-0"
+                              aria-hidden="true"
+                            />
+                            <span>{item}</span>
+                          </li>
+                        ))}
+                      </ul>
                     </div>
-
-                    <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
-                      {cat.subtitle}
-                    </p>
-
-                    <ul className="space-y-2 pt-1">
-                      {cat.items.map((item) => (
-                        <li
-                          key={item}
-                          className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-800 dark:text-slate-200"
-                        >
-                          <Check
-                            className="w-4 h-4 text-[#0052cc] dark:text-blue-400 mt-0.5 shrink-0"
-                            aria-hidden="true"
-                          />
-                          <span>{item}</span>
-                        </li>
-                      ))}
-                    </ul>
                   </div>
 
-                  <div className="pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="mx-5 sm:mx-6 mb-5 sm:mb-6 pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
                       {cat.brandsNote}
                     </span>
@@ -351,15 +295,16 @@ export function MobileAccessoriesSection({
 
         {/* Showroom Service Guarantees Strip */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2 border-t border-slate-200/80 dark:border-slate-800">
-          {data.trustPoints.map((point, idx) => (
+          {data.trustPoints.map((point) => (
             <div
               key={point.label}
               className="rounded-xl bg-white/80 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-800 p-4 space-y-1"
             >
               <div className="flex items-center gap-2">
-                <span className="text-xs font-mono font-bold text-[#0052cc] dark:text-blue-400 tabular-nums">
-                  0{idx + 1}
-                </span>
+                <Check
+                  className="w-4 h-4 text-[#0052cc] dark:text-blue-400 shrink-0"
+                  aria-hidden="true"
+                />
                 <h4 className="text-sm font-extrabold text-slate-950 dark:text-white">
                   {point.label}
                 </h4>

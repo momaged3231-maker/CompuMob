@@ -46,7 +46,7 @@ export function Footer({
             >
               <img
                 src={BRAND_ASSETS.logoDark}
-                alt="Compu Mob — IT & Smart Security System Solution — Trusted Since 2006"
+                alt="Compu Mob — IT & Smart Security System Solutions — Trusted Since 2006"
                 width={180}
                 height={100}
                 loading="lazy"
@@ -132,12 +132,6 @@ export function Footer({
                     onClick={() => onSelectService(service.slug)}
                     className="group inline-flex items-baseline gap-1.5 text-start text-slate-400 hover:text-white transition-all duration-150 cursor-pointer"
                   >
-                    <span
-                      dir="ltr"
-                      className="tabular-nums text-blue-400 shrink-0 transition-transform duration-150 group-hover:scale-110"
-                    >
-                      {service.index}.
-                    </span>
                     <span className="transition-transform duration-150 group-hover:-translate-x-0.5 rtl:group-hover:-translate-x-0.5 ltr:group-hover:translate-x-0.5">
                       {service.shortTitle}
                     </span>
@@ -214,7 +208,7 @@ export function Footer({
             </p>
           </div>
           <p className="tabular-nums">
-            IT &amp; Smart Security System Solution · Trusted Since 2006
+            IT &amp; Smart Security System Solutions · Trusted Since 2006
           </p>
         </div>
       </div>

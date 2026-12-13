@@ -3,6 +3,7 @@ import test from 'node:test';
 import {
   filterAccessoryCategories,
   getLocalizedMobileAccessories,
+  getPhotoForAccessoryCategory,
   MOBILE_ACCESSORIES_CONTENT,
   SHOP_ACCESSORY_PHOTOS,
 } from '../data/mobileAccessories';
@@ -76,4 +77,14 @@ test('filterAccessoryCategories filters accurately and returns all for "all"', (
   const creatorOnly = filterAccessoryCategories(ar.categories, 'creator');
   assert.equal(creatorOnly.length, 1);
   assert.equal(creatorOnly[0].id, 'creator');
+});
+
+test('getPhotoForAccessoryCategory maps all 4 accessory categories inside the section to real shop photos', () => {
+  const ar = getLocalizedMobileAccessories('ar');
+  for (const cat of ar.categories) {
+    const mapped = getPhotoForAccessoryCategory(cat.id, ar.gallery);
+    assert.ok(mapped.photo.src.startsWith('/assets/accessories/'));
+    assert.ok(mapped.index >= 0 && mapped.index < ar.gallery.length);
+    assert.ok(mapped.objectPosition.startsWith('object-'));
+  }
 });

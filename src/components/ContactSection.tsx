@@ -320,7 +320,7 @@ export function ContactSection({
                   >
                     {services.map((item) => (
                       <option key={item.slug} value={item.title}>
-                        {item.index}. {item.title}
+                        {item.title}
                       </option>
                     ))}
                     <option value={copy.contactSection.generalOption}>

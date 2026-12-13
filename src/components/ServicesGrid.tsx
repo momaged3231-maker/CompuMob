@@ -1,6 +1,7 @@
-import { ArrowLeft, ArrowRight } from 'lucide-react';
-import type { ServiceItem } from '../data/services';
+import { ArrowLeft, ArrowRight, MessageCircle } from 'lucide-react';
+import { CONTACT_PHONES, type ServiceItem } from '../data/services';
 import type { Locale, UiCopy } from '../i18n/types';
+import { buildWhatsAppUrl } from '../utils/contact';
 import { prefetchImage } from '../utils/imageOptimization';
 import {
   AnimatedHairline,
@@ -150,12 +151,12 @@ export function ServicesGrid({
                   </div>
                 </div>
 
-                <div className="px-5 pb-5 pt-1">
+                <div className="px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 flex flex-wrap items-center justify-between gap-2.5">
                   <button
                     type="button"
                     onClick={() => onSelectService(service.slug)}
                     aria-label={`${copy.servicesSection.detailsBtn}: ${service.title}`}
-                    className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0052cc] dark:text-blue-400 hover:text-[#003d99] dark:hover:text-blue-300 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 rounded-xs"
+                    className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0052cc] dark:text-blue-400 hover:text-[#003d99] dark:hover:text-blue-300 transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 rounded-xs"
                   >
                     <span>{copy.servicesSection.detailsBtn}</span>
                     <ForwardArrow
@@ -167,6 +168,21 @@ export function ServicesGrid({
                       aria-hidden="true"
                     />
                   </button>
+
+                  <a
+                    href={buildWhatsAppUrl(
+                      CONTACT_PHONES[0].international,
+                      service.whatsappPrefill,
+                    )}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    data-testid={`service-check-price-${service.slug}`}
+                    aria-label={`${copy.servicesSection.checkPriceBtn}: ${service.title}`}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200/80 dark:border-emerald-800/70 hover:bg-emerald-600 hover:text-white hover:border-emerald-600 dark:hover:bg-emerald-600 dark:hover:text-white transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
+                  >
+                    <MessageCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    <span>{copy.servicesSection.checkPriceBtn}</span>
+                  </a>
                 </div>
               </SpotlightCard>
             );

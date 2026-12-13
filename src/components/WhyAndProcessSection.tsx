@@ -1,3 +1,4 @@
+import { CheckCircle2, Compass, Headphones, MessageSquare, Wrench } from 'lucide-react';
 import type { UiCopy } from '../i18n/types';
 import {
   AnimatedHairline,
@@ -5,6 +6,8 @@ import {
   StaggerContainer,
   StaggerItem,
 } from './MotionPrimitives';
+
+const PROCESS_ICONS = [MessageSquare, Compass, Wrench, Headphones];
 
 interface WhyAndProcessSectionProps {
   copy: UiCopy;
@@ -41,13 +44,11 @@ export function WhyAndProcessSection({ copy }: WhyAndProcessSectionProps) {
                   key={item.number}
                   className="py-5 sm:py-6 grid grid-cols-1 sm:grid-cols-12 gap-3 sm:gap-6 items-baseline"
                 >
-                  <div className="sm:col-span-5 flex items-baseline gap-3">
-                    <span
-                      dir="ltr"
-                      className="text-sm font-bold tabular-nums text-[#0052cc] dark:text-blue-400 shrink-0"
-                    >
-                      {item.number}.
-                    </span>
+                  <div className="sm:col-span-5 flex items-center gap-3">
+                    <CheckCircle2
+                      className="w-4 h-4 text-[#0052cc] dark:text-blue-400 shrink-0"
+                      aria-hidden="true"
+                    />
                     <h3 className="text-lg font-bold text-slate-950 dark:text-white">
                       {item.title}
                     </h3>
@@ -85,25 +86,28 @@ export function WhyAndProcessSection({ copy }: WhyAndProcessSectionProps) {
             staggerDelay={0.09}
             className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-6"
           >
-            {copy.processSection.steps.map((step) => (
-              <StaggerItem
-                key={step.number}
-                as="li"
-                className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 flex flex-col justify-between gap-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0052cc]/50 dark:hover:border-blue-500/50"
-              >
-                <div className="space-y-3">
-                  <span className="inline-block text-2xl font-extrabold tabular-nums text-[#0052cc] dark:text-blue-400">
-                    {step.number}
-                  </span>
-                  <h3 className="text-lg font-bold text-slate-950 dark:text-white">
-                    {step.title}
-                  </h3>
-                  <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                    {step.description}
-                  </p>
-                </div>
-              </StaggerItem>
-            ))}
+            {copy.processSection.steps.map((step, idx) => {
+              const StepIcon = PROCESS_ICONS[idx % PROCESS_ICONS.length];
+              return (
+                <StaggerItem
+                  key={step.number}
+                  as="li"
+                  className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 flex flex-col justify-between gap-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0052cc]/50 dark:hover:border-blue-500/50"
+                >
+                  <div className="space-y-3">
+                    <span className="inline-flex w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950/60 border border-blue-200/70 dark:border-blue-900 text-[#0052cc] dark:text-blue-400 items-center justify-center">
+                      <StepIcon className="w-5 h-5" aria-hidden="true" />
+                    </span>
+                    <h3 className="text-lg font-bold text-slate-950 dark:text-white">
+                      {step.title}
+                    </h3>
+                    <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                      {step.description}
+                    </p>
+                  </div>
+                </StaggerItem>
+              );
+            })}
           </StaggerContainer>
         </div>
       </section>

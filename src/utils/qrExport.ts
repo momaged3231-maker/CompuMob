@@ -153,7 +153,7 @@ export async function generatePrintableQrCardDataUrl(
   ctx.fillStyle = '#94a3b8';
   ctx.font = '500 21px "Plus Jakarta Sans", "Segoe UI", sans-serif';
   ctx.fillText(
-    config.taglineEn || 'IT & Smart Security System Solution · Trusted Since 2006',
+    config.taglineEn || 'IT & Smart Security System Solutions · Trusted Since 2006',
     W / 2,
     headerTextY + 42,
   );

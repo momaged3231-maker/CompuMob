@@ -765,3 +765,25 @@ export function filterAccessoryCategories(
   if (selected === 'all') return categories;
   return categories.filter((cat) => cat.id === selected);
 }
+
+export function getPhotoForAccessoryCategory(
+  categoryId: Exclude<AccessoryCategoryId, 'all'>,
+  gallery: ShopGalleryPhoto[],
+): { photo: ShopGalleryPhoto; index: number; objectPosition: string } {
+  const targetId =
+    categoryId === 'charging'
+      ? 'charging-wall'
+      : categoryId === 'protection'
+        ? 'protection-wall'
+        : 'audio-creator-showcase';
+  const foundIdx = gallery.findIndex((g) => g.id === targetId);
+  const index = foundIdx >= 0 ? foundIdx : 0;
+  const photo = gallery[index] ?? gallery[0];
+  const objectPosition =
+    categoryId === 'charging' || categoryId === 'creator'
+      ? 'object-top'
+      : categoryId === 'audio'
+        ? 'object-bottom'
+        : 'object-center';
+  return { photo, index, objectPosition };
+}

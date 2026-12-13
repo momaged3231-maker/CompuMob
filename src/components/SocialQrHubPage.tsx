@@ -931,7 +931,7 @@ export function SocialQrHubPage({
       {/* Quiet Minimal Footer */}
       <footer className="py-5 text-center text-xs text-slate-500 dark:text-slate-400 border-t border-slate-200/80 dark:border-slate-800/80">
         <span>
-          {config.brandName} · IT &amp; Smart Security System Solution · Trusted
+          {config.brandName} · IT &amp; Smart Security System Solutions · Trusted
           Since 2006
         </span>
       </footer>

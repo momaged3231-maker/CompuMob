@@ -90,7 +90,7 @@ export const DEFAULT_SOCIAL_HUB_CONFIG: SocialHubConfig = {
   configVersion: 1,
   brandName: 'Compu Mob',
   taglineAr: 'حلول تكنولوجيا المعلومات والأنظمة الأمنية الذكية — دهب',
-  taglineEn: 'IT & Smart Security System Solution — Dahab',
+  taglineEn: 'IT & Smart Security System Solutions — Dahab',
   bioAr:
     'وكيل معتمد لكاميرات Tiandy في دهب منذ 2006 — كاميرات مراقبة، شبكات WiFi، أنظمة ذكية، نقاط بيع POS، حلول UPS، صيانة وطباعة سريعة.',
   bioEn:

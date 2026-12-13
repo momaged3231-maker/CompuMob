@@ -17,6 +17,7 @@ test('sanitizeSocialHubConfig returns defaults when given null or empty input', 
   const cfg = sanitizeSocialHubConfig(null);
   assert.equal(cfg.configVersion, 1);
   assert.equal(cfg.brandName, 'Compu Mob');
+  assert.ok(cfg.taglineEn.includes('System Solutions'));
   assert.equal(cfg.phones.length, 2);
   assert.equal(cfg.phones[0].display, '01000512227');
   assert.equal(cfg.phones[1].display, '01005090026');

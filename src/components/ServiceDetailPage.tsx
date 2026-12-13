@@ -238,9 +238,6 @@ export function ServiceDetailPage({
                         : 'bg-slate-100 dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-800'
                     }`}
                   >
-                    <span dir="ltr" className="tabular-nums opacity-75">
-                      {item.index}
-                    </span>
                     <span>{item.shortTitle}</span>
                   </button>
                 );
@@ -472,16 +469,13 @@ export function ServiceDetailPage({
               staggerDelay={0.07}
               className="grid grid-cols-1 md:grid-cols-2 gap-5"
             >
-              {service.includes.map((point, idx) => (
+              {service.includes.map((point) => (
                 <StaggerItem
                   key={point}
                   className="rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 flex items-start gap-4"
                 >
-                  <span
-                    dir="ltr"
-                    className="w-9 h-9 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[#0052cc] dark:text-blue-400 text-sm font-extrabold tabular-nums flex items-center justify-center shrink-0"
-                  >
-                    0{idx + 1}
+                  <span className="w-9 h-9 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[#0052cc] dark:text-blue-400 flex items-center justify-center shrink-0">
+                    <CheckCircle2 className="w-5 h-5" aria-hidden="true" />
                   </span>
                   <p className="text-sm sm:text-base text-slate-700 dark:text-slate-200 leading-relaxed pt-1">
                     {point}
@@ -493,7 +487,7 @@ export function ServiceDetailPage({
         </div>
       </section>
 
-      {/* 5 & 6) Why Us for This Service + Service FAQs */}
+      {/* Why Us for This Service + Service FAQs */}
       <section className="py-12 sm:py-14 lg:py-20 tech-bg-band border-b border-slate-200 dark:border-slate-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
           <ScrollReveal className="lg:col-span-5 space-y-5">
@@ -506,14 +500,12 @@ export function ServiceDetailPage({
               </h2>
             </div>
             <ul className="divide-y divide-slate-200 dark:divide-slate-800 border-t border-b border-slate-200 dark:border-slate-800">
-              {service.whyUsPoints.map((point, index) => (
-                <li key={point} className="py-4 flex items-baseline gap-3">
-                  <span
-                    dir="ltr"
-                    className="text-sm font-bold tabular-nums text-[#0052cc] dark:text-blue-400 shrink-0"
-                  >
-                    0{index + 1}.
-                  </span>
+              {service.whyUsPoints.map((point) => (
+                <li key={point} className="py-4 flex items-start gap-3">
+                  <CheckCircle2
+                    className="w-4 h-4 text-[#0052cc] dark:text-blue-400 shrink-0 mt-1"
+                    aria-hidden="true"
+                  />
                   <span className="text-sm sm:text-base text-slate-700 dark:text-slate-300 leading-relaxed">
                     {point}
                   </span>
@@ -649,15 +641,9 @@ export function ServiceDetailPage({
 
                 <div className="p-5 flex-1 flex flex-col justify-between gap-4">
                   <div className="space-y-2">
-                    <div className="flex items-center justify-between">
+                    <div className="flex items-center">
                       <span className="w-8 h-8 rounded-lg bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 text-[#0052cc] dark:text-blue-400 flex items-center justify-center">
                         <ServiceIcon icon={item.icon} className="w-4 h-4" />
-                      </span>
-                      <span
-                        dir="ltr"
-                        className="text-xs font-bold tabular-nums text-slate-400"
-                      >
-                        {item.index}
                       </span>
                     </div>
                     <h3 className="text-base font-bold text-slate-950 dark:text-white">
