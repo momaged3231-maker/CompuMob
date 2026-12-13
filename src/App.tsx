@@ -28,6 +28,7 @@ import { GoogleReviewsSection } from './components/GoogleReviewsSection';
 import { Header } from './components/Header';
 import { HeroSection } from './components/HeroSection';
 import { LocationMapSection } from './components/LocationMapSection';
+import { MobileAccessoriesSection } from './components/MobileAccessoriesSection';
 import { FloatingContactWidget } from './components/FloatingContactWidget';
 import {
   CursorGlowField,
@@ -728,6 +729,13 @@ function AppContent() {
             highlightedSlugs={highlightedSlugs}
             activeSectorLabel={activeSectorObj?.name ?? null}
             onClearSectorFilter={() => setSectorFilterActive(false)}
+          />,
+        );
+      case 'mobileAccessories':
+        return wrapBuiltIn(
+          <MobileAccessoriesSection
+            locale={locale}
+            sectionOverride={override}
           />,
         );
       case 'estimator':

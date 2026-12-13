@@ -13,6 +13,7 @@ export type { BgIntensityLevel, BgOverlayMode, BgPatternMode };
 export type HomeSectionId =
   | 'hero'
   | 'services'
+  | 'mobileAccessories'
   | 'estimator'
   | 'whyProcess'
   | 'sectors'
@@ -66,6 +67,7 @@ export interface CmsArticleRecord {
 export const ALL_HOME_SECTIONS: HomeSectionId[] = [
   'hero',
   'services',
+  'mobileAccessories',
   'estimator',
   'whyProcess',
   'sectors',
@@ -315,10 +317,20 @@ export function sanitizeSiteLayoutConfig(
   }
   for (const fallbackId of ALL_HOME_SECTIONS) {
     if (!validUniqueOrder.includes(fallbackId)) {
-      if (fallbackId === 'estimator') {
+      if (fallbackId === 'mobileAccessories') {
         const servicesIdx = validUniqueOrder.indexOf('services');
         if (servicesIdx !== -1) {
           validUniqueOrder.splice(servicesIdx + 1, 0, fallbackId);
+          continue;
+        }
+      }
+      if (fallbackId === 'estimator') {
+        const anchorIdx =
+          validUniqueOrder.indexOf('mobileAccessories') !== -1
+            ? validUniqueOrder.indexOf('mobileAccessories')
+            : validUniqueOrder.indexOf('services');
+        if (anchorIdx !== -1) {
+          validUniqueOrder.splice(anchorIdx + 1, 0, fallbackId);
           continue;
         }
       }
@@ -355,8 +367,8 @@ export function sanitizeSiteLayoutConfig(
     : DEFAULT_SITE_LAYOUT.bgIntensity;
 
   return {
-    sectionOrder: validUniqueOrder.slice(0, 12),
-    hiddenSections: Array.from(new Set(hiddenSections)).slice(0, 12),
+    sectionOrder: validUniqueOrder.slice(0, 15),
+    hiddenSections: Array.from(new Set(hiddenSections)).slice(0, 15),
     bgPattern,
     bgOverlay,
     bgIntensity,

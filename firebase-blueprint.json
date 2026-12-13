@@ -244,11 +244,11 @@
       "properties": {
         "sectionOrder": {
           "type": "array",
-          "description": "Ordered list of home page section IDs (max 12)."
+          "description": "Ordered list of home page section IDs including mobileAccessories (max 15)."
         },
         "hiddenSections": {
           "type": "array",
-          "description": "List of hidden home page section IDs (max 12)."
+          "description": "List of hidden home page section IDs (max 15)."
         },
         "bgPattern": {
           "type": "string",
@@ -785,7 +785,7 @@
   "firestore": {
     "/admins/{adminId}": {
       "schema": { "$ref": "#/entities/AdminUser" },
-      "description": "Private admin allowlist keyed by Firebase Auth UID. Readable and writable strictly by verified admins."
+      "description": "Private admin allowlist keyed by Firebase Auth UID or lowercase email. Verified admins can add/update/remove secondary admins; protected owner accounts cannot be deleted."
     },
     "/projects/{projectId}": {
       "schema": { "$ref": "#/entities/PortfolioProject" },

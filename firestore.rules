@@ -43,6 +43,13 @@ service cloud.firestore {
       ];
     }
 
+    function isProtectedOwnerDoc(id) {
+      return id in [
+        'mohamed.maged.ali.salem@gmail.com',
+        'momaged3231@gmail.com'
+      ];
+    }
+
     function isAdmin() {
       return isBootstrappedAdmin() || (
         isVerifiedUser() && (
@@ -154,12 +161,12 @@ service cloud.firestore {
         ])
         && data.sectionOrder is list && data.sectionOrder.size() >= 1 && data.sectionOrder.size() <= 15
         && data.sectionOrder.hasOnly([
-          'hero', 'services', 'estimator', 'whyProcess', 'sectors', 'portfolio',
+          'hero', 'services', 'mobileAccessories', 'estimator', 'whyProcess', 'sectors', 'portfolio',
           'articles', 'reviews', 'location', 'faq', 'contact'
         ])
         && data.hiddenSections is list && data.hiddenSections.size() <= 15
         && data.hiddenSections.hasOnly([
-          'hero', 'services', 'estimator', 'whyProcess', 'sectors', 'portfolio',
+          'hero', 'services', 'mobileAccessories', 'estimator', 'whyProcess', 'sectors', 'portfolio',
           'articles', 'reviews', 'location', 'faq', 'contact'
         ])
         && isValidBgPatternName(data.bgPattern)
@@ -390,7 +397,7 @@ service cloud.firestore {
             data.hiddenSections[0] is string && data.hiddenSections[0].size() <= 60
           )
         )
-        && data.builtInOverrides is map && data.builtInOverrides.size() <= 12
+        && data.builtInOverrides is map && data.builtInOverrides.size() <= 15
         && data.serviceImageOverrides is map && data.serviceImageOverrides.size() <= 12
         && data.customSections is list && data.customSections.size() <= 8
         && (
@@ -413,22 +420,27 @@ service cloud.firestore {
 
     // 4. Collection Rules
 
-    // Admins (PII Isolated — strictly verified admins; users may only check their own email doc)
+    // Admins (PII Isolated — verified admins manage secondary admin accounts; protected owners cannot be deleted)
     match /admins/{adminId} {
       allow get: if isValidAdminDocId(adminId) && (
         (isVerifiedUser() && adminId == request.auth.token.email) || isAdmin()
       );
       allow list: if isAdmin();
-      allow create: if isValidAdminDocId(adminId)
+      allow create: if isVerifiedUser()
+        && isValidAdminDocId(adminId)
         && isValidAdminUser(incoming())
         && incoming().createdAt == request.time
-        && isBootstrappedAdmin();
-      allow update: if isValidAdminDocId(adminId)
+        && isAdmin();
+      allow update: if isVerifiedUser()
+        && isValidAdminDocId(adminId)
         && isValidAdminUser(incoming())
         && incoming().createdAt == existing().createdAt
         && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email'])
-        && isBootstrappedAdmin();
-      allow delete: if isValidAdminDocId(adminId) && isBootstrappedAdmin();
+        && isAdmin();
+      allow delete: if isVerifiedUser()
+        && isValidAdminDocId(adminId)
+        && !isProtectedOwnerDoc(adminId)
+        && isAdmin();
     }
 
     // Portfolio Projects (Publicly readable when published; Admin manages all)

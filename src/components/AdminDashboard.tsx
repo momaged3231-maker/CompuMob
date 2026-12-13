@@ -137,7 +137,8 @@ type AdminTab =
   | 'header'
   | 'backgrounds'
   | 'estimator'
-  | 'socialHub';
+  | 'socialHub'
+  | 'admins';
 
 const CATEGORY_OPTIONS: { value: ProjectCategoryId; label: string }[] = [
   { value: 'cctv', label: 'كاميرات المراقبة (CCTV / Tiandy)' },
@@ -166,6 +167,10 @@ const SECTION_LABELS: Record<HomeSectionId, { title: string; desc: string }> = {
   services: {
     title: 'خدماتنا الـ 8 المتكاملة',
     desc: 'شبكة بطاقات خدمات Compu Mob في دهب',
+  },
+  mobileAccessories: {
+    title: 'معرض إكسسوارات الموبايل (فرع دهب)',
+    desc: 'قسم إكسسوارات الموبايل بصور المحل الحقيقية (شواحن، جرابات، سماعات، إضاءات)',
   },
   estimator: {
     title: 'حاسبة تكلفة الكاميرات والشبكات',
@@ -285,11 +290,15 @@ export function AdminDashboard({
   const [articles, setArticles] = useState<CmsArticleRecord[]>([]);
   const [adminAccounts, setAdminAccounts] = useState<AdminAccountRecord[]>([]);
   const [newAdminEmail, setNewAdminEmail] = useState('');
+  const [newAdminName, setNewAdminName] = useState('');
   const [savingAdminEmail, setSavingAdminEmail] = useState(false);
   const [adminEmailFeedback, setAdminEmailFeedback] = useState<{
     type: 'success' | 'error';
     text: string;
   } | null>(null);
+  const [confirmRemoveAdminId, setConfirmRemoveAdminId] = useState<string | null>(
+    null,
+  );
   const [loadingLists, setLoadingLists] = useState(false);
 
   // Project editor state
@@ -436,13 +445,14 @@ export function AdminDashboard({
     setSavingAdminEmail(true);
     setAdminEmailFeedback(null);
     try {
-      await addAdminEmail(newAdminEmail);
+      await addAdminEmail(newAdminEmail, newAdminName);
       setNewAdminEmail('');
+      setNewAdminName('');
       const updated = await fetchAdminUsers();
       setAdminAccounts(updated);
       setAdminEmailFeedback({
         type: 'success',
-        text: 'تمت إضافة البريد الإلكتروني إلى قائمة المسؤولين بنجاح.',
+        text: 'تمت إضافة البريد الإلكتروني إلى قائمة المسؤولين بنجاح! يمكنه الآن تسجيل الدخول عبر #/admin بحساب Google.',
       });
     } catch (error) {
       setAdminEmailFeedback({
@@ -461,6 +471,7 @@ export function AdminDashboard({
     setAdminEmailFeedback(null);
     try {
       await removeAdminEmail(emailId);
+      setConfirmRemoveAdminId(null);
       setAdminAccounts((prev) => prev.filter((a) => a.id !== emailId));
       setAdminEmailFeedback({
         type: 'success',
@@ -1381,7 +1392,33 @@ export function AdminDashboard({
             }`}
           >
             <QrCode className="w-4 h-4" />
-            <span>بطاقة QR والسوشيال</span>
+            <span>بطاقة التواصل والسوشيال</span>
+          </button>
+
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'admins'}
+            data-testid="admin-tab-admins"
+            onClick={() => setActiveTab('admins')}
+            className={`flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-3 rounded-xl text-xs sm:text-sm font-bold transition-colors cursor-pointer ${
+              activeTab === 'admins'
+                ? 'bg-[#0052cc] text-white'
+                : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+            }`}
+          >
+            <UserPlus className="w-4 h-4" />
+            <span>
+              المسؤولون (الأدمن) (
+              {BOOTSTRAPPED_ADMIN_EMAILS.length +
+                adminAccounts.filter(
+                  (a) =>
+                    !BOOTSTRAPPED_ADMIN_EMAILS.some(
+                      (o) => o === a.email.toLowerCase(),
+                    ),
+                ).length}
+              )
+            </span>
           </button>
         </div>
 
@@ -2612,103 +2649,28 @@ export function AdminDashboard({
                 </div>
               </div>
 
-              {/* Manage Authorized Admin Emails */}
-              {isOwner && (
-                <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-6 space-y-4">
-                  <div className="flex items-center gap-2">
-                    <UserPlus className="w-5 h-5 text-[#0052cc] dark:text-blue-400" />
-                    <h2 className="text-base font-extrabold text-slate-950 dark:text-white">
-                      إدارة إيميلات المسؤولين (الأدمن)
-                    </h2>
-                  </div>
-
-                  <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                    يمكنك إضافة أي بريد إلكتروني جديد بحساب Google للسماح له بإدارة الموقع ورفع الأعمال.
-                  </p>
-
-                  {adminEmailFeedback && (
-                    <div
-                      className={`p-3 rounded-xl text-xs font-medium border ${
-                        adminEmailFeedback.type === 'success'
-                          ? 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200'
-                          : 'bg-red-50 dark:bg-red-950/50 border-red-200 dark:border-red-800 text-red-700 dark:text-red-300'
-                      }`}
-                    >
-                      {adminEmailFeedback.text}
-                    </div>
-                  )}
-
-                  <form
-                    onSubmit={(e) => void handleAddAdminEmail(e)}
-                    className="flex gap-2"
-                  >
-                    <input
-                      type="email"
-                      dir="ltr"
-                      required
-                      value={newAdminEmail}
-                      onChange={(e) => setNewAdminEmail(e.target.value)}
-                      placeholder="example@gmail.com"
-                      className="flex-1 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-950 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0052cc]"
-                    />
-                    <button
-                      type="submit"
-                      disabled={savingAdminEmail}
-                      className="px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-[#0052cc] hover:bg-[#003d99] disabled:opacity-60 cursor-pointer shrink-0"
-                    >
-                      {savingAdminEmail ? 'جاري...' : 'إضافة'}
-                    </button>
-                  </form>
-
-                  <div className="space-y-2 pt-1">
-                    {BOOTSTRAPPED_ADMIN_EMAILS.map((ownerEmail) => (
-                      <div
-                        key={ownerEmail}
-                        className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs"
-                      >
-                        <span
-                          dir="ltr"
-                          className="font-mono text-slate-800 dark:text-slate-200 truncate"
-                        >
-                          {ownerEmail}
-                        </span>
-                        <span className="px-2 py-0.5 rounded-md bg-blue-50 dark:bg-blue-950/70 text-[#0052cc] dark:text-blue-400 font-bold shrink-0">
-                          مالك رئيسي
-                        </span>
-                      </div>
-                    ))}
-
-                    {adminAccounts
-                      .filter(
-                        (a) =>
-                          !BOOTSTRAPPED_ADMIN_EMAILS.some(
-                            (o) => o === a.email.toLowerCase(),
-                          ),
-                      )
-                      .map((acc) => (
-                        <div
-                          key={acc.id}
-                          className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs"
-                        >
-                          <span
-                            dir="ltr"
-                            className="font-mono text-slate-800 dark:text-slate-200 truncate"
-                          >
-                            {acc.email}
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => void handleRemoveAdminEmail(acc.id)}
-                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/50 font-bold cursor-pointer shrink-0"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                            <span>إزالة</span>
-                          </button>
-                        </div>
-                      ))}
+              {/* Quick Shortcut to Dedicated Admins Tab */}
+              <div className="rounded-2xl bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200/80 dark:border-blue-900/70 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="flex items-start gap-2.5">
+                  <UserPlus className="w-5 h-5 text-[#0052cc] dark:text-blue-400 mt-0.5 shrink-0" />
+                  <div>
+                    <h3 className="text-sm font-extrabold text-slate-950 dark:text-white">
+                      إضافة أو إزالة مسؤولين (أدمن) للموقع
+                    </h3>
+                    <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
+                      تم نقل إدارة حسابات المسؤولين لتبويب مستقل لسهولة الوصول والتحكم.
+                    </p>
                   </div>
                 </div>
-              )}
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('admins')}
+                  className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-[#0052cc] hover:bg-[#003d99] transition-colors cursor-pointer shrink-0"
+                >
+                  <UserPlus className="w-3.5 h-3.5" />
+                  <span>فتح إدارة المسؤولين</span>
+                </button>
+              </div>
             </div>
           </div>
         )}
@@ -2813,6 +2775,235 @@ export function AdminDashboard({
             onSave={() => void handleSaveSections()}
             onResetDefaults={handleResetSections}
           />
+        )}
+
+        {/* ================================================================
+            TAB 9: DEDICATED ADMIN ACCOUNTS MANAGEMENT
+            ================================================================ */}
+        {activeTab === 'admins' && (
+          <div
+            data-testid="admin-accounts-panel"
+            className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start"
+          >
+            {/* Add New Admin Form */}
+            <div className="lg:col-span-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-6 space-y-5">
+              <div className="flex items-start gap-3">
+                <div className="w-11 h-11 rounded-xl bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800 flex items-center justify-center shrink-0">
+                  <UserPlus className="w-5 h-5 text-[#0052cc] dark:text-blue-400" />
+                </div>
+                <div>
+                  <h2 className="text-lg font-extrabold text-slate-950 dark:text-white">
+                    إضافة أدمن جديد للموقع
+                  </h2>
+                  <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5 leading-relaxed">
+                    أضف بريد Google (Gmail أو Google Workspace) لأي شريك أو موظف لمنحه صلاحية الدخول وإدارة الموقع فوراً.
+                  </p>
+                </div>
+              </div>
+
+              {adminEmailFeedback && (
+                <div
+                  role="status"
+                  data-testid="admin-email-feedback"
+                  className={`p-3.5 rounded-xl text-xs sm:text-sm font-semibold border ${
+                    adminEmailFeedback.type === 'success'
+                      ? 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200'
+                      : 'bg-red-50 dark:bg-red-950/50 border-red-200 dark:border-red-800 text-red-700 dark:text-red-300'
+                  }`}
+                >
+                  {adminEmailFeedback.text}
+                </div>
+              )}
+
+              <form
+                onSubmit={(e) => void handleAddAdminEmail(e)}
+                className="space-y-4"
+              >
+                <div className="space-y-1.5">
+                  <label
+                    htmlFor="new-admin-email"
+                    className="block text-xs font-bold text-slate-700 dark:text-slate-300"
+                  >
+                    البريد الإلكتروني (حساب Google) *
+                  </label>
+                  <input
+                    id="new-admin-email"
+                    type="email"
+                    dir="ltr"
+                    required
+                    value={newAdminEmail}
+                    onChange={(e) => setNewAdminEmail(e.target.value)}
+                    placeholder="partner@gmail.com"
+                    data-testid="admin-email-input"
+                    className="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-950 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0052cc]"
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <label
+                    htmlFor="new-admin-name"
+                    className="block text-xs font-bold text-slate-700 dark:text-slate-300"
+                  >
+                    اسم المسؤول (اختياري)
+                  </label>
+                  <input
+                    id="new-admin-name"
+                    type="text"
+                    maxLength={120}
+                    value={newAdminName}
+                    onChange={(e) => setNewAdminName(e.target.value)}
+                    placeholder="مثال: أحمد — مدير المعرض"
+                    data-testid="admin-name-input"
+                    className="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-950 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0052cc]"
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={savingAdminEmail}
+                  data-testid="admin-add-submit"
+                  className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-sm font-bold text-white bg-[#0052cc] hover:bg-[#003d99] disabled:opacity-60 transition-colors cursor-pointer"
+                >
+                  {savingAdminEmail ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : (
+                    <UserPlus className="w-4 h-4" />
+                  )}
+                  <span>
+                    {savingAdminEmail
+                      ? 'جاري إضافة المسؤول...'
+                      : 'إضافة إلى قائمة المسؤولين'}
+                  </span>
+                </button>
+              </form>
+
+              <div className="rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 p-3.5 space-y-1.5 text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                <p className="font-bold text-slate-800 dark:text-slate-200">
+                  كيف يدخل الأدمن الجديد؟
+                </p>
+                <p>
+                  بعد الإضافة هنا، يفتح الأدمن الجديد رابط لوحة التحكم (<code dir="ltr" className="font-mono text-[#0052cc] dark:text-blue-400">#/admin</code>) ويضغط على «تسجيل الدخول بحساب Google» بنفس البريد الإلكتروني المُضاف.
+                </p>
+              </div>
+            </div>
+
+            {/* Active Admin Accounts List */}
+            <div className="lg:col-span-7 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-6 space-y-4">
+              <div className="flex items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800">
+                <div>
+                  <h2 className="text-lg font-extrabold text-slate-950 dark:text-white">
+                    قائمة المسؤولين المعتمدين حالياً
+                  </h2>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                    {isOwner
+                      ? 'أنت مسجّل كمالك رئيسي للنظام.'
+                      : 'أنت مسجّل كمسؤول معتمد في لوحة التحكم.'}
+                  </p>
+                </div>
+                <span className="px-3 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-extrabold text-slate-700 dark:text-slate-200 tabular-nums">
+                  {BOOTSTRAPPED_ADMIN_EMAILS.length +
+                    adminAccounts.filter(
+                      (a) =>
+                        !BOOTSTRAPPED_ADMIN_EMAILS.some(
+                          (o) => o === a.email.toLowerCase(),
+                        ),
+                    ).length}{' '}
+                  حسابات
+                </span>
+              </div>
+
+              <div className="space-y-2.5">
+                {BOOTSTRAPPED_ADMIN_EMAILS.map((ownerEmail) => (
+                  <div
+                    key={ownerEmail}
+                    className="flex items-center justify-between gap-3 px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800"
+                  >
+                    <div className="min-w-0">
+                      <p
+                        dir="ltr"
+                        className="font-mono text-xs sm:text-sm font-semibold text-slate-900 dark:text-slate-100 truncate"
+                      >
+                        {ownerEmail}
+                      </p>
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                        صلاحية دائمة محمية لا يمكن حذفها
+                      </p>
+                    </div>
+                    <span className="px-2.5 py-1 rounded-lg bg-blue-50 dark:bg-blue-950/70 border border-blue-200/70 dark:border-blue-800 text-[#0052cc] dark:text-blue-400 text-xs font-bold shrink-0">
+                      مالك رئيسي
+                    </span>
+                  </div>
+                ))}
+
+                {adminAccounts
+                  .filter(
+                    (a) =>
+                      !BOOTSTRAPPED_ADMIN_EMAILS.some(
+                        (o) => o === a.email.toLowerCase(),
+                      ),
+                  )
+                  .map((acc) => (
+                    <div
+                      key={acc.id}
+                      className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800"
+                    >
+                      <div className="min-w-0">
+                        {acc.displayName && (
+                          <p className="text-xs sm:text-sm font-bold text-slate-950 dark:text-white">
+                            {acc.displayName}
+                          </p>
+                        )}
+                        <p
+                          dir="ltr"
+                          className="font-mono text-xs sm:text-sm text-slate-700 dark:text-slate-300 truncate"
+                        >
+                          {acc.email}
+                        </p>
+                      </div>
+
+                      {confirmRemoveAdminId === acc.id ? (
+                        <div className="flex items-center gap-2 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => void handleRemoveAdminEmail(acc.id)}
+                            className="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-bold cursor-pointer"
+                          >
+                            تأكيد الإزالة
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setConfirmRemoveAdminId(null)}
+                            className="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-bold cursor-pointer"
+                          >
+                            إلغاء
+                          </button>
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => setConfirmRemoveAdminId(acc.id)}
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-red-200 dark:border-red-900/60 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/50 text-xs font-bold cursor-pointer shrink-0"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                          <span>إزالة الصلاحية</span>
+                        </button>
+                      )}
+                    </div>
+                  ))}
+
+                {adminAccounts.filter(
+                  (a) =>
+                    !BOOTSTRAPPED_ADMIN_EMAILS.some(
+                      (o) => o === a.email.toLowerCase(),
+                    ),
+                ).length === 0 && (
+                  <div className="rounded-xl border border-dashed border-slate-300 dark:border-slate-700 p-5 text-center text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+                    لم يتم إضافة مسؤولين إضافيين بعد. يمكنك إضافة أي بريد Google من النموذج المجاور.
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
         )}
       </div>
     </div>

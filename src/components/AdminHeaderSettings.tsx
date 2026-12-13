@@ -119,6 +119,7 @@ const TARGET_TYPE_LABELS: Record<HeaderNavTargetType, string> = {
 const SECTION_TARGET_LABELS: Record<string, string> = {
   top: 'أعلى الصفحة (الرئيسية)',
   services: 'خدماتنا',
+  'mobile-accessories': 'معرض إكسسوارات الموبايل',
   estimator: 'حاسبة التكلفة',
   portfolio: 'معرض الأعمال',
   articles: 'المقالات والأدلة',

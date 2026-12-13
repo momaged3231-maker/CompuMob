@@ -97,6 +97,7 @@ export const ALLOWED_NAV_TARGET_TYPES: readonly HeaderNavTargetType[] = [
 export const ALLOWED_HEADER_SECTIONS: readonly string[] = [
   'top',
   'services',
+  'mobile-accessories',
   'estimator',
   'portfolio',
   'articles',

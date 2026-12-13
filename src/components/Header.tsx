@@ -37,6 +37,13 @@ interface HeaderProps {
 }
 
 const BUILTIN_NAV_LABELS: Record<string, Record<Locale, string>> = {
+  'mobile-accessories': {
+    ar: 'إكسسوارات الموبايل',
+    en: 'Mobile Accessories',
+    de: 'Handyzubehör',
+    fr: 'Accessoires Mobile',
+    ru: 'Аксессуары',
+  },
   estimator: {
     ar: 'حاسبة التكلفة',
     en: 'Cost Estimator',

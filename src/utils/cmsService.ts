@@ -15,6 +15,7 @@ import {
 import { getDownloadURL, ref, uploadBytes } from 'firebase/storage';
 import {
   auth,
+  BOOTSTRAPPED_ADMIN_EMAILS,
   db,
   FIREBASE_PROJECT_ID,
   handleFirestoreError,
@@ -576,21 +577,43 @@ export async function addAdminEmail(
   if (!SIMPLE_EMAIL_RE.test(email) || email.length > 200) {
     throw new Error('يرجى إدخال بريد إلكتروني صحيح (مثال: name@gmail.com).');
   }
+  if (BOOTSTRAPPED_ADMIN_EMAILS.some((owner) => owner === email)) {
+    throw new Error('هذا البريد مُضاف بالفعل كمالك رئيسي للموقع.');
+  }
   const displayName = (rawDisplayName || '').trim().slice(0, 120);
   const docPath = `admins/${email}`;
+  const docRef = doc(db, 'admins', email);
   try {
-    await setDoc(doc(db, 'admins', email), {
+    const existingSnap = await getDoc(docRef);
+    if (existingSnap.exists()) {
+      if (displayName) {
+        await updateDoc(docRef, { displayName });
+        return;
+      }
+      throw new Error('هذا البريد الإلكتروني مضاف بالفعل في قائمة المسؤولين.');
+    }
+    await setDoc(docRef, {
       email,
       ...(displayName ? { displayName } : {}),
       role: 'admin',
       createdAt: serverTimestamp(),
     });
   } catch (error) {
+    if (
+      error instanceof Error &&
+      error.message.includes('مضاف بالفعل')
+    ) {
+      throw error;
+    }
     handleFirestoreError(error, OperationType.CREATE, docPath);
   }
 }
 
 export async function removeAdminEmail(emailId: string): Promise<void> {
+  const normalized = emailId.trim().toLowerCase();
+  if (BOOTSTRAPPED_ADMIN_EMAILS.some((owner) => owner === normalized)) {
+    throw new Error('لا يمكن إزالة المالك الرئيسي للموقع.');
+  }
   const docPath = `admins/${emailId}`;
   try {
     await deleteDoc(doc(db, 'admins', emailId));
