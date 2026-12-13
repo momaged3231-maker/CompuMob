@@ -34,6 +34,7 @@ interface ServiceDetailPageProps {
   copy: UiCopy;
   service: ServiceItem;
   allServices: ServiceItem[];
+  serviceImageOverrides?: Record<string, string>;
   onBackHome: () => void;
   onSelectService: (slug: string) => void;
   onRequestServiceConsultation: (serviceTitle: string) => void;
@@ -44,6 +45,7 @@ export function ServiceDetailPage({
   copy,
   service,
   allServices,
+  serviceImageOverrides,
   onBackHome,
   onSelectService,
   onRequestServiceConsultation,
@@ -183,6 +185,7 @@ export function ServiceDetailPage({
                 variant="hero"
                 caption={showcase.mediaCaption}
                 partnerLabel={service.partnerLabel}
+                overrideSrc={serviceImageOverrides?.[service.slug]?.trim()}
               />
             </InteractiveTiltStage>
           </div>
@@ -310,7 +313,11 @@ export function ServiceDetailPage({
                 transition={{ duration: 0.26, ease: PRECISION_EASE }}
                 className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 lg:gap-8 items-stretch"
               >
-                <div className="lg:col-span-7 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-8 flex flex-col justify-between gap-6">
+                <SpotlightCard
+                  as="div"
+                  maxTilt={4.5}
+                  className="lg:col-span-7 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-[#0052cc]/45 dark:hover:border-blue-500/45 p-5 sm:p-8 flex flex-col justify-between gap-6"
+                >
                   <div className="space-y-3">
                     <p className="text-xs font-bold uppercase tracking-wider text-[#0052cc] dark:text-blue-400">
                       {activeScenario.tabLabel}
@@ -341,9 +348,13 @@ export function ServiceDetailPage({
                       ))}
                     </ul>
                   </div>
-                </div>
+                </SpotlightCard>
 
-                <div className="lg:col-span-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-8 flex flex-col justify-between gap-6">
+                <SpotlightCard
+                  as="div"
+                  maxTilt={5}
+                  className="lg:col-span-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-[#0052cc]/45 dark:hover:border-blue-500/45 p-5 sm:p-8 flex flex-col justify-between gap-6"
+                >
                   <div className="space-y-5">
                     <div className="flex items-center justify-between gap-3 pb-4 border-b border-slate-200 dark:border-slate-800">
                       <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
@@ -379,7 +390,7 @@ export function ServiceDetailPage({
                       )}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 text-sm font-semibold text-white bg-emerald-700 hover:bg-emerald-600 rounded-xl sm:rounded-lg transition-colors"
+                      className="cta-sheen w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 text-sm font-semibold text-white bg-emerald-700 hover:bg-emerald-600 rounded-xl sm:rounded-lg transition-colors"
                     >
                       <MessageCircle
                         className="w-4 h-4 shrink-0"
@@ -400,7 +411,7 @@ export function ServiceDetailPage({
                       {service.ctaButtonLabel}
                     </button>
                   </div>
-                </div>
+                </SpotlightCard>
               </motion.div>
             </AnimatePresence>
           </ScrollReveal>
@@ -428,7 +439,10 @@ export function ServiceDetailPage({
               staggerDelay={0.1}
               className="grid grid-cols-1 md:grid-cols-2 gap-5"
             >
-              <StaggerItem className="rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 sm:p-7 space-y-3">
+              <SpotlightCard
+                as="div"
+                className="rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-amber-500/45 p-6 sm:p-7 space-y-3"
+              >
                 <div className="flex items-center gap-2.5 text-amber-700 dark:text-amber-400">
                   <AlertTriangle className="w-5 h-5 shrink-0" aria-hidden="true" />
                   <span className="text-sm font-bold">
@@ -438,9 +452,12 @@ export function ServiceDetailPage({
                 <p className="text-sm sm:text-base text-slate-700 dark:text-slate-300 leading-relaxed">
                   {showcase.beforePoint}
                 </p>
-              </StaggerItem>
+              </SpotlightCard>
 
-              <StaggerItem className="rounded-xl bg-blue-50/75 dark:bg-blue-950/35 border border-blue-200/90 dark:border-blue-800/70 p-6 sm:p-7 space-y-3">
+              <SpotlightCard
+                as="div"
+                className="rounded-xl bg-blue-50/75 dark:bg-blue-950/35 border border-blue-200/90 dark:border-blue-800/70 hover:border-[#0052cc]/60 dark:hover:border-blue-400/60 p-6 sm:p-7 space-y-3"
+              >
                 <div className="flex items-center gap-2.5 text-[#0052cc] dark:text-blue-400">
                   <Sparkles className="w-5 h-5 shrink-0" aria-hidden="true" />
                   <span className="text-sm font-bold">
@@ -450,7 +467,7 @@ export function ServiceDetailPage({
                 <p className="text-sm sm:text-base text-slate-900 dark:text-slate-100 leading-relaxed">
                   {showcase.afterPoint}
                 </p>
-              </StaggerItem>
+              </SpotlightCard>
             </StaggerContainer>
           </div>
 
@@ -470,9 +487,10 @@ export function ServiceDetailPage({
               className="grid grid-cols-1 md:grid-cols-2 gap-5"
             >
               {service.includes.map((point) => (
-                <StaggerItem
+                <SpotlightCard
                   key={point}
-                  className="rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 flex items-start gap-4"
+                  as="div"
+                  className="rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-[#0052cc]/55 dark:hover:border-blue-500/55 p-6 flex items-start gap-4"
                 >
                   <span className="w-9 h-9 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[#0052cc] dark:text-blue-400 flex items-center justify-center shrink-0">
                     <CheckCircle2 className="w-5 h-5" aria-hidden="true" />
@@ -480,7 +498,7 @@ export function ServiceDetailPage({
                   <p className="text-sm sm:text-base text-slate-700 dark:text-slate-200 leading-relaxed pt-1">
                     {point}
                   </p>
-                </StaggerItem>
+                </SpotlightCard>
               ))}
             </StaggerContainer>
           </div>
@@ -532,7 +550,11 @@ export function ServiceDetailPage({
       <section className="py-12 sm:py-14 lg:py-20 tech-bg-surface border-b border-slate-200 dark:border-slate-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <ScrollReveal>
-            <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 sm:p-10 lg:p-12 grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-8 items-center">
+            <SpotlightCard
+              as="div"
+              maxTilt={4.5}
+              className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-[#0052cc]/45 dark:hover:border-blue-500/45 p-6 sm:p-10 lg:p-12 grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-8 items-center"
+            >
               <div className="lg:col-span-7 space-y-3">
                 <p className="text-sm font-semibold text-[#0052cc] dark:text-blue-400">
                   {copy.serviceDetail.ctaEyebrow}
@@ -594,7 +616,7 @@ export function ServiceDetailPage({
                   ))}
                 </div>
               </div>
-            </div>
+            </SpotlightCard>
           </ScrollReveal>
         </div>
       </section>
@@ -636,6 +658,7 @@ export function ServiceDetailPage({
                     alt={item.title}
                     variant="card"
                     minimal
+                    overrideSrc={serviceImageOverrides?.[item.slug]?.trim()}
                   />
                 </button>
 

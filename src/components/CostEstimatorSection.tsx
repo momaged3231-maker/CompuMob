@@ -38,6 +38,8 @@ import {
   AnimatedHairline,
   MagneticWrap,
   ScrollReveal,
+  SpotlightCard,
+  StaggerContainer,
 } from './MotionPrimitives';
 
 interface CostEstimatorSectionProps {
@@ -758,9 +760,16 @@ export function CostEstimatorSection({
         )}
 
         {/* Asymmetric 12-Column Configurator + Sticky Quote Receipt */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-9 items-start">
+        <StaggerContainer
+          staggerDelay={0.07}
+          className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-9 items-start"
+        >
           {/* Configurator Column */}
-          <div className="lg:col-span-7 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-7 space-y-7">
+          <SpotlightCard
+            as="div"
+            enableTilt={false}
+            className="lg:col-span-7 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-7 space-y-7"
+          >
             {/* System Mode Segmented Switcher */}
             {enabledModes.length > 1 && (
               <div
@@ -1141,10 +1150,14 @@ export function CostEstimatorSection({
                 </button>
               </div>
             )}
-          </div>
+          </SpotlightCard>
 
           {/* Sticky Live Quote & Hardware Summary Column */}
-          <aside className="lg:col-span-5 lg:sticky lg:top-24 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-7 space-y-6">
+          <SpotlightCard
+            as="div"
+            enableTilt={false}
+            className="lg:col-span-5 lg:sticky lg:top-24 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-7 space-y-6"
+          >
             <div className="space-y-1.5">
               <p className="text-xs font-bold text-[#0052cc] dark:text-blue-400">
                 {ui.receiptTitle}
@@ -1297,7 +1310,7 @@ export function CostEstimatorSection({
                         type="button"
                         onClick={handleBookForm}
                         data-testid="estimator-book-form-btn"
-                        className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-white bg-[#0052cc] hover:bg-[#003d99] transition-colors cursor-pointer whitespace-nowrap"
+                        className="cta-sheen inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-white bg-[#0052cc] hover:bg-[#003d99] transition-colors cursor-pointer whitespace-nowrap"
                       >
                         <Send className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                         <span>{ui.bookInspectionBtn}</span>
@@ -1335,8 +1348,8 @@ export function CostEstimatorSection({
             <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed pt-1 border-t border-slate-100 dark:border-slate-800/80">
               {effectiveDisclaimer}
             </p>
-          </aside>
-        </div>
+          </SpotlightCard>
+        </StaggerContainer>
       </div>
     </section>
   );

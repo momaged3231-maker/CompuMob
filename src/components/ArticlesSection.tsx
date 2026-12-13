@@ -14,8 +14,8 @@ import { buildWhatsAppUrl } from '../utils/contact';
 import {
   PRECISION_EASE,
   ScrollReveal,
+  SpotlightCard,
   StaggerContainer,
-  StaggerItem,
 } from './MotionPrimitives';
 import { OptimizedImage } from './OptimizedImage';
 
@@ -137,10 +137,10 @@ export function ArticlesSection({ locale, articles }: ArticlesSectionProps) {
           className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6"
         >
           {articles.map((article) => (
-            <StaggerItem
+            <SpotlightCard
               key={article.id}
               as="article"
-              className="group flex flex-col rounded-2xl overflow-hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 transition-all duration-200 hover:-translate-y-1 hover:shadow-lg"
+              className="group flex flex-col rounded-2xl overflow-hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-[#0052cc]/60 dark:hover:border-blue-500/60"
             >
               {article.coverImage && (
                 <button
@@ -192,7 +192,7 @@ export function ArticlesSection({ locale, articles }: ArticlesSectionProps) {
                   <ForwardArrow className="w-4 h-4" aria-hidden="true" />
                 </button>
               </div>
-            </StaggerItem>
+            </SpotlightCard>
           ))}
         </StaggerContainer>
       </div>

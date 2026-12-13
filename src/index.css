@@ -146,12 +146,19 @@
       scroll-behavior: auto;
     }
 
-    *,
-    *::before,
-    *::after {
+    .bg-pat-radar-sweep,
+    .bg-pat-circuit-pulse,
+    .bg-pat-caustics-a,
+    .bg-pat-caustics-b,
+    .bg-pat-mesh-a,
+    .bg-pat-mesh-b,
+    .bg-pat-mesh-c,
+    .bg-pat-lens-ring-a,
+    .bg-pat-lens-ring-b,
+    .bg-pat-matrix-twinkle-a,
+    .bg-pat-matrix-twinkle-b {
       animation-duration: 0.01ms !important;
       animation-iteration-count: 1 !important;
-      transition-duration: 0.01ms !important;
     }
   }
 }
@@ -906,8 +913,9 @@ html[data-accent="#b91c1c"] .accent-\[\#0052cc\] {
 .cursor-ambient-orb {
   background: radial-gradient(
     circle closest-side,
-    rgba(0, 82, 204, 0.11) 0%,
-    rgba(14, 165, 233, 0.05) 45%,
+    rgba(0, 82, 204, 0.28) 0%,
+    rgba(14, 165, 233, 0.14) 36%,
+    rgba(56, 189, 248, 0.05) 66%,
     rgba(255, 255, 255, 0) 100%
   );
 }
@@ -915,8 +923,9 @@ html[data-accent="#b91c1c"] .accent-\[\#0052cc\] {
 html.dark .cursor-ambient-orb {
   background: radial-gradient(
     circle closest-side,
-    rgba(56, 189, 248, 0.16) 0%,
-    rgba(37, 99, 235, 0.08) 45%,
+    rgba(56, 189, 248, 0.34) 0%,
+    rgba(37, 99, 235, 0.17) 38%,
+    rgba(14, 165, 233, 0.06) 68%,
     rgba(2, 6, 23, 0) 100%
   );
 }
@@ -924,14 +933,15 @@ html.dark .cursor-ambient-orb {
 .tilt-glare-layer {
   background: radial-gradient(
     420px circle at var(--gx, 50%) var(--gy, 50%),
-    rgba(255, 255, 255, 0.24) 0%,
-    rgba(56, 189, 248, 0.08) 32%,
+    rgba(255, 255, 255, 0.32) 0%,
+    rgba(56, 189, 248, 0.13) 34%,
     rgba(255, 255, 255, 0) 70%
   );
 }
 
 .spotlight-card {
-  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+  transition:
+    translate 0.24s cubic-bezier(0.22, 1, 0.36, 1),
     box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1),
     border-color 0.25s ease;
 }
@@ -942,36 +952,59 @@ html.dark .cursor-ambient-orb {
   inset: 0;
   border-radius: inherit;
   opacity: 0;
-  transition: opacity 0.28s ease;
+  z-index: 20;
+  transition: opacity 0.2s ease;
   background: radial-gradient(
-    300px circle at var(--mx, 50%) var(--my, 50%),
-    rgba(0, 82, 204, 0.13) 0%,
-    rgba(14, 165, 233, 0.05) 42%,
-    transparent 72%
+    340px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(0, 82, 204, 0.24) 0%,
+    rgba(14, 165, 233, 0.1) 42%,
+    transparent 74%
   );
 }
 
 html.dark .spotlight-card-glow {
   background: radial-gradient(
-    300px circle at var(--mx, 50%) var(--my, 50%),
-    rgba(56, 189, 248, 0.18) 0%,
-    rgba(37, 99, 235, 0.08) 42%,
-    transparent 72%
+    340px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(56, 189, 248, 0.3) 0%,
+    rgba(37, 99, 235, 0.13) 42%,
+    transparent 74%
   );
 }
 
-@media (hover: hover) and (pointer: fine) {
+.spotlight-card[data-spotlight-active="true"] .spotlight-card-glow {
+  opacity: 1;
+}
+
+.spotlight-card.spotlight-card-tilt[data-spotlight-active="true"] {
+  translate: 0 -4px;
+}
+
+.spotlight-card[data-spotlight-active="true"] {
+  box-shadow: 0 18px 36px -14px rgba(0, 82, 204, 0.22),
+    0 6px 14px -6px rgba(15, 23, 42, 0.08);
+}
+
+html.dark .spotlight-card[data-spotlight-active="true"] {
+  box-shadow: 0 20px 40px -14px rgba(14, 165, 233, 0.28),
+    0 8px 18px -8px rgba(0, 0, 0, 0.55);
+}
+
+@media (hover: hover) and (pointer: fine), (any-hover: hover) and (any-pointer: fine) {
   .spotlight-card:hover .spotlight-card-glow {
     opacity: 1;
   }
 
+  .spotlight-card.spotlight-card-tilt:hover {
+    translate: 0 -4px;
+  }
+
   .spotlight-card:hover {
-    box-shadow: 0 18px 36px -14px rgba(0, 82, 204, 0.18),
+    box-shadow: 0 18px 36px -14px rgba(0, 82, 204, 0.22),
       0 6px 14px -6px rgba(15, 23, 42, 0.08);
   }
 
   html.dark .spotlight-card:hover {
-    box-shadow: 0 20px 40px -14px rgba(14, 165, 233, 0.22),
+    box-shadow: 0 20px 40px -14px rgba(14, 165, 233, 0.28),
       0 8px 18px -8px rgba(0, 0, 0, 0.55);
   }
 }

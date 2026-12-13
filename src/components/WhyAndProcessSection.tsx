@@ -3,6 +3,7 @@ import type { UiCopy } from '../i18n/types';
 import {
   AnimatedHairline,
   ScrollReveal,
+  SpotlightCard,
   StaggerContainer,
   StaggerItem,
 } from './MotionPrimitives';
@@ -89,10 +90,10 @@ export function WhyAndProcessSection({ copy }: WhyAndProcessSectionProps) {
             {copy.processSection.steps.map((step, idx) => {
               const StepIcon = PROCESS_ICONS[idx % PROCESS_ICONS.length];
               return (
-                <StaggerItem
+                <SpotlightCard
                   key={step.number}
                   as="li"
-                  className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 flex flex-col justify-between gap-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0052cc]/50 dark:hover:border-blue-500/50"
+                  className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 flex flex-col justify-between gap-4 hover:border-[#0052cc]/50 dark:hover:border-blue-500/50"
                 >
                   <div className="space-y-3">
                     <span className="inline-flex w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950/60 border border-blue-200/70 dark:border-blue-900 text-[#0052cc] dark:text-blue-400 items-center justify-center">
@@ -105,7 +106,7 @@ export function WhyAndProcessSection({ copy }: WhyAndProcessSectionProps) {
                       {step.description}
                     </p>
                   </div>
-                </StaggerItem>
+                </SpotlightCard>
               );
             })}
           </StaggerContainer>

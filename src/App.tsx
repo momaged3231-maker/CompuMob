@@ -826,22 +826,33 @@ function AppContent() {
 
   if (route.view === 'connect') {
     return (
-      <MotionConfig reducedMotion="user">
-        <SocialQrHubPage
-          config={socialHubConfig}
-          locale={locale}
-          isDark={isDark}
-          onToggleTheme={() => setIsDark((prev) => !prev)}
-          onChangeLocale={handleChangeLocale}
-          onNavigateHome={handleNavigateHome}
-          onOpenProjects={() => handleOpenProjects()}
-        />
+      <MotionConfig reducedMotion="never">
+        <div className="relative min-h-screen flex flex-col bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+          <SiteBackgroundEngine
+            pattern={effectiveLayout.bgPattern}
+            overlay={effectiveLayout.bgOverlay}
+            intensity={effectiveLayout.bgIntensity}
+            isDark={isDark}
+          />
+          <CursorGlowField />
+          <div className="relative z-10 flex-1 flex flex-col">
+            <SocialQrHubPage
+              config={socialHubConfig}
+              locale={locale}
+              isDark={isDark}
+              onToggleTheme={() => setIsDark((prev) => !prev)}
+              onChangeLocale={handleChangeLocale}
+              onNavigateHome={handleNavigateHome}
+              onOpenProjects={() => handleOpenProjects()}
+            />
+          </div>
+        </div>
       </MotionConfig>
     );
   }
 
   return (
-    <MotionConfig reducedMotion="user">
+    <MotionConfig reducedMotion="never">
       <div className="relative min-h-screen flex flex-col bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-100">
         <SiteBackgroundEngine
           pattern={effectiveLayout.bgPattern}
@@ -849,8 +860,7 @@ function AppContent() {
           intensity={effectiveLayout.bgIntensity}
           isDark={isDark}
         />
-        {effectiveLayout.bgPattern !== 'spotlight' &&
-          effectiveLayout.bgOverlay !== 'spotlight' && <CursorGlowField />}
+        <CursorGlowField />
         {layoutConfig.announcementText.trim() && route.view !== 'admin' && (
           <div className="relative z-20 bg-[#0052cc] text-white text-xs sm:text-sm font-semibold text-center px-4 py-2">
             {layoutConfig.announcementText}
@@ -981,6 +991,7 @@ function AppContent() {
                   copy={copy}
                   service={activeService}
                   allServices={localizedServices}
+                  serviceImageOverrides={pageSectionsConfig.serviceImageOverrides}
                   onBackHome={() => handleNavigateHome('services')}
                   onSelectService={handleSelectService}
                   onRequestServiceConsultation={(title) =>

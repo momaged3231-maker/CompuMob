@@ -3,7 +3,6 @@ import {
   useEffect,
   useRef,
   useState,
-  type MouseEvent as ReactMouseEvent,
   type ReactNode,
 } from 'react';
 import {
@@ -24,54 +23,89 @@ export const PRECISION_EASE: [number, number, number, number] = [0.22, 1, 0.36, 
 
 export const VIEWPORT_CONFIG = {
   once: true,
-  amount: 'some' as const,
-  margin: '0px 0px -40px 0px',
+  amount: 0.04 as const,
+  margin: '0px',
 };
 
-function prefersFinePointer(): boolean {
-  if (typeof window === 'undefined' || !window.matchMedia) return false;
-  return (
-    window.matchMedia('(hover: hover) and (pointer: fine)').matches &&
-    !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+let lastTouchTimestamp = 0;
+if (typeof window !== 'undefined') {
+  window.addEventListener(
+    'touchstart',
+    () => {
+      lastTouchTimestamp = Date.now();
+    },
+    { passive: true, capture: true },
   );
+}
+
+function isTouchEventLike(e: { pointerType?: string }): boolean {
+  if (e.pointerType === 'touch') {
+    lastTouchTimestamp = Date.now();
+    return true;
+  }
+  if (!e.pointerType && Date.now() - lastTouchTimestamp < 750) {
+    return true;
+  }
+  return false;
 }
 
 /**
  * Ambient cursor-following optical spotlight field.
- * Uses motion values + springs (zero React re-renders on mousemove) and
- * automatically disables on touch screens and reduced-motion preferences.
+ * Uses motion values + high-frequency 120Hz springs and direct DOM opacity updates
+ * (zero React re-renders on pointermove) across all pages & devices with a mouse/trackpad.
  */
 export function CursorGlowField() {
-  const [enabled, setEnabled] = useState(false);
-  const [visible, setVisible] = useState(false);
+  const orbRef = useRef<HTMLDivElement>(null);
   const rawX = useMotionValue(-600);
   const rawY = useMotionValue(-600);
-  const x = useSpring(rawX, { stiffness: 180, damping: 28, mass: 0.4 });
-  const y = useSpring(rawY, { stiffness: 180, damping: 28, mass: 0.4 });
+  const x = useSpring(rawX, { stiffness: 460, damping: 32, mass: 0.18 });
+  const y = useSpring(rawY, { stiffness: 460, damping: 32, mass: 0.18 });
 
   useEffect(() => {
-    if (!prefersFinePointer()) return;
-    setEnabled(true);
-
-    const onMove = (e: PointerEvent) => {
-      rawX.set(e.clientX);
-      rawY.set(e.clientY);
-      setVisible(true);
+    const showAt = (clientX: number, clientY: number) => {
+      rawX.set(clientX);
+      rawY.set(clientY);
+      if (orbRef.current) {
+        orbRef.current.style.opacity = '1';
+      }
     };
-    const onLeave = () => setVisible(false);
 
-    window.addEventListener('pointermove', onMove, { passive: true });
-    document.addEventListener('pointerleave', onLeave);
+    const hide = () => {
+      if (orbRef.current) {
+        orbRef.current.style.opacity = '0';
+      }
+    };
+
+    const onPointerMove = (e: PointerEvent) => {
+      if (isTouchEventLike(e)) {
+        hide();
+        return;
+      }
+      showAt(e.clientX, e.clientY);
+    };
+
+    const onMouseMove = (e: MouseEvent) => {
+      if (Date.now() - lastTouchTimestamp < 750) return;
+      showAt(e.clientX, e.clientY);
+    };
+
+    window.addEventListener('pointermove', onPointerMove, { passive: true });
+    window.addEventListener('mousemove', onMouseMove, { passive: true });
+    document.addEventListener('pointerleave', hide);
+    document.addEventListener('mouseleave', hide);
+    window.addEventListener('blur', hide);
     return () => {
-      window.removeEventListener('pointermove', onMove);
-      document.removeEventListener('pointerleave', onLeave);
+      window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('mousemove', onMouseMove);
+      document.removeEventListener('pointerleave', hide);
+      document.removeEventListener('mouseleave', hide);
+      window.removeEventListener('blur', hide);
     };
   }, [rawX, rawY]);
 
-  if (!enabled) return null;
-
   return (
     <motion.div
+      ref={orbRef}
       aria-hidden="true"
       data-testid="cursor-glow-field"
       style={{
@@ -79,10 +113,9 @@ export function CursorGlowField() {
         y,
         translateX: '-50%',
         translateY: '-50%',
+        opacity: 0,
       }}
-      animate={{ opacity: visible ? 1 : 0 }}
-      transition={{ duration: 0.25 }}
-      className="pointer-events-none fixed top-0 left-0 z-30 w-[520px] h-[520px] rounded-full cursor-ambient-orb will-change-transform"
+      className="pointer-events-none fixed top-0 left-0 z-30 w-[460px] h-[460px] rounded-full cursor-ambient-orb transition-opacity duration-200 will-change-transform"
     />
   );
 }
@@ -101,7 +134,7 @@ interface InteractiveTiltStageProps {
 export function InteractiveTiltStage({
   children,
   className = '',
-  maxTilt = 7,
+  maxTilt = 7.5,
   parallaxOffset = 26,
 }: InteractiveTiltStageProps) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -118,15 +151,16 @@ export function InteractiveTiltStage({
 
   const rawRotateX = useMotionValue(0);
   const rawRotateY = useMotionValue(0);
-  const rotateX = useSpring(rawRotateX, { stiffness: 220, damping: 24 });
-  const rotateY = useSpring(rawRotateY, { stiffness: 220, damping: 24 });
+  const rotateX = useSpring(rawRotateX, { stiffness: 360, damping: 26, mass: 0.25 });
+  const rotateY = useSpring(rawRotateY, { stiffness: 360, damping: 26, mass: 0.25 });
 
-  const handleMouseMove = useCallback(
-    (e: ReactMouseEvent<HTMLDivElement>) => {
-      if (!prefersFinePointer() || !containerRef.current) return;
+  const applyTilt = useCallback(
+    (clientX: number, clientY: number) => {
+      if (!containerRef.current) return;
       const rect = containerRef.current.getBoundingClientRect();
-      const px = (e.clientX - rect.left) / rect.width;
-      const py = (e.clientY - rect.top) / rect.height;
+      if (rect.width <= 0 || rect.height <= 0) return;
+      const px = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
+      const py = Math.min(1, Math.max(0, (clientY - rect.top) / rect.height));
       rawRotateX.set((0.5 - py) * maxTilt * 2);
       rawRotateY.set((px - 0.5) * maxTilt * 2);
       containerRef.current.style.setProperty('--gx', `${(px * 100).toFixed(1)}%`);
@@ -135,7 +169,23 @@ export function InteractiveTiltStage({
     [maxTilt, rawRotateX, rawRotateY],
   );
 
-  const handleMouseLeave = useCallback(() => {
+  const handlePointerMove = useCallback(
+    (e: React.PointerEvent<HTMLDivElement>) => {
+      if (isTouchEventLike(e)) return;
+      applyTilt(e.clientX, e.clientY);
+    },
+    [applyTilt],
+  );
+
+  const handleMouseMove = useCallback(
+    (e: React.MouseEvent<HTMLDivElement>) => {
+      if (Date.now() - lastTouchTimestamp < 750) return;
+      applyTilt(e.clientX, e.clientY);
+    },
+    [applyTilt],
+  );
+
+  const handlePointerLeave = useCallback(() => {
     rawRotateX.set(0);
     rawRotateY.set(0);
   }, [rawRotateX, rawRotateY]);
@@ -143,8 +193,10 @@ export function InteractiveTiltStage({
   return (
     <div
       ref={containerRef}
+      onPointerMove={handlePointerMove}
       onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
+      onPointerLeave={handlePointerLeave}
+      onPointerCancel={handlePointerLeave}
       data-testid="interactive-tilt-stage"
       style={{ perspective: 1100 }}
       className={`group/tilt relative ${className}`.trim()}
@@ -155,7 +207,6 @@ export function InteractiveTiltStage({
           scale: scrollScale,
           rotateX,
           rotateY,
-          transformStyle: 'preserve-3d',
         }}
         className="relative will-change-transform"
       >
@@ -171,9 +222,9 @@ export function InteractiveTiltStage({
 }
 
 /**
- * Cursor-reactive spotlight + micro-3D tilt card for Services, Portfolio & Reviews.
- * Updates spotlight coordinates via CSS custom properties directly on the DOM node
- * (zero React state re-renders during mouse movement).
+ * Cursor-reactive spotlight + micro-3D spring tilt card.
+ * Updates tilt via 120Hz Motion springs and spotlight coordinates via CSS custom properties
+ * (zero React state re-renders during pointer movement).
  */
 interface SpotlightCardProps {
   children: ReactNode;
@@ -181,6 +232,7 @@ interface SpotlightCardProps {
   as?: 'div' | 'article' | 'li';
   testId?: string;
   enableTilt?: boolean;
+  maxTilt?: number;
 }
 
 export function SpotlightCard({
@@ -189,34 +241,61 @@ export function SpotlightCard({
   as = 'article',
   testId,
   enableTilt = true,
+  maxTilt = 6.5,
 }: SpotlightCardProps) {
   const cardRef = useRef<HTMLElement>(null);
+  const rawRotateX = useMotionValue(0);
+  const rawRotateY = useMotionValue(0);
+  const rotateX = useSpring(rawRotateX, { stiffness: 420, damping: 28, mass: 0.22 });
+  const rotateY = useSpring(rawRotateY, { stiffness: 420, damping: 28, mass: 0.22 });
 
-  const handleMouseMove = useCallback(
-    (e: ReactMouseEvent<HTMLElement>) => {
+  const updateSpotlight = useCallback(
+    (clientX: number, clientY: number) => {
       const el = cardRef.current;
-      if (!el || !prefersFinePointer()) return;
+      if (!el) return;
       const rect = el.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const y = e.clientY - rect.top;
+      if (rect.width <= 0 || rect.height <= 0) return;
+      const x = clientX - rect.left;
+      const y = clientY - rect.top;
       el.style.setProperty('--mx', `${x.toFixed(1)}px`);
       el.style.setProperty('--my', `${y.toFixed(1)}px`);
+      el.setAttribute('data-spotlight-active', 'true');
       if (enableTilt) {
-        const rx = ((0.5 - y / rect.height) * 6).toFixed(2);
-        const ry = ((x / rect.width - 0.5) * 6).toFixed(2);
-        el.style.transform = `perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg) translateY(-4px)`;
+        const px = Math.min(1, Math.max(0, x / rect.width));
+        const py = Math.min(1, Math.max(0, y / rect.height));
+        rawRotateX.set((0.5 - py) * maxTilt * 2);
+        rawRotateY.set((px - 0.5) * maxTilt * 2);
       }
     },
-    [enableTilt],
+    [enableTilt, maxTilt, rawRotateX, rawRotateY],
   );
 
-  const handleMouseLeave = useCallback(() => {
+  const handlePointerMove = useCallback(
+    (e: React.PointerEvent<HTMLElement>) => {
+      if (isTouchEventLike(e)) return;
+      updateSpotlight(e.clientX, e.clientY);
+    },
+    [updateSpotlight],
+  );
+
+  const handleMouseMove = useCallback(
+    (e: React.MouseEvent<HTMLElement>) => {
+      if (Date.now() - lastTouchTimestamp < 750) return;
+      updateSpotlight(e.clientX, e.clientY);
+    },
+    [updateSpotlight],
+  );
+
+  const handlePointerLeave = useCallback(() => {
     const el = cardRef.current;
-    if (!el) return;
-    if (enableTilt) {
-      el.style.transform = '';
+    if (el) {
+      el.removeAttribute('data-spotlight-active');
     }
-  }, [enableTilt]);
+    if (enableTilt) {
+      rawRotateX.set(0);
+      rawRotateY.set(0);
+    }
+  }, [enableTilt, rawRotateX, rawRotateY]);
 
   const Component =
     as === 'li' ? motion.li : as === 'div' ? motion.div : motion.article;
@@ -226,9 +305,22 @@ export function SpotlightCard({
       ref={cardRef as never}
       data-testid={testId}
       variants={staggerItemVariants}
+      style={
+        enableTilt
+          ? {
+              rotateX,
+              rotateY,
+              transformPerspective: 900,
+            }
+          : undefined
+      }
+      onPointerMove={handlePointerMove}
       onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
-      className={`spotlight-card relative will-change-transform ${className}`.trim()}
+      onPointerLeave={handlePointerLeave}
+      onPointerCancel={handlePointerLeave}
+      className={`spotlight-card ${
+        enableTilt ? 'spotlight-card-tilt' : ''
+      } relative will-change-transform ${className}`.trim()}
     >
       {children}
       <span aria-hidden="true" className="spotlight-card-glow" />
@@ -254,22 +346,39 @@ export function MagneticWrap({
   const ref = useRef<HTMLDivElement>(null);
   const rawX = useMotionValue(0);
   const rawY = useMotionValue(0);
-  const x = useSpring(rawX, { stiffness: 320, damping: 22, mass: 0.35 });
-  const y = useSpring(rawY, { stiffness: 320, damping: 22, mass: 0.35 });
+  const x = useSpring(rawX, { stiffness: 420, damping: 24, mass: 0.22 });
+  const y = useSpring(rawY, { stiffness: 420, damping: 24, mass: 0.22 });
 
-  const handleMove = useCallback(
-    (e: ReactMouseEvent<HTMLDivElement>) => {
-      if (!prefersFinePointer() || !ref.current) return;
+  const applyPull = useCallback(
+    (clientX: number, clientY: number) => {
+      if (!ref.current) return;
       const rect = ref.current.getBoundingClientRect();
-      const dx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
-      const dy = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+      if (rect.width <= 0 || rect.height <= 0) return;
+      const dx = ((clientX - rect.left) / rect.width - 0.5) * 2;
+      const dy = ((clientY - rect.top) / rect.height - 0.5) * 2;
       rawX.set(dx * strength);
       rawY.set(dy * strength);
     },
     [rawX, rawY, strength],
   );
 
-  const handleLeave = useCallback(() => {
+  const handlePointerMove = useCallback(
+    (e: React.PointerEvent<HTMLDivElement>) => {
+      if (isTouchEventLike(e)) return;
+      applyPull(e.clientX, e.clientY);
+    },
+    [applyPull],
+  );
+
+  const handleMouseMove = useCallback(
+    (e: React.MouseEvent<HTMLDivElement>) => {
+      if (Date.now() - lastTouchTimestamp < 750) return;
+      applyPull(e.clientX, e.clientY);
+    },
+    [applyPull],
+  );
+
+  const handlePointerLeave = useCallback(() => {
     rawX.set(0);
     rawY.set(0);
   }, [rawX, rawY]);
@@ -279,8 +388,10 @@ export function MagneticWrap({
       ref={ref}
       style={{ x, y }}
       whileTap={{ scale: 0.97 }}
-      onMouseMove={handleMove}
-      onMouseLeave={handleLeave}
+      onPointerMove={handlePointerMove}
+      onMouseMove={handleMouseMove}
+      onPointerLeave={handlePointerLeave}
+      onPointerCancel={handlePointerLeave}
       className={`inline-flex ${className}`.trim()}
     >
       {children}
@@ -368,7 +479,7 @@ export function ScrollToTopRing({ isRtl, label }: ScrollToTopRingProps) {
       whileTap={{ scale: 0.94 }}
       transition={{ duration: 0.24, ease: PRECISION_EASE }}
       className={`fixed bottom-5 ${
-        isRtl ? 'left-5' : 'right-5'
+        isRtl ? 'right-5' : 'left-5'
       } z-40 w-12 h-12 rounded-full bg-white/95 dark:bg-slate-900/95 border border-slate-200 dark:border-slate-700 shadow-lg shadow-slate-900/10 dark:shadow-black/40 flex items-center justify-center text-[#0052cc] dark:text-blue-400 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600`}
     >
       <svg

@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import type { SectorId } from '../data/services';
 import { getLocalizedServicesForSector } from '../i18n/servicesContent';
 import type { Locale, UiCopy } from '../i18n/types';
-import { PRECISION_EASE, ScrollReveal } from './MotionPrimitives';
+import { PRECISION_EASE, ScrollReveal, SpotlightCard } from './MotionPrimitives';
 import { ServiceIcon } from './ServiceIcon';
 
 interface SectorsSectionProps {
@@ -104,29 +104,34 @@ export function SectorsSection({
 
             <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               {recommendedServices.map((service) => (
-                <button
+                <SpotlightCard
                   key={service.slug}
-                  type="button"
-                  onClick={() => onOpenService(service.slug)}
-                  className="group text-start rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-[#0052cc]/60 dark:hover:border-blue-500/60 hover:-translate-y-0.5 p-4 flex items-center justify-between gap-3 transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                  as="div"
+                  className="rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-[#0052cc]/60 dark:hover:border-blue-500/60"
                 >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <span className="w-9 h-9 rounded-md bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[#0052cc] dark:text-blue-400 flex items-center justify-center shrink-0">
-                      <ServiceIcon icon={service.icon} className="w-4 h-4" />
-                    </span>
-                    <span className="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">
-                      {service.title}
-                    </span>
-                  </div>
-                  <ForwardArrow
-                    className={`w-4 h-4 text-slate-400 group-hover:text-[#0052cc] dark:group-hover:text-blue-400 shrink-0 transition-transform duration-150 ${
-                      isRtl
-                        ? 'group-hover:-translate-x-0.5'
-                        : 'group-hover:translate-x-0.5'
-                    }`}
-                    aria-hidden="true"
-                  />
-                </button>
+                  <button
+                    type="button"
+                    onClick={() => onOpenService(service.slug)}
+                    className="group w-full h-full text-start p-4 flex items-center justify-between gap-3 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 rounded-lg"
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <span className="w-9 h-9 rounded-md bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[#0052cc] dark:text-blue-400 flex items-center justify-center shrink-0">
+                        <ServiceIcon icon={service.icon} className="w-4 h-4" />
+                      </span>
+                      <span className="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">
+                        {service.title}
+                      </span>
+                    </div>
+                    <ForwardArrow
+                      className={`w-4 h-4 text-slate-400 group-hover:text-[#0052cc] dark:group-hover:text-blue-400 shrink-0 transition-transform duration-150 ${
+                        isRtl
+                          ? 'group-hover:-translate-x-0.5'
+                          : 'group-hover:translate-x-0.5'
+                      }`}
+                      aria-hidden="true"
+                    />
+                  </button>
+                </SpotlightCard>
               ))}
             </div>
           </motion.div>

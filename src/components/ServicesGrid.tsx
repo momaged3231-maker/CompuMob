@@ -9,7 +9,8 @@ import {
   SpotlightCard,
   StaggerContainer,
 } from './MotionPrimitives';
-import { getServiceImageSrc, ServiceMediaFrame } from './ServiceMediaFrame';
+import { getServiceImageSrc } from './ServiceMediaFrame';
+import { ServiceIcon } from './ServiceIcon';
 
 import type { BuiltInSectionOverride } from '../utils/pageSections';
 
@@ -119,37 +120,33 @@ export function ServicesGrid({
                   isDimmed ? 'opacity-45' : 'opacity-100'
                 }`}
               >
-                <div>
-                  <button
-                    type="button"
-                    onClick={() => onSelectService(service.slug)}
-                    onMouseEnter={() =>
-                      prefetchImage(customImg || getServiceImageSrc(service.slug))
-                    }
-                    onFocus={() =>
-                      prefetchImage(customImg || getServiceImageSrc(service.slug))
-                    }
-                    aria-label={service.title}
-                    className="block w-full text-start cursor-pointer focus-visible:outline-none"
-                  >
-                    <ServiceMediaFrame
-                      slug={service.slug}
-                      alt={service.title}
-                      variant="card"
-                      minimal
-                      overrideSrc={customImg}
-                    />
-                  </button>
+                <button
+                  type="button"
+                  onClick={() => onSelectService(service.slug)}
+                  onMouseEnter={() =>
+                    prefetchImage(customImg || getServiceImageSrc(service.slug))
+                  }
+                  onFocus={() =>
+                    prefetchImage(customImg || getServiceImageSrc(service.slug))
+                  }
+                  aria-label={service.title}
+                  className="block w-full flex-1 p-5 sm:p-6 text-start cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-600"
+                >
+                  <div className="space-y-3.5">
+                    <span className="inline-flex w-11 h-11 rounded-xl bg-blue-50/90 dark:bg-blue-950/60 border border-blue-100 dark:border-blue-900/70 text-[#0052cc] dark:text-blue-400 items-center justify-center group-hover:bg-[#0052cc] group-hover:text-white group-hover:border-[#0052cc] transition-colors duration-200">
+                      <ServiceIcon icon={service.icon} className="w-5 h-5" />
+                    </span>
 
-                  <div className="p-5 space-y-2">
-                    <h3 className="text-base sm:text-lg font-bold text-slate-950 dark:text-white leading-snug">
-                      {service.shortTitle}
-                    </h3>
-                    <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed line-clamp-2">
-                      {service.cardSummary}
-                    </p>
+                    <div className="space-y-1.5">
+                      <h3 className="text-base sm:text-lg font-bold text-slate-950 dark:text-white leading-snug group-hover:text-[#0052cc] dark:group-hover:text-blue-400 transition-colors">
+                        {service.shortTitle}
+                      </h3>
+                      <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed line-clamp-3">
+                        {service.cardSummary}
+                      </p>
+                    </div>
                   </div>
-                </div>
+                </button>
 
                 <div className="px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 flex flex-wrap items-center justify-between gap-2.5">
                   <button
@@ -178,7 +175,7 @@ export function ServicesGrid({
                     rel="noopener noreferrer"
                     data-testid={`service-check-price-${service.slug}`}
                     aria-label={`${copy.servicesSection.checkPriceBtn}: ${service.title}`}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200/80 dark:border-emerald-800/70 hover:bg-emerald-600 hover:text-white hover:border-emerald-600 dark:hover:bg-emerald-600 dark:hover:text-white transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
+                    className="cta-sheen inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200/80 dark:border-emerald-800/70 hover:bg-emerald-600 hover:text-white hover:border-emerald-600 dark:hover:bg-emerald-600 dark:hover:text-white active:scale-[0.97] transition-all whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
                   >
                     <MessageCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                     <span>{copy.servicesSection.checkPriceBtn}</span>

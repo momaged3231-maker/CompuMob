@@ -38,6 +38,7 @@ import {
   SOCIAL_PLATFORM_META,
   SocialPlatformIcon,
 } from './SocialPlatformIcon';
+import { SpotlightCard } from './MotionPrimitives';
 
 interface SocialQrHubPageProps {
   config: SocialHubConfig;
@@ -482,7 +483,7 @@ export function SocialQrHubPage({
     <div
       dir={isRtl ? 'rtl' : 'ltr'}
       data-testid="social-qr-hub-page"
-      className="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100"
+      className="min-h-screen flex flex-col tech-bg-band text-slate-900 dark:text-slate-100"
     >
       {/* Compact Standalone Top Bar (<= 56px for mobile 15% cap) */}
       <header className="sticky top-0 z-30 h-14 border-b border-slate-200/90 dark:border-slate-800/90 bg-white/95 dark:bg-slate-950/95 backdrop-blur-md">
@@ -564,7 +565,11 @@ export function SocialQrHubPage({
       {/* Main Responsive Canvas: Clean Single Column Contact Hub */}
       <main className="flex-1 w-full max-w-3xl mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-6">
         {/* 1. Brand Identity Card */}
-        <section className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 p-5 sm:p-7 space-y-4 sm:space-y-5">
+        <SpotlightCard
+          as="div"
+          maxTilt={5}
+          className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 hover:border-[#0052cc]/45 dark:hover:border-blue-500/45 p-5 sm:p-7 space-y-4 sm:space-y-5"
+        >
           <div className="flex items-center gap-3.5 sm:gap-5">
             <div className="w-20 sm:w-28 h-16 sm:h-20 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800 flex items-center justify-center p-2 sm:p-2.5 shrink-0">
               <img
@@ -610,7 +615,7 @@ export function SocialQrHubPage({
                 type="button"
                 onClick={handleDownloadVCard}
                 data-testid="qr-hub-save-vcard"
-                className="flex-1 min-h-[48px] inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-sm font-bold text-white bg-[#0052cc] hover:bg-[#003d99] active:scale-[0.98] transition-all cursor-pointer whitespace-nowrap"
+                className="cta-sheen flex-1 min-h-[48px] inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-sm font-bold text-white bg-[#0052cc] hover:bg-[#003d99] active:scale-[0.98] transition-all cursor-pointer whitespace-nowrap"
               >
                 {copiedKey === 'vcard' ? (
                   <>
@@ -648,12 +653,13 @@ export function SocialQrHubPage({
               )}
             </button>
           </div>
-        </section>
+        </SpotlightCard>
 
         {/* 2. Direct Phone Numbers & WhatsApp Hub */}
-        <section
-          aria-labelledby="qr-phones-heading"
-          className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 overflow-hidden"
+        <SpotlightCard
+          as="div"
+          maxTilt={4.5}
+          className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 hover:border-[#0052cc]/45 dark:hover:border-blue-500/45 overflow-hidden"
         >
           <div className="px-5 sm:px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
             <h2
@@ -741,12 +747,13 @@ export function SocialQrHubPage({
               );
             })}
           </div>
-        </section>
+        </SpotlightCard>
 
         {/* 3. Social Media & Channels Directory */}
-        <section
-          aria-labelledby="qr-socials-heading"
-          className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 overflow-hidden"
+        <SpotlightCard
+          as="div"
+          maxTilt={4.5}
+          className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 hover:border-[#0052cc]/45 dark:hover:border-blue-500/45 overflow-hidden"
         >
           <div className="px-5 sm:px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
             <h2
@@ -840,10 +847,14 @@ export function SocialQrHubPage({
               )}
             </div>
           )}
-        </section>
+        </SpotlightCard>
 
         {/* 4. Branch Location & Working Hours */}
-        <section className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 p-5 sm:p-6 space-y-4">
+        <SpotlightCard
+          as="div"
+          maxTilt={5}
+          className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 hover:border-[#0052cc]/45 dark:hover:border-blue-500/45 p-5 sm:p-6 space-y-4"
+        >
           <div className="flex items-start gap-3">
             <MapPin
               className="w-5 h-5 text-[#0052cc] dark:text-blue-400 mt-0.5 shrink-0"
@@ -883,7 +894,7 @@ export function SocialQrHubPage({
             <MapPin className="w-4 h-4 shrink-0" aria-hidden="true" />
             <span>{ui.openMapsBtn}</span>
           </a>
-        </section>
+        </SpotlightCard>
 
         {/* 5. Quick Site Actions */}
         {config.showQuickSiteActions && (
@@ -891,39 +902,54 @@ export function SocialQrHubPage({
             aria-label={ui.quickLinksAria}
             className="grid grid-cols-1 sm:grid-cols-3 gap-3"
           >
-            <button
-              type="button"
-              onClick={() => onNavigateHome('top')}
-              className="min-h-[52px] px-4 py-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 hover:border-[#0052cc] dark:hover:border-blue-500 flex items-center justify-center gap-2 text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100 transition-colors cursor-pointer whitespace-nowrap"
+            <SpotlightCard
+              as="div"
+              className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 hover:border-[#0052cc] dark:hover:border-blue-500"
             >
-              <Globe
-                className="w-4 h-4 text-[#0052cc] dark:text-blue-400 shrink-0"
-                aria-hidden="true"
-              />
-              <span>{ui.fullWebsiteBtn}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => onNavigateHome('estimator')}
-              className="min-h-[52px] px-4 py-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 hover:border-[#0052cc] dark:hover:border-blue-500 flex items-center justify-center gap-2 text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100 transition-colors cursor-pointer whitespace-nowrap"
+              <button
+                type="button"
+                onClick={() => onNavigateHome('top')}
+                className="w-full min-h-[52px] px-4 py-3 flex items-center justify-center gap-2 text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100 cursor-pointer whitespace-nowrap rounded-xl"
+              >
+                <Globe
+                  className="w-4 h-4 text-[#0052cc] dark:text-blue-400 shrink-0"
+                  aria-hidden="true"
+                />
+                <span>{ui.fullWebsiteBtn}</span>
+              </button>
+            </SpotlightCard>
+            <SpotlightCard
+              as="div"
+              className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 hover:border-[#0052cc] dark:hover:border-blue-500"
             >
-              <Calculator
-                className="w-4 h-4 text-[#0052cc] dark:text-blue-400 shrink-0"
-                aria-hidden="true"
-              />
-              <span>{ui.costEstimatorBtn}</span>
-            </button>
-            <button
-              type="button"
-              onClick={onOpenProjects}
-              className="min-h-[52px] px-4 py-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 hover:border-[#0052cc] dark:hover:border-blue-500 flex items-center justify-center gap-2 text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100 transition-colors cursor-pointer whitespace-nowrap"
+              <button
+                type="button"
+                onClick={() => onNavigateHome('estimator')}
+                className="w-full min-h-[52px] px-4 py-3 flex items-center justify-center gap-2 text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100 cursor-pointer whitespace-nowrap rounded-xl"
+              >
+                <Calculator
+                  className="w-4 h-4 text-[#0052cc] dark:text-blue-400 shrink-0"
+                  aria-hidden="true"
+                />
+                <span>{ui.costEstimatorBtn}</span>
+              </button>
+            </SpotlightCard>
+            <SpotlightCard
+              as="div"
+              className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 hover:border-[#0052cc] dark:hover:border-blue-500"
             >
-              <FolderKanban
-                className="w-4 h-4 text-[#0052cc] dark:text-blue-400 shrink-0"
-                aria-hidden="true"
-              />
-              <span>{ui.ourPortfolioBtn}</span>
-            </button>
+              <button
+                type="button"
+                onClick={onOpenProjects}
+                className="w-full min-h-[52px] px-4 py-3 flex items-center justify-center gap-2 text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100 cursor-pointer whitespace-nowrap rounded-xl"
+              >
+                <FolderKanban
+                  className="w-4 h-4 text-[#0052cc] dark:text-blue-400 shrink-0"
+                  aria-hidden="true"
+                />
+                <span>{ui.ourPortfolioBtn}</span>
+              </button>
+            </SpotlightCard>
           </section>
         )}
       </main>
