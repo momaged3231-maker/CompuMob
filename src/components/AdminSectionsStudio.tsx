@@ -20,12 +20,17 @@ import {
 import { uploadAdminImage } from '../utils/cmsService';
 import { ALL_HOME_SECTIONS, type HomeSectionId } from '../utils/cmsValidation';
 import {
+  clampHeroSliderInterval,
   createFreestyleSectionFromTemplate,
   DEFAULT_BUILTIN_OVERRIDE,
+  DEFAULT_HERO_SLIDER_INTERVAL_SEC,
+  isSafeSectionMediaUrl,
   MAX_CUSTOM_SECTIONS,
+  MAX_HERO_SLIDES,
   reorderSectionList,
   resolveEffectiveHiddenSections,
   resolveEffectiveSectionOrder,
+  resolveHeroSlidesConfig,
   type BuiltInSectionOverride,
   type FreestyleSection,
   type FreestyleTemplateId,
@@ -145,12 +150,11 @@ export function AdminSectionsStudio({
     fallbackHiddenSections,
   );
 
-  const [selectedSectionId, setSelectedSectionId] = useState<string>(
-    () => draft.customSections[0]?.id ?? 'hero',
-  );
+  const [selectedSectionId, setSelectedSectionId] = useState<string>('hero');
   const [draggedIdx, setDraggedIdx] = useState<number | null>(null);
   const [uploadingKey, setUploadingKey] = useState<string | null>(null);
   const [uploadErr, setUploadErr] = useState<string | null>(null);
+  const [newHeroSlideUrl, setNewHeroSlideUrl] = useState<string>('');
 
   const selectedCustomSection = draft.customSections.find(
     (s) => s.id === selectedSectionId,
@@ -325,6 +329,115 @@ export function AdminSectionsStudio({
     } finally {
       setUploadingKey(null);
     }
+  };
+
+  const heroOverride = draft.builtInOverrides.hero ?? DEFAULT_BUILTIN_OVERRIDE;
+  const heroResolved = resolveHeroSlidesConfig(heroOverride);
+  const heroSlidesList = heroResolved.slides;
+  const heroIntervalSec = clampHeroSliderInterval(
+    heroOverride.heroSliderIntervalSec,
+  );
+  const hasCustomHeroSlides = Boolean(
+    heroOverride.heroSlides && heroOverride.heroSlides.length > 0,
+  );
+
+  const commitHeroSlides = (nextSlides: string[]) => {
+    const clean = nextSlides
+      .map((u) => u.trim())
+      .filter((u) => Boolean(u) && isSafeSectionMediaUrl(u))
+      .slice(0, MAX_HERO_SLIDES);
+    onChange({
+      ...draft,
+      builtInOverrides: {
+        ...draft.builtInOverrides,
+        hero: {
+          ...DEFAULT_BUILTIN_OVERRIDE,
+          ...heroOverride,
+          heroSlides: clean,
+          imageUrl: clean[0] ?? '',
+        },
+      },
+    });
+  };
+
+  const handleUploadHeroSlides = async (
+    e: ChangeEvent<HTMLInputElement>,
+    replaceIndex?: number,
+  ) => {
+    const files = Array.from(e.target.files ?? []);
+    e.target.value = '';
+    if (files.length === 0) return;
+    setUploadingKey(
+      replaceIndex !== undefined ? `hero-slide-${replaceIndex}` : 'hero-slides-add',
+    );
+    setUploadErr(null);
+    try {
+      const uploadedUrls: string[] = [];
+      for (const file of files) {
+        const url = await uploadAdminImage(file);
+        if (url) uploadedUrls.push(url);
+      }
+      if (uploadedUrls.length === 0) return;
+
+      const base = [...heroSlidesList];
+      if (replaceIndex !== undefined && replaceIndex >= 0 && replaceIndex < base.length) {
+        base[replaceIndex] = uploadedUrls[0];
+        commitHeroSlides(base);
+      } else {
+        commitHeroSlides([...base, ...uploadedUrls]);
+      }
+    } catch (err) {
+      setUploadErr(
+        err instanceof Error
+          ? err.message
+          : 'تعذر رفع الصورة، يمكنك لصق رابط الصورة مباشرة.',
+      );
+    } finally {
+      setUploadingKey(null);
+    }
+  };
+
+  const handleAddHeroSlideByUrl = () => {
+    const trimmed = newHeroSlideUrl.trim();
+    if (!trimmed) return;
+    if (!isSafeSectionMediaUrl(trimmed)) {
+      setUploadErr('الرابط غير صالح. استخدم رابطاً يبدأ بـ https:// أو /');
+      return;
+    }
+    setUploadErr(null);
+    commitHeroSlides([...heroSlidesList, trimmed]);
+    setNewHeroSlideUrl('');
+  };
+
+  const handleMoveHeroSlide = (idx: number, dir: 'up' | 'down') => {
+    const target = dir === 'up' ? idx - 1 : idx + 1;
+    if (target < 0 || target >= heroSlidesList.length) return;
+    const next = [...heroSlidesList];
+    const [moved] = next.splice(idx, 1);
+    next.splice(target, 0, moved);
+    commitHeroSlides(next);
+  };
+
+  const handleRemoveHeroSlide = (idx: number) => {
+    if (heroSlidesList.length <= 1) return;
+    commitHeroSlides(heroSlidesList.filter((_, i) => i !== idx));
+  };
+
+  const handleRestoreDefaultHeroSlides = () => {
+    onChange({
+      ...draft,
+      builtInOverrides: {
+        ...draft.builtInOverrides,
+        hero: {
+          ...DEFAULT_BUILTIN_OVERRIDE,
+          ...heroOverride,
+          imageUrl: '',
+          heroSlides: [],
+          heroSliderIntervalSec: DEFAULT_HERO_SLIDER_INTERVAL_SEC,
+        },
+      },
+    });
+    setUploadErr(null);
   };
 
   return (
@@ -755,13 +868,33 @@ export function AdminSectionsStudio({
                 </div>
               </div>
 
-              {/* Hero Specific CTA & Main Photo Upload */}
+              {/* Hero Specific CTA & Rotating Multi-Photo Slideshow Manager */}
               {selectedBuiltInId === 'hero' && (
-                <div className="rounded-xl border border-blue-200/80 dark:border-blue-900/60 bg-blue-50/40 dark:bg-blue-950/20 p-4 space-y-4">
-                  <h4 className="text-sm font-extrabold text-slate-900 dark:text-white">
-                    صورة وأزرار القسم الرئيسي (Hero)
-                  </h4>
+                <div className="rounded-xl border border-blue-200/80 dark:border-blue-900/60 bg-blue-50/40 dark:bg-blue-950/20 p-4 space-y-5">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                      <h4 className="text-sm font-extrabold text-slate-900 dark:text-white">
+                        سلايدر صور القسم الرئيسي (Hero) والأزرار
+                      </h4>
+                      <p className="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5">
+                        أضف أو غيّر أو رتّب صور الهيرو المتحركة تلقائياً، وحدد مدة التبديل بالثواني ثم اضغط «حفظ وتطبيق الأقسام».
+                      </p>
+                    </div>
+                    {(hasCustomHeroSlides ||
+                      currentOverride.imageUrl ||
+                      heroIntervalSec !== DEFAULT_HERO_SLIDER_INTERVAL_SEC) && (
+                      <button
+                        type="button"
+                        onClick={handleRestoreDefaultHeroSlides}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-red-300 hover:text-red-600 dark:hover:text-red-400 transition-colors cursor-pointer shrink-0"
+                      >
+                        <RotateCcw className="w-3.5 h-3.5" />
+                        <span>استعادة الصور الافتراضية</span>
+                      </button>
+                    )}
+                  </div>
 
+                  {/* Hero CTA Buttons */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <input
                       type="text"
@@ -807,53 +940,170 @@ export function AdminSectionsStudio({
                     />
                   </div>
 
-                  <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 pt-2">
-                    <img
-                      src={
-                        currentOverride.imageUrl ||
-                        '/src/assets/images/hero_tiandy_dahab_1797013528406.webp'
-                      }
-                      alt="Hero Preview"
-                      className="w-32 h-24 rounded-xl object-cover border border-slate-200 dark:border-slate-700 shrink-0"
-                    />
-                    <div className="flex-1 space-y-2 w-full">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <label className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold text-white bg-[#0052cc] hover:bg-[#003d99] cursor-pointer">
-                          {uploadingKey === 'imageUrl' ? (
-                            <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                          ) : (
-                            <Upload className="w-3.5 h-3.5" />
-                          )}
-                          <span>رفع صورة جديدة للـ Hero</span>
-                          <input
-                            type="file"
-                            accept="image/*"
-                            className="hidden"
-                            onChange={(e) =>
-                              void handleUploadBuiltInImage(e, 'imageUrl')
-                            }
-                          />
-                        </label>
-                        {currentOverride.imageUrl && (
-                          <button
-                            type="button"
-                            onClick={() => updateBuiltInField('imageUrl', '')}
-                            className="px-3 py-2 rounded-lg text-xs font-bold text-red-600 dark:text-red-400 border border-red-200 dark:border-red-900/60 cursor-pointer"
-                          >
-                            استعادة الصورة الأصلية
-                          </button>
+                  {/* Auto-Rotation Timer Control */}
+                  <div className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                      <p className="text-xs font-extrabold text-slate-900 dark:text-white">
+                        سرعة التبديل التلقائي بين صور الـ Hero
+                      </p>
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                        الوضع الافتراضي: تتغير الصور تلقائياً كل {DEFAULT_HERO_SLIDER_INTERVAL_SEC} ثواني (من 3 إلى 60 ثانية)
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-3 shrink-0">
+                      <input
+                        type="range"
+                        min={3}
+                        max={60}
+                        value={heroIntervalSec}
+                        onChange={(e) =>
+                          updateBuiltInField(
+                            'heroSliderIntervalSec',
+                            clampHeroSliderInterval(e.target.value),
+                          )
+                        }
+                        aria-label="سرعة التبديل التلقائي بالثواني"
+                        className="w-32 accent-[#0052cc] cursor-pointer"
+                      />
+                      <span
+                        dir="ltr"
+                        className="inline-flex items-center justify-center min-w-[64px] px-2.5 py-1 rounded-lg bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800 text-xs font-extrabold text-[#0052cc] dark:text-blue-300 tabular-nums"
+                      >
+                        {heroIntervalSec}s
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Active Hero Slides List */}
+                  <div className="space-y-2.5" data-testid="admin-hero-slides-manager">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-xs font-extrabold text-slate-800 dark:text-slate-200">
+                        صور الهيرو الحالية ({heroSlidesList.length} / {MAX_HERO_SLIDES})
+                      </span>
+                      <label className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold text-white bg-[#0052cc] hover:bg-[#003d99] cursor-pointer shadow-sm">
+                        {uploadingKey === 'hero-slides-add' ? (
+                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        ) : (
+                          <Plus className="w-3.5 h-3.5" />
                         )}
-                      </div>
+                        <span>إضافة صورة أو أكثر</span>
+                        <input
+                          type="file"
+                          accept="image/*"
+                          multiple
+                          className="hidden"
+                          onChange={(e) => void handleUploadHeroSlides(e)}
+                        />
+                      </label>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      {heroSlidesList.map((slideSrc, idx) => (
+                        <div
+                          key={`${idx}:${slideSrc.slice(0, 48)}`}
+                          data-testid={`admin-hero-slide-${idx}`}
+                          className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-2.5 flex items-center gap-3"
+                        >
+                          <div className="relative w-24 h-16 rounded-lg overflow-hidden bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 shrink-0">
+                            <img
+                              src={slideSrc}
+                              alt={`Hero slide ${idx + 1}`}
+                              referrerPolicy="no-referrer"
+                              className="w-full h-full object-cover"
+                            />
+                            <span className="absolute top-1 start-1 px-1.5 py-0.5 rounded bg-slate-950/80 text-white text-[10px] font-extrabold tabular-nums">
+                              #{idx + 1}
+                            </span>
+                          </div>
+
+                          <div className="flex-1 min-w-0 space-y-2">
+                            <p
+                              dir="ltr"
+                              className="text-[11px] text-slate-500 dark:text-slate-400 truncate"
+                            >
+                              {slideSrc}
+                            </p>
+
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <button
+                                type="button"
+                                disabled={idx === 0}
+                                onClick={() => handleMoveHeroSlide(idx, 'up')}
+                                title="تقديم للأول"
+                                aria-label="تقديم للأول"
+                                className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-35 cursor-pointer"
+                              >
+                                <ArrowUp className="w-3.5 h-3.5" />
+                              </button>
+                              <button
+                                type="button"
+                                disabled={idx === heroSlidesList.length - 1}
+                                onClick={() => handleMoveHeroSlide(idx, 'down')}
+                                title="تأخير للأسفل"
+                                aria-label="تأخير للأسفل"
+                                className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-35 cursor-pointer"
+                              >
+                                <ArrowDown className="w-3.5 h-3.5" />
+                              </button>
+
+                              <label className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 hover:bg-blue-50 dark:hover:bg-blue-950/50 hover:text-[#0052cc] dark:hover:text-blue-300 cursor-pointer transition-colors">
+                                {uploadingKey === `hero-slide-${idx}` ? (
+                                  <Loader2 className="w-3 h-3 animate-spin" />
+                                ) : (
+                                  <Upload className="w-3 h-3" />
+                                )}
+                                <span>تغيير</span>
+                                <input
+                                  type="file"
+                                  accept="image/*"
+                                  className="hidden"
+                                  onChange={(e) =>
+                                    void handleUploadHeroSlides(e, idx)
+                                  }
+                                />
+                              </label>
+
+                              <button
+                                type="button"
+                                disabled={heroSlidesList.length <= 1}
+                                onClick={() => handleRemoveHeroSlide(idx)}
+                                title="حذف الصورة"
+                                aria-label="حذف الصورة"
+                                className="p-1.5 rounded-lg border border-red-200/80 dark:border-red-900/60 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 disabled:opacity-35 cursor-pointer"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+
+                    {/* Add slide via direct URL */}
+                    <div className="flex flex-col sm:flex-row gap-2 pt-1">
                       <input
                         type="url"
                         dir="ltr"
-                        value={currentOverride.imageUrl}
-                        onChange={(e) =>
-                          updateBuiltInField('imageUrl', e.target.value)
-                        }
-                        placeholder="أو الصق رابط صورة https://..."
-                        className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs text-slate-900 dark:text-white"
+                        value={newHeroSlideUrl}
+                        onChange={(e) => setNewHeroSlideUrl(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            e.preventDefault();
+                            handleAddHeroSlideByUrl();
+                          }
+                        }}
+                        placeholder="أو الصق رابط صورة لإضافتها للسلايدر https://... أو /assets/..."
+                        className="flex-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs text-slate-900 dark:text-white"
                       />
+                      <button
+                        type="button"
+                        onClick={handleAddHeroSlideByUrl}
+                        disabled={!newHeroSlideUrl.trim()}
+                        className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg text-xs font-bold text-[#0052cc] dark:text-blue-300 bg-white dark:bg-slate-900 border border-blue-200 dark:border-blue-800 hover:bg-blue-50 dark:hover:bg-blue-950/50 disabled:opacity-45 cursor-pointer shrink-0"
+                      >
+                        <ImagePlus className="w-3.5 h-3.5" />
+                        <span>إضافة رابط صورة</span>
+                      </button>
                     </div>
                   </div>
                 </div>

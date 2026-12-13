@@ -115,7 +115,7 @@ export function CursorGlowField() {
         translateY: '-50%',
         opacity: 0,
       }}
-      className="pointer-events-none fixed top-0 left-0 z-30 w-[460px] h-[460px] rounded-full cursor-ambient-orb transition-opacity duration-200 will-change-transform"
+      className="pointer-events-none fixed top-0 left-0 z-30 w-[360px] h-[360px] rounded-full cursor-ambient-orb transition-opacity duration-200 will-change-transform"
     />
   );
 }

@@ -84,6 +84,8 @@ export interface BuiltInSectionOverride {
   secondaryCtaAr: string;
   secondaryCtaEn: string;
   imageUrl: string;
+  heroSlides?: string[];
+  heroSliderIntervalSec?: number;
   bannerImageUrl: string;
   extraNoteAr: string;
   extraNoteEn: string;
@@ -108,6 +110,14 @@ export const FREESTYLE_GRADIENT_CSS: Record<FreestyleGradientId, string> = {
   sandstone: 'linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%)',
 };
 
+export const DEFAULT_HERO_SLIDES: string[] = [
+  '/assets/aistudio/WhatsApp_Image_2026-12-13_at_9.51.42_PM_76429cd8.jpeg',
+  '/assets/aistudio/WhatsApp_Image_2026-12-13_at_9.48.41_PM_f0f52b00.jpeg',
+];
+
+export const DEFAULT_HERO_SLIDER_INTERVAL_SEC = 10;
+export const MAX_HERO_SLIDES = 12;
+
 export const DEFAULT_BUILTIN_OVERRIDE: BuiltInSectionOverride = {
   eyebrowAr: '',
   eyebrowEn: '',
@@ -120,6 +130,8 @@ export const DEFAULT_BUILTIN_OVERRIDE: BuiltInSectionOverride = {
   secondaryCtaAr: '',
   secondaryCtaEn: '',
   imageUrl: '',
+  heroSlides: [],
+  heroSliderIntervalSec: DEFAULT_HERO_SLIDER_INTERVAL_SEC,
   bannerImageUrl: '',
   extraNoteAr: '',
   extraNoteEn: '',
@@ -162,6 +174,56 @@ export function isSafeFreestyleHref(href: unknown): boolean {
   );
 }
 
+export function clampHeroSliderInterval(seconds: unknown): number {
+  const num = Number(seconds);
+  if (!Number.isFinite(num)) return DEFAULT_HERO_SLIDER_INTERVAL_SEC;
+  return Math.max(3, Math.min(60, Math.round(num)));
+}
+
+export function sanitizeHeroSlides(slides: unknown): string[] {
+  if (!Array.isArray(slides)) return [];
+  const out: string[] = [];
+  for (const item of slides) {
+    if (typeof item !== 'string') continue;
+    const trimmed = item.trim();
+    if (!trimmed || !isSafeSectionMediaUrl(trimmed)) continue;
+    out.push(trimmed);
+    if (out.length >= MAX_HERO_SLIDES) break;
+  }
+  return out;
+}
+
+export function resolveHeroSlidesConfig(
+  heroOverride?: BuiltInSectionOverride,
+): { slides: string[]; intervalSec: number } {
+  const customSlides = sanitizeHeroSlides(heroOverride?.heroSlides);
+  const singleLegacy =
+    heroOverride?.imageUrl && isSafeSectionMediaUrl(heroOverride.imageUrl)
+      ? heroOverride.imageUrl.trim()
+      : '';
+
+  const slides =
+    customSlides.length > 0
+      ? customSlides
+      : singleLegacy
+        ? [singleLegacy]
+        : [...DEFAULT_HERO_SLIDES];
+
+  return {
+    slides,
+    intervalSec: clampHeroSliderInterval(heroOverride?.heroSliderIntervalSec),
+  };
+}
+
+export function getNextHeroSlideIndex(
+  currentIndex: number,
+  totalSlides: number,
+  step: 1 | -1 = 1,
+): number {
+  if (totalSlides <= 1) return 0;
+  return (currentIndex + step + totalSlides) % totalSlides;
+}
+
 export function sanitizeBuiltInOverride(
   input: unknown,
 ): BuiltInSectionOverride {
@@ -183,6 +245,8 @@ export function sanitizeBuiltInOverride(
     imageUrl: isSafeSectionMediaUrl(raw.imageUrl)
       ? String(raw.imageUrl).trim()
       : '',
+    heroSlides: sanitizeHeroSlides(raw.heroSlides),
+    heroSliderIntervalSec: clampHeroSliderInterval(raw.heroSliderIntervalSec),
     bannerImageUrl: isSafeSectionMediaUrl(raw.bannerImageUrl)
       ? String(raw.bannerImageUrl).trim()
       : '',

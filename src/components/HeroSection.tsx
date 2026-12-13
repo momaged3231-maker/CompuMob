@@ -1,16 +1,25 @@
-import { useRef } from 'react';
-import { ArrowLeft, ArrowRight, Phone } from 'lucide-react';
-import { motion, useScroll, useTransform } from 'motion/react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  ChevronLeft,
+  ChevronRight,
+  Phone,
+} from 'lucide-react';
+import { AnimatePresence, motion, useScroll, useTransform } from 'motion/react';
 import { CONTACT_PHONES, type ServiceItem } from '../data/services';
 import type { Locale, UiCopy } from '../i18n/types';
+import { prefetchImage } from '../utils/imageOptimization';
+import {
+  getNextHeroSlideIndex,
+  resolveHeroSlidesConfig,
+  type BuiltInSectionOverride,
+} from '../utils/pageSections';
 import {
   InteractiveTiltStage,
   MagneticWrap,
   PRECISION_EASE,
 } from './MotionPrimitives';
-import { OptimizedImage } from './OptimizedImage';
-
-import type { BuiltInSectionOverride } from '../utils/pageSections';
 
 interface HeroSectionProps {
   isDark: boolean;
@@ -67,9 +76,40 @@ export function HeroSection({
       sectionOverride?.secondaryCtaAr,
       sectionOverride?.secondaryCtaEn,
     ) || copy.hero.secondaryCta;
-  const heroImageSrc =
-    sectionOverride?.imageUrl?.trim() ||
-    '/src/assets/images/hero_tiandy_dahab_1797013528406.webp';
+
+  const { slides, intervalSec } = useMemo(
+    () => resolveHeroSlidesConfig(sectionOverride),
+    [sectionOverride],
+  );
+  const slidesSignature = slides.join('|');
+
+  const [slideIndex, setSlideIndex] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
+
+  // Keep slide index valid when slides change
+  useEffect(() => {
+    setSlideIndex((prev) => (prev >= slides.length ? 0 : prev));
+  }, [slidesSignature, slides.length]);
+
+  // Warm secondary slides in cache so 10-second transitions are instantaneous
+  useEffect(() => {
+    slides.slice(1).forEach((url) => prefetchImage(url));
+  }, [slidesSignature]);
+
+  // Automatic slide rotation every `intervalSec` (default: 10s)
+  useEffect(() => {
+    if (slides.length <= 1 || isPaused) return;
+    const timer = window.setInterval(() => {
+      setSlideIndex((prev) => getNextHeroSlideIndex(prev, slides.length, 1));
+    }, intervalSec * 1000);
+    return () => window.clearInterval(timer);
+  }, [slides.length, slidesSignature, intervalSec, isPaused, slideIndex]);
+
+  const activeSlideSrc = slides[slideIndex] ?? slides[0];
+
+  const handleStepSlide = (step: 1 | -1) => {
+    setSlideIndex((prev) => getNextHeroSlideIndex(prev, slides.length, step));
+  };
 
   return (
     <section
@@ -182,25 +222,102 @@ export function HeroSection({
             </motion.div>
           </motion.div>
 
-          {/* 3D Interactive Tilt + Glare + Scroll Parallax Visual Anchor */}
+          {/* 3D Interactive Tilt + Glare + Auto-Rotating Slideshow Anchor */}
           <motion.div
             initial={{ opacity: 0, y: 22, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             transition={{ duration: 0.62, delay: 0.08, ease: PRECISION_EASE }}
             className="lg:col-span-5"
+            onMouseEnter={() => setIsPaused(true)}
+            onMouseLeave={() => setIsPaused(false)}
           >
             <InteractiveTiltStage maxTilt={6.5} parallaxOffset={24}>
-              <div className="relative aspect-[4/3] rounded-2xl overflow-hidden bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-xl shadow-slate-900/10 dark:shadow-black/45">
-                <OptimizedImage
-                  key={heroImageSrc}
-                  src={heroImageSrc}
-                  alt="Tiandy ColorMaker CCTV cameras installed by Compu Mob in Dahab, South Sinai"
-                  width={800}
-                  height={598}
-                  priority
-                  sizes="(max-width: 1024px) 94vw, 560px"
-                  className="w-full h-full object-cover object-center group-hover/tilt:scale-[1.03]"
-                />
+              <div
+                data-testid="hero-slideshow"
+                data-slide-index={slideIndex}
+                data-slide-count={slides.length}
+                data-interval-sec={intervalSec}
+                className="relative aspect-[16/10] rounded-2xl overflow-hidden bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-xl shadow-slate-900/10 dark:shadow-black/45"
+              >
+                <AnimatePresence mode="sync" initial={false}>
+                  <motion.img
+                    key={`${slideIndex}:${activeSlideSrc}`}
+                    src={activeSlideSrc}
+                    alt={`Compu Mob — IT & Smart Security System Solutions showcase (${slideIndex + 1})`}
+                    referrerPolicy="no-referrer"
+                    decoding="async"
+                    fetchPriority={slideIndex === 0 ? 'high' : 'auto'}
+                    initial={{ opacity: 0, scale: 1.025 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.75, ease: PRECISION_EASE }}
+                    className="absolute inset-0 w-full h-full object-cover object-center will-change-transform group-hover/tilt:scale-[1.03] transition-transform duration-700 ease-out"
+                  />
+                </AnimatePresence>
+
+                {/* Subtle bottom scrim & interactive controls when multiple slides exist */}
+                {slides.length > 1 && (
+                  <>
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-slate-950/45 via-slate-950/15 to-transparent z-10"
+                    />
+
+                    <button
+                      type="button"
+                      data-testid="hero-slide-prev"
+                      aria-label={isRtl ? 'الصورة السابقة' : 'Previous photo'}
+                      onClick={() => handleStepSlide(-1)}
+                      className="absolute start-3 top-1/2 -translate-y-1/2 z-20 w-8 h-8 rounded-full bg-slate-950/55 hover:bg-[#0052cc] border border-white/20 text-white inline-flex items-center justify-center opacity-0 group-hover/tilt:opacity-100 focus-visible:opacity-100 transition-all duration-200 cursor-pointer"
+                    >
+                      {isRtl ? (
+                        <ChevronRight className="w-4 h-4" aria-hidden="true" />
+                      ) : (
+                        <ChevronLeft className="w-4 h-4" aria-hidden="true" />
+                      )}
+                    </button>
+
+                    <button
+                      type="button"
+                      data-testid="hero-slide-next"
+                      aria-label={isRtl ? 'الصورة التالية' : 'Next photo'}
+                      onClick={() => handleStepSlide(1)}
+                      className="absolute end-3 top-1/2 -translate-y-1/2 z-20 w-8 h-8 rounded-full bg-slate-950/55 hover:bg-[#0052cc] border border-white/20 text-white inline-flex items-center justify-center opacity-0 group-hover/tilt:opacity-100 focus-visible:opacity-100 transition-all duration-200 cursor-pointer"
+                    >
+                      {isRtl ? (
+                        <ChevronLeft className="w-4 h-4" aria-hidden="true" />
+                      ) : (
+                        <ChevronRight className="w-4 h-4" aria-hidden="true" />
+                      )}
+                    </button>
+
+                    <div
+                      className="absolute bottom-3 inset-x-0 z-20 flex items-center justify-center gap-1.5"
+                      role="tablist"
+                      aria-label={isRtl ? 'صور العرض الرئيسي' : 'Hero slides'}
+                    >
+                      {slides.map((src, idx) => {
+                        const isActive = idx === slideIndex;
+                        return (
+                          <button
+                            key={`${idx}:${src.slice(0, 48)}`}
+                            type="button"
+                            role="tab"
+                            aria-selected={isActive}
+                            aria-label={`${isRtl ? 'صورة' : 'Slide'} ${idx + 1}`}
+                            data-testid={`hero-slide-dot-${idx}`}
+                            onClick={() => setSlideIndex(idx)}
+                            className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
+                              isActive
+                                ? 'w-7 bg-white shadow-sm'
+                                : 'w-2 bg-white/50 hover:bg-white/80'
+                            }`}
+                          />
+                        );
+                      })}
+                    </div>
+                  </>
+                )}
               </div>
             </InteractiveTiltStage>
           </motion.div>

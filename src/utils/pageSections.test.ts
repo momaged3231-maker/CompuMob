@@ -7,15 +7,22 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ALL_HOME_SECTIONS, type HomeSectionId } from './cmsValidation';
 import {
+  DEFAULT_BUILTIN_OVERRIDE,
+  DEFAULT_HERO_SLIDER_INTERVAL_SEC,
+  DEFAULT_HERO_SLIDES,
   DEFAULT_PAGE_SECTIONS_CONFIG,
+  sanitizeBuiltInOverride,
   sanitizePageSectionsConfig,
   resolveEffectiveSectionOrder,
   resolveEffectiveHiddenSections,
+  resolveHeroSlidesConfig,
   syncLayoutIntoPageSections,
   extractBuiltInOrderAndHidden,
   reorderSectionList,
   clampElementBounds,
+  clampHeroSliderInterval,
   createFreestyleSectionFromTemplate,
+  getNextHeroSlideIndex,
 } from './pageSections';
 
 test('sanitizePageSectionsConfig returns empty sectionOrder on null so layoutConfig remains active', () => {
@@ -178,4 +185,43 @@ test('clampElementBounds keeps dragged/resized elements inside 0..100% and respe
   const clamped = clampElementBounds(el, 5, 5, 10, 10, false, true, 5);
   assert.equal(clamped.x % 5, 0);
   assert.equal(clamped.y % 5, 0);
+});
+
+test('resolveHeroSlidesConfig defaults to the 2 Compu Mob photos and 10-second rotation', () => {
+  assert.equal(DEFAULT_HERO_SLIDES.length, 2);
+  assert.equal(DEFAULT_HERO_SLIDER_INTERVAL_SEC, 10);
+
+  const defaults = resolveHeroSlidesConfig(DEFAULT_BUILTIN_OVERRIDE);
+  assert.deepEqual(defaults.slides, DEFAULT_HERO_SLIDES);
+  assert.equal(defaults.intervalSec, 10);
+
+  const legacySingle = resolveHeroSlidesConfig({
+    ...DEFAULT_BUILTIN_OVERRIDE,
+    imageUrl: 'https://example.com/custom-hero.jpg',
+    heroSlides: [],
+  });
+  assert.deepEqual(legacySingle.slides, ['https://example.com/custom-hero.jpg']);
+
+  const multiCustom = resolveHeroSlidesConfig({
+    ...DEFAULT_BUILTIN_OVERRIDE,
+    heroSlides: ['/assets/a.jpg', 'javascript:alert(1)', 'https://cdn.example.com/b.jpg'],
+    heroSliderIntervalSec: 120,
+  });
+  assert.deepEqual(multiCustom.slides, ['/assets/a.jpg', 'https://cdn.example.com/b.jpg']);
+  assert.equal(multiCustom.intervalSec, 60);
+});
+
+test('sanitizeBuiltInOverride and getNextHeroSlideIndex enforce safe bounds and wraparound', () => {
+  const clean = sanitizeBuiltInOverride({
+    heroSlides: ['https://example.com/1.jpg', 'data:text/html,evil', '/assets/2.jpg'],
+    heroSliderIntervalSec: 1,
+  });
+  assert.deepEqual(clean.heroSlides, ['https://example.com/1.jpg', '/assets/2.jpg']);
+  assert.equal(clean.heroSliderIntervalSec, 3);
+  assert.equal(clampHeroSliderInterval('not-a-number'), 10);
+
+  assert.equal(getNextHeroSlideIndex(0, 2, 1), 1);
+  assert.equal(getNextHeroSlideIndex(1, 2, 1), 0);
+  assert.equal(getNextHeroSlideIndex(0, 2, -1), 1);
+  assert.equal(getNextHeroSlideIndex(0, 1, 1), 0);
 });
