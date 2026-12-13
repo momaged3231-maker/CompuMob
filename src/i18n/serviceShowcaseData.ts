@@ -450,6 +450,59 @@ const AR_SHOWCASE: ShowcaseCatalog = {
       },
     ],
   },
+
+  'mobile-accessories': {
+    heroTagline: 'شحن أصلي آمن · حماية متكاملة · صوتيات وإضاءة RGB في فرع دهب',
+    mediaCaption: 'أركان عرض متخصصة في فرع دهب للشواحن السريعة، الجرابات، السماعات، ومعدات التصوير',
+    beforePoint: 'كابلات وشواحن مقلدة ترفع حرارة البطارية، أو رحلات غوص وسفاري تنتهي بنفاد شحن الهاتف بلا مصدر طاقة موثوق.',
+    afterPoint: 'شواحن PD و GaN أصلية، باور بانك عالي السعة، جرابات MagSafe وتركيب اسكرينات بدقة فائقة في قلب دهب.',
+    specs: [
+      { value: 'GaN / PD', label: 'شحن سريع آمن للبطارية' },
+      { value: '100%', label: 'تركيب اسكرينات بدون فقاعات' },
+      { value: 'In-Stock', label: 'معاينة وتجربة فورية في دهب' },
+    ],
+    scenarios: [
+      {
+        id: 'charging-power',
+        tabLabel: 'شحن وباور بانك',
+        headline: 'طاقة متواصلة لهاتفك ولابتوبك طوال اليوم والرحلات',
+        summary: 'شواحن سريعة PD و GaN وكابلات مضفرة وباور بانك بسعات حقيقية للعمل عن بُعد ورحلات دهب البحرية.',
+        setupItems: [
+          'رؤوس شحن USB-C PD سريعة (20W حتى 65W+) متوافقة مع iPhone و Android واللابتوب',
+          'باور بانك عالي السعة ومناطق شحن سريعة للرحلات والطوارئ',
+          'اختبار عملي لقدرة الشحن وجودة الكابل داخل الفرع قبل الشراء',
+        ],
+        deliveryTime: 'تسليم فوري',
+        whatsappMessage: 'مرحباً Compu Mob، أريد الاستفسار عن الشواحن السريعة والباور بانك في فرع دهب.',
+      },
+      {
+        id: 'protection-cases',
+        tabLabel: 'جرابات واسكرينات',
+        headline: 'حماية أنيقة لهاتفك ضد الصدمات والرمال وتركيب زجاج فوري',
+        summary: 'تشكيلة متنوعة من جرابات MagSafe والسيليكون والشفافة المقواة مع تركيب احترافي لاسكرينة الشاشة والكاميرا.',
+        setupItems: [
+          'جرابات متينة لأحدث موديلات iPhone و Samsung و Xiaomi وغيرها',
+          'اسكرينات زجاجية مقاومة للصدمات وخصوصية (Privacy) وحماية عدسات',
+          'تنظيف دقيق وتركيب خالٍ من الفقاعات في دقائق داخل فرع دهب',
+        ],
+        deliveryTime: 'دقائق (في المحل)',
+        whatsappMessage: 'مرحباً Compu Mob، أبحث عن جراب واسكرينة حماية لموبايلي في دهب.',
+      },
+      {
+        id: 'audio-creators',
+        tabLabel: 'صوتيات وتصوير RGB',
+        headline: 'تجهيز كامل للسماعات المحمولة وصناع المحتوى في دهب',
+        summary: 'سماعات بلوتوث وألعاب، سبيكرات واضحة للجلسات والشاطئ، وإضاءات Ring Light و RGB وترايبود 360°.',
+        setupItems: [
+          'سماعات أذن لاسلكية وسبيكرات بلوتوث محمولة للرحلات والشاطئ',
+          'إضاءات RGB و Ring Light وعصي سيلفي وحوامل ترايبود للتصوير',
+          'مايكروفونات ووصلات بث وتجربة صوتية مباشرة قبل الاستلام',
+        ],
+        deliveryTime: 'تسليم فوري',
+        whatsappMessage: 'مرحباً Compu Mob، أرغب في معرفة أسعار السماعات أو معدات التصوير والإضاءة في دهب.',
+      },
+    ],
+  },
 };
 
 const EN_SHOWCASE: ShowcaseCatalog = {
@@ -866,6 +919,58 @@ const EN_SHOWCASE: ShowcaseCatalog = {
         ],
         deliveryTime: '1–2 Days',
         whatsappMessage: 'Hello Compu Mob, we need a UPS power backup plan for CCTV & network racks in Dahab.',
+      },
+    ],
+  },
+  'mobile-accessories': {
+    heroTagline: 'Certified fast charging · Clean protection · Audio & RGB gear in Dahab',
+    mediaCaption: 'Dedicated showroom racks in Dahab for GaN chargers, cases, Bluetooth audio & creator rigs',
+    beforePoint: 'Knockoff cables overheating your phone battery, or running out of power mid-dive boat trip without a reliable backup.',
+    afterPoint: 'Genuine PD/GaN charging, tested power banks, MagSafe cases, bubble-free glass installation, and RGB rigs ready today.',
+    specs: [
+      { value: 'GaN / PD', label: 'Battery-Safe Fast Charge' },
+      { value: '100%', label: 'Bubble-Free Glass Fit' },
+      { value: 'In-Stock', label: 'Ready Today in Dahab' },
+    ],
+    scenarios: [
+      {
+        id: 'charging-power',
+        tabLabel: 'Chargers & Power Banks',
+        headline: 'Dependable fast power for phones & laptops all day long',
+        summary: 'Genuine GaN & USB-C PD chargers, braided cables, and tested high-capacity power banks for Dahab boat days and remote work.',
+        setupItems: [
+          'USB-C PD fast adapters (20W–65W+) compatible with iPhone, Android & laptops',
+          'High-capacity power banks built for travel, diving days & power cuts',
+          'Live output & fit testing right at our Dahab counter',
+        ],
+        deliveryTime: 'Instant Pickup',
+        whatsappMessage: 'Hello Compu Mob, I want to ask about PD fast chargers and power banks in Dahab.',
+      },
+      {
+        id: 'protection-cases',
+        tabLabel: 'Cases & Screen Glass',
+        headline: 'Clean shockproof protection & precision glass installation',
+        summary: 'Wide selection of MagSafe, silicone, and heavy-duty cases paired with dust-free tempered glass & lens protector application.',
+        setupItems: [
+          'Cases for current iPhone, Samsung, Xiaomi & popular smartphone models',
+          'Tempered glass, privacy filters & camera lens shield protectors',
+          'Precision dust-free installation performed in minutes in-store',
+        ],
+        deliveryTime: 'Minutes In-Store',
+        whatsappMessage: 'Hello Compu Mob, I need a protective case and screen glass for my phone in Dahab.',
+      },
+      {
+        id: 'audio-creators',
+        tabLabel: 'Audio & Creator RGB',
+        headline: 'Bluetooth speakers, gaming audio & lighting for Dahab creators',
+        summary: 'Wireless earbuds, portable party speakers, 360° tripods, ring lights, and RGB sticks tested live before you buy.',
+        setupItems: [
+          'Bluetooth earbuds, wired gaming headsets & portable beach speakers',
+          'Ring lights, RGB tubes & 360° selfie tripods for reels & vlogs',
+          'Live audio & brightness check in our Dahab showroom',
+        ],
+        deliveryTime: 'Instant Pickup',
+        whatsappMessage: 'Hello Compu Mob, I want to check prices on speakers, headphones, or RGB creator gear in Dahab.',
       },
     ],
   },
@@ -1288,6 +1393,58 @@ const DE_SHOWCASE: ShowcaseCatalog = {
       },
     ],
   },
+  'mobile-accessories': {
+    heroTagline: 'Geprüftes Schnellladen · Sauberer Schutz · Audio & RGB direkt in Dahab',
+    mediaCaption: 'Eigene Ausstellungsregale in Dahab für GaN-Ladegeräte, Cases, Audio & Creator-Equipment',
+    beforePoint: 'Billige Ladekabel schaden dem Akku und auf Boots- oder Wüstentouren fehlt verlässliche Reserve-Energie.',
+    afterPoint: 'Originale PD/GaN-Netzteile, starke Powerbanks, MagSafe-Cases, blasenfreies Panzerglas und RGB-Rigs sofort verfügbar.',
+    specs: [
+      { value: 'GaN / PD', label: 'Akkuschonend Schnellladen' },
+      { value: '100%', label: 'Blasenfreie Glasmontage' },
+      { value: 'Vor Ort', label: 'Sofort abholbar in Dahab' },
+    ],
+    scenarios: [
+      {
+        id: 'charging-power',
+        tabLabel: 'Laden & Powerbanks',
+        headline: 'Zuverlässige Energie für Handy & Laptop unterwegs',
+        summary: 'Originale GaN-/PD-Netzteile, geflochtene Kabel und starke Powerbanks für Tauchausflüge und Remote Work.',
+        setupItems: [
+          'USB-C PD Netzteile (20W–65W+) für iPhone, Android & Notebooks',
+          'Kapazitätsstarke Powerbanks für Reisen, Strandtage & Stromausfälle',
+          'Direkter Funktions- und Ladetest im Geschäft in Dahab',
+        ],
+        deliveryTime: 'Sofort zum Mitnehmen',
+        whatsappMessage: 'Hallo Compu Mob, ich interessiere mich für Schnellladegeräte und Powerbanks in Dahab.',
+      },
+      {
+        id: 'protection-cases',
+        tabLabel: 'Hüllen & Panzerglas',
+        headline: 'Robuster Schutz plus exakte Panzerglas-Montage im Laden',
+        summary: 'Große Auswahl an MagSafe-, Silikon- und Outdoor-Hüllen inklusive staubfreier Display- & Kameraglas-Montage.',
+        setupItems: [
+          'Schutzhüllen für aktuelle iPhone-, Samsung- und Xiaomi-Modelle',
+          'Panzerglas, Privacy-Folien & Kamera-Linsenschutz',
+          'Staubfreie, präzise Montage in wenigen Minuten vor Ort',
+        ],
+        deliveryTime: 'Minuten im Laden',
+        whatsappMessage: 'Hallo Compu Mob, ich brauche eine Handyhülle und Panzerglas für mein Modell in Dahab.',
+      },
+      {
+        id: 'audio-creators',
+        tabLabel: 'Audio & Creator-RGB',
+        headline: 'Bluetooth-Speaker, Kopfhörer & Video-Licht direkt testen',
+        summary: 'Kabellose Earbuds, tragbare Lautsprecher, 360°-Stative, Ringlichter und RGB-Leuchten vorab live ausprobieren.',
+        setupItems: [
+          'Bluetooth-Ohrhörer, Gaming-Headsets & portable Lautsprecher',
+          'Ringlichter, RGB-Stäbe & 360°-Stative für Reels und Vlogs',
+          'Klang- und Helligkeitstest direkt an unserer Theke',
+        ],
+        deliveryTime: 'Sofort zum Mitnehmen',
+        whatsappMessage: 'Hallo Compu Mob, ich möchte Preise zu Lautsprechern, Kopfhörern oder RGB-Stativen anfragen.',
+      },
+    ],
+  },
 };
 
 const FR_SHOWCASE: ShowcaseCatalog = {
@@ -1707,6 +1864,58 @@ const FR_SHOWCASE: ShowcaseCatalog = {
       },
     ],
   },
+  'mobile-accessories': {
+    heroTagline: 'Charge certifiée · Protection propre · Audio & RGB en stock à Dahab',
+    mediaCaption: 'Rayons spécialisés en boutique à Dahab : chargeurs GaN, coques, audio et matériel vidéo',
+    beforePoint: 'Des câbles contrefaits qui abîment la batterie ou un téléphone à plat en pleine sortie bateau à Dahab.',
+    afterPoint: 'Chargeurs rapides PD/GaN fiables, power banks puissants, coques MagSafe, verre trempé posé sans bulles et kits RGB.',
+    specs: [
+      { value: 'GaN / PD', label: 'Charge Rapide Sûre' },
+      { value: '100%', label: 'Pose Verre Sans Bulles' },
+      { value: 'En Stock', label: 'Disponible à Dahab' },
+    ],
+    scenarios: [
+      {
+        id: 'charging-power',
+        tabLabel: 'Charge & Power Banks',
+        headline: 'Énergie continue pour smartphone et laptop toute la journée',
+        summary: 'Adaptateurs rapides GaN & USB-C PD, câbles tressés et batteries externes testées pour excursions et télétravail.',
+        setupItems: [
+          'Blocs USB-C PD rapides (20W–65W+) pour iPhone, Android et ordinateurs',
+          'Batteries externes grande capacité pour mer, désert et coupures',
+          'Test réel de charge et compatibilité directement en boutique',
+        ],
+        deliveryTime: 'Retrait immédiat',
+        whatsappMessage: 'Bonjour Compu Mob, je souhaite des infos sur les chargeurs rapides et power banks à Dahab.',
+      },
+      {
+        id: 'protection-cases',
+        tabLabel: 'Coques & Verre Trempé',
+        headline: 'Protection antichoc soignée et pose de verre trempé sur place',
+        summary: 'Coques MagSafe, silicone et renforcées avec installation propre d’écran et de protection d’objectif photo.',
+        setupItems: [
+          'Coques adaptées aux iPhone, Samsung, Xiaomi et modèles courants',
+          'Verre trempé HD, filtre confidentialité et protections caméra',
+          'Nettoyage et pose précise sans poussière ni bulles en quelques minutes',
+        ],
+        deliveryTime: 'Minutes en boutique',
+        whatsappMessage: 'Bonjour Compu Mob, je cherche une coque et un verre trempé pour mon téléphone à Dahab.',
+      },
+      {
+        id: 'audio-creators',
+        tabLabel: 'Audio & Créateurs RGB',
+        headline: 'Enceintes Bluetooth, casques & éclairage vidéo à tester sur place',
+        summary: 'Écouteurs sans fil, enceintes portables, trépieds 360°, anneaux LED et tubes RGB prêts pour vos tournages.',
+        setupItems: [
+          'Écouteurs Bluetooth, casques gaming et enceintes nomades',
+          'Anneaux LED, barres RGB et trépieds 360° pour créateurs',
+          'Essai son et lumière en direct avant l’achat',
+        ],
+        deliveryTime: 'Retrait immédiat',
+        whatsappMessage: 'Bonjour Compu Mob, je souhaite connaître les prix des enceintes ou du matériel RGB à Dahab.',
+      },
+    ],
+  },
 };
 
 const RU_SHOWCASE: ShowcaseCatalog = {
@@ -2123,6 +2332,58 @@ const RU_SHOWCASE: ShowcaseCatalog = {
         ],
         deliveryTime: '1–2 дня',
         whatsappMessage: 'Здравствуйте, Compu Mob! Нужен расчёт и установка UPS для камер и сетевой стойки в Дахабе.',
+      },
+    ],
+  },
+  'mobile-accessories': {
+    heroTagline: 'Безопасная быстрая зарядка · Защита экрана · Аудио и RGB в Дахабе',
+    mediaCaption: 'Фирменные витрины в Дахабе: зарядки GaN/PD, чехлы, наушники и свет для съёмки',
+    beforePoint: 'Поддельные кабели портят аккумулятор, а на яхте или в дороге телефон разряжается в самый неподходящий момент.',
+    afterPoint: 'Оригинальные зарядки PD и GaN, мощные пауэрбанки, чехлы MagSafe, поклейка стёкол и RGB-оборудование в наличии.',
+    specs: [
+      { value: 'GaN / PD', label: 'Безопасная быстрая зарядка' },
+      { value: '100%', label: 'Поклейка стекла без пузырей' },
+      { value: 'В наличии', label: 'Сразу в магазине в Дахабе' },
+    ],
+    scenarios: [
+      {
+        id: 'charging-power',
+        tabLabel: 'Зарядки и пауэрбанки',
+        headline: 'Надёжное питание для смартфона и ноутбука на весь день',
+        summary: 'Проверенные блоки GaN и USB-C PD, прочные кабели и ёмкие пауэрбанки для прогулок на яхте и удалённой работы.',
+        setupItems: [
+          'Адаптеры USB-C PD (20W–65W+) для iPhone, Android и ноутбуков',
+          'Пауэрбанки большой ёмкости для дайвинга, сафари и поездок',
+          'Проверка совместимости и скорости зарядки прямо на месте',
+        ],
+        deliveryTime: 'Сразу в магазине',
+        whatsappMessage: 'Здравствуйте, Compu Mob! Интересуют быстрые зарядки и пауэрбанки в Дахабе.',
+      },
+      {
+        id: 'protection-cases',
+        tabLabel: 'Чехлы и стёкла',
+        headline: 'Надёжная защита корпуса и аккуратная поклейка стекла на месте',
+        summary: 'Широкий выбор чехлов MagSafe, силикона и противоударных моделей плюс чистая поклейка стекла на экран и камеру.',
+        setupItems: [
+          'Чехлы для актуальных моделей iPhone, Samsung, Xiaomi и др.',
+          'Закалённые стёкла HD, антишпион и защита объективов камеры',
+          'Быстрая поклейка без пыли и пузырей за пару минут в магазине',
+        ],
+        deliveryTime: 'Пара минут в магазине',
+        whatsappMessage: 'Здравствуйте, Compu Mob! Ищу чехол и защитное стекло для телефона в Дахабе.',
+      },
+      {
+        id: 'audio-creators',
+        tabLabel: 'Аудио и свет RGB',
+        headline: 'Bluetooth-колонки, наушники и свет для блогеров в наличии',
+        summary: 'Беспроводные наушники, портативные колонки, штативы 360°, кольцевые лампы и RGB-свет — можно протестировать на витрине.',
+        setupItems: [
+          'TWS-наушники, игровые гарнитуры и портативные колонки для пляжа',
+          'Кольцевые лампы, RGB-трубки и штативы 360° для видео и Reels',
+          'Живая проверка звука и яркости прямо в нашем шоуруме',
+        ],
+        deliveryTime: 'Сразу в магазине',
+        whatsappMessage: 'Здравствуйте, Compu Mob! Подскажите цены на наушники, колонки или RGB-свет в Дахабе.',
       },
     ],
   },

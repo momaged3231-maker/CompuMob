@@ -109,6 +109,7 @@ const VALID_SERVICE_SLUGS = new Set([
   'pos',
   'printing-office',
   'ups-power',
+  'mobile-accessories',
 ]);
 
 const VALID_BG_PATTERNS = new Set<BgPatternMode>(ALL_BG_PATTERN_IDS);

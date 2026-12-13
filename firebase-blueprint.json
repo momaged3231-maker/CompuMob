@@ -55,7 +55,8 @@
             "audio-pa",
             "pos",
             "printing-office",
-            "ups-power"
+            "ups-power",
+            "mobile-accessories"
           ],
           "description": "Matching service detail slug."
         },

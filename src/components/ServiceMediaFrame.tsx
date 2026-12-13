@@ -58,6 +58,12 @@ export const SERVICE_MEDIA_MAP: Record<string, ServiceMediaMeta> = {
     imageScaleClass: 'group-hover:scale-[1.04]',
     accentLabel: 'ONLINE UPS · AVR · MINI DC',
   },
+  'mobile-accessories': {
+    src: '/assets/accessories/cases-counter.jpg',
+    objectPosition: 'object-center',
+    imageScaleClass: 'group-hover:scale-[1.04]',
+    accentLabel: 'CHARGING · CASES · AUDIO · RGB',
+  },
 };
 
 export function getServiceImageSrc(slug: string): string | undefined {

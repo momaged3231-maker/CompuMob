@@ -69,6 +69,28 @@ test('validateAndSanitizeProjectInput requires valid title, summary, and at leas
     assert.equal(valid.data.deliverables.length, 2);
     assert.equal(valid.data.sortOrder, 0);
   }
+
+  const accProject = validateAndSanitizeProjectInput({
+    title: 'تجهيز ركن إكسسوارات وشواحن سريعة',
+    category: 'audio-pos',
+    serviceSlug: 'mobile-accessories',
+    location: 'المشربة، دهب',
+    clientType: 'متجر',
+    year: '2026',
+    duration: 'يوم واحد',
+    specsLine: 'PD 65W · MagSafe',
+    summary: 'توفير شواحن أصلية وإكسسوارات موبايل عالية الجودة.',
+    challenge: '',
+    solution: '',
+    deliverables: ['شواحن PD', 'حاملات تصوير'],
+    photos: [{ src: '/assets/accessories/cases-counter.jpg', alt: 'counter', caption: 'counter' }],
+    sortOrder: 0,
+    published: true,
+  });
+  assert.equal(accProject.ok, true);
+  if (accProject.ok) {
+    assert.equal(accProject.data.serviceSlug, 'mobile-accessories');
+  }
 });
 
 test('validateAndSanitizeArticleInput validates minimum lengths and strips invalid cover URLs', () => {

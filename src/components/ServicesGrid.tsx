@@ -98,11 +98,11 @@ export function ServicesGrid({
           className="h-px w-full bg-gradient-to-r from-[#0052cc]/30 via-slate-200 dark:via-slate-800 to-transparent mb-8"
         />
 
-        {/* Clean Symmetrical 4-Column Services Grid */}
+        {/* Clean Symmetrical 3x3 Services Grid */}
         <StaggerContainer
           testId="services-grid"
           staggerDelay={0.05}
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"
         >
           {services.map((service: ServiceItem) => {
             const isDimmed =

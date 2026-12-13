@@ -157,6 +157,7 @@ const SERVICE_OPTIONS: { value: string; label: string }[] = [
   { value: 'pos', label: 'أنظمة الكاشير ونقاط البيع POS' },
   { value: 'printing-office', label: 'الطابعات ومستلزمات المكاتب' },
   { value: 'ups-power', label: 'أنظمة الطاقة الاحتياطية UPS' },
+  { value: 'mobile-accessories', label: 'إكسسوارات الموبايل والصوتيات والتصوير' },
 ];
 
 const SECTION_LABELS: Record<HomeSectionId, { title: string; desc: string }> = {
@@ -165,7 +166,7 @@ const SECTION_LABELS: Record<HomeSectionId, { title: string; desc: string }> = {
     desc: 'العنوان الرئيسي ولوحة الخدمات التفاعلية (ظاهر دائماً)',
   },
   services: {
-    title: 'خدماتنا الـ 8 المتكاملة',
+    title: 'خدماتنا الـ 9 المتكاملة',
     desc: 'شبكة بطاقات خدمات Compu Mob في دهب',
   },
   mobileAccessories: {

@@ -30,8 +30,8 @@ import {
   GOOGLE_REVIEWS_UI,
 } from '../data/googleReviews';
 
-test('catalog contains all 8 required services with complete 8-section fields across all 5 languages', () => {
-  assert.equal(SERVICES.length, 8);
+test('catalog contains all 9 required services with complete fields across all 5 languages', () => {
+  assert.equal(SERVICES.length, 9);
   assert.equal(SUPPORTED_LOCALES.length, 5);
 
   for (const loc of SUPPORTED_LOCALES) {
@@ -41,7 +41,7 @@ test('catalog contains all 8 required services with complete 8-section fields ac
     assert.equal(copy.sectorsSection.sectors.length, 6, `${loc.code} needs 6 sectors`);
 
     const localized = getLocalizedServices(loc.code);
-    assert.equal(localized.length, 8, `${loc.code} must have 8 localized services`);
+    assert.equal(localized.length, 9, `${loc.code} must have 9 localized services`);
     for (const service of localized) {
       assert.ok(service.pageHeadline.length > 5, `${loc.code}/${service.slug} missing H1`);
       assert.ok(service.pageIntro.length > 10, `${loc.code}/${service.slug} missing intro`);
@@ -82,6 +82,17 @@ test('catalog contains all 8 required services with complete 8-section fields ac
   assert.ok(upsDe?.title.includes('UPS'));
   assert.ok(upsFr?.title.includes('UPS'));
   assert.ok(upsRu?.title.includes('UPS'));
+
+  const accAr = getLocalizedServiceBySlug('ar', 'mobile-accessories');
+  const accEn = getLocalizedServiceBySlug('en', 'mobile-accessories');
+  const accDe = getLocalizedServiceBySlug('de', 'mobile-accessories');
+  const accFr = getLocalizedServiceBySlug('fr', 'mobile-accessories');
+  const accRu = getLocalizedServiceBySlug('ru', 'mobile-accessories');
+  assert.ok(accAr?.title.includes('إكسسوارات'));
+  assert.ok(accEn?.title.includes('Accessories'));
+  assert.ok(accDe?.title.includes('Zubehör'));
+  assert.ok(accFr?.title.includes('Accessoires'));
+  assert.ok(accRu?.title.toLowerCase().includes('аксессуары'));
 });
 
 test('both official phone numbers are present', () => {

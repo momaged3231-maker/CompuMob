@@ -57,7 +57,7 @@ const BUILTIN_SECTION_META: Record<
     hasHeroPhoto: true,
   },
   services: {
-    title: 'خدماتنا الـ 8 المتكاملة',
+    title: 'خدماتنا الـ 9 المتكاملة',
     subtitle: 'عناوين القسم + تغيير أو رفع صور كل خدمة على حدة',
     hasServiceImages: true,
   },
@@ -112,6 +112,7 @@ const SERVICE_SLUGS_META: { slug: string; label: string }[] = [
   { slug: 'pos', label: '06. أنظمة الكاشير POS' },
   { slug: 'printing-office', label: '07. الطباعة وخدمات المكاتب' },
   { slug: 'ups-power', label: '08. أنظمة الطاقة UPS' },
+  { slug: 'mobile-accessories', label: '09. إكسسوارات الموبايل والصوتيات' },
 ];
 
 const SURFACE_TONE_OPTIONS: { id: SectionSurfaceTone; label: string }[] = [
@@ -863,7 +864,7 @@ export function AdminSectionsStudio({
                 <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/50 p-4 space-y-3">
                   <h4 className="text-sm font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
                     <ImagePlus className="w-4 h-4 text-[#0052cc] dark:text-blue-400" />
-                    <span>تغيير ورفع صور بطاقات الخدمات الـ 8</span>
+                    <span>تغيير ورفع صور بطاقات الخدمات الـ 9</span>
                   </h4>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     {SERVICE_SLUGS_META.map(({ slug, label }) => {

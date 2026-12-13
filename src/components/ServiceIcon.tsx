@@ -4,6 +4,7 @@ import {
   CreditCard,
   Printer,
   ShieldCheck,
+  Smartphone,
   Volume2,
   Wifi,
   Wrench,
@@ -33,5 +34,7 @@ export function ServiceIcon({ icon, className = 'w-5 h-5' }: ServiceIconProps) {
       return <Printer className={className} aria-hidden="true" />;
     case 'power':
       return <BatteryCharging className={className} aria-hidden="true" />;
+    case 'accessories':
+      return <Smartphone className={className} aria-hidden="true" />;
   }
 }

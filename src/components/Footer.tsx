@@ -119,7 +119,7 @@ export function Footer({
             </div>
           </div>
 
-          {/* All 8 Services Links */}
+          {/* All Services Links */}
           <div className="md:col-span-5 space-y-4">
             <h2 className="text-sm font-bold text-white">
               {copy.footer.servicesHeading(services.length)}
