@@ -237,10 +237,6 @@ export function MobileAccessoriesSection({
               >
                 {visibleCategories.map((cat) => {
                   const Icon = CATEGORY_ICONS[cat.id];
-                  const catWaUrl = buildWhatsAppUrl(
-                    CONTACT_PHONES[0].international,
-                    cat.whatsappQuery,
-                  );
                   const {
                     photo: categoryPhoto,
                     index: photoIndex,
@@ -315,19 +311,10 @@ export function MobileAccessoriesSection({
                         </div>
                       </div>
 
-                      <div className="mx-5 sm:mx-6 mb-5 sm:mb-6 pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                        <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                      <div className="mx-5 sm:mx-6 mb-5 sm:mb-6 pt-4 border-t border-slate-100 dark:border-slate-800">
+                        <span className="block text-xs font-medium text-slate-500 dark:text-slate-400">
                           {cat.brandsNote}
                         </span>
-                        <a
-                          href={catWaUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="cta-sheen inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold text-[#0052cc] dark:text-blue-300 bg-blue-50 dark:bg-blue-950/50 hover:bg-[#0052cc] hover:text-white dark:hover:bg-blue-600 dark:hover:text-white active:scale-[0.97] transition-all shrink-0"
-                        >
-                          <MessageCircle className="w-3.5 h-3.5" aria-hidden="true" />
-                          <span>{data.askPriceCta}</span>
-                        </a>
                       </div>
                     </SpotlightCard>
                   );
@@ -439,7 +426,7 @@ export function MobileAccessoriesSection({
               </div>
 
               {/* Info Rail with Dedicated Non-Overlapping Header & Close Button */}
-              <div className="w-full md:w-80 shrink-0 p-5 sm:p-6 bg-slate-900 text-white flex flex-col justify-between gap-5 border-t md:border-t-0 md:border-s border-slate-800">
+              <div className="w-full md:w-80 shrink-0 p-5 sm:p-6 bg-slate-900 text-white flex flex-col justify-start gap-5 border-t md:border-t-0 md:border-s border-slate-800">
                 <div className="space-y-3">
                   <div className="flex items-center justify-between gap-2 text-xs text-slate-400">
                     <span className="font-bold text-blue-400 truncate">
@@ -481,19 +468,6 @@ export function MobileAccessoriesSection({
                     ))}
                   </ul>
                 </div>
-
-                <a
-                  href={buildWhatsAppUrl(
-                    CONTACT_PHONES[0].international,
-                    `${data.generalWhatsappMessage} (${activeLightboxPhoto.title})`,
-                  )}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="cta-sheen w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 transition-colors"
-                >
-                  <MessageCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
-                  <span>{data.askPriceCta}</span>
-                </a>
               </div>
             </motion.div>
           </motion.div>

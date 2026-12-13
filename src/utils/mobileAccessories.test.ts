@@ -15,12 +15,12 @@ import {
 } from './cmsValidation';
 import { ALLOWED_HEADER_SECTIONS } from './headerConfig';
 
-test('mobileAccessories is registered after services and visible by default', () => {
+test('mobileAccessories is registered after services and hidden from home page by default', () => {
   const servicesIdx = ALL_HOME_SECTIONS.indexOf('services');
   const accessoriesIdx = ALL_HOME_SECTIONS.indexOf('mobileAccessories');
   assert.ok(servicesIdx >= 0);
   assert.equal(accessoriesIdx, servicesIdx + 1);
-  assert.equal(DEFAULT_SITE_LAYOUT.hiddenSections.includes('mobileAccessories'), false);
+  assert.equal(DEFAULT_SITE_LAYOUT.hiddenSections.includes('mobileAccessories'), true);
   assert.equal(ALLOWED_HEADER_SECTIONS.includes('mobile-accessories'), true);
 });
 

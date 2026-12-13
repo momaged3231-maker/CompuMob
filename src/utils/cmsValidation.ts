@@ -81,7 +81,7 @@ export const ALL_HOME_SECTIONS: HomeSectionId[] = [
 
 export const DEFAULT_SITE_LAYOUT: SiteLayoutConfig = {
   sectionOrder: [...ALL_HOME_SECTIONS],
-  hiddenSections: ['whyProcess', 'sectors', 'faq'],
+  hiddenSections: ['mobileAccessories', 'whyProcess', 'sectors', 'faq'],
   bgPattern: 'dots',
   bgOverlay: 'spotlight',
   bgIntensity: 'balanced',

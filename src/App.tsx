@@ -28,7 +28,6 @@ import { GoogleReviewsSection } from './components/GoogleReviewsSection';
 import { Header } from './components/Header';
 import { HeroSection } from './components/HeroSection';
 import { LocationMapSection } from './components/LocationMapSection';
-import { MobileAccessoriesSection } from './components/MobileAccessoriesSection';
 import { FloatingContactWidget } from './components/FloatingContactWidget';
 import {
   CursorGlowField,
@@ -171,6 +170,9 @@ function parseHashRoute(): AppRouteState {
   }
   if (isSocialHubHash(hash)) {
     return { view: 'connect' };
+  }
+  if (hash === '#mobile-accessories') {
+    return { view: 'service', slug: 'mobile-accessories' };
   }
   if (hash.startsWith('#/service/')) {
     const slug = hash.replace('#/service/', '').trim();
@@ -554,6 +556,12 @@ function AppContent() {
 
   const handleNavigateHome = useCallback(
     (sectionId = 'top') => {
+      if (sectionId === 'mobile-accessories') {
+        setRoute({ view: 'service', slug: 'mobile-accessories' });
+        window.history.pushState(null, '', '#/service/mobile-accessories');
+        window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+        return;
+      }
       setRoute({ view: 'home' });
       if (
         window.location.hash.startsWith('#/service/') ||
@@ -732,12 +740,7 @@ function AppContent() {
           />,
         );
       case 'mobileAccessories':
-        return wrapBuiltIn(
-          <MobileAccessoriesSection
-            locale={locale}
-            sectionOverride={override}
-          />,
-        );
+        return null;
       case 'estimator':
         return wrapBuiltIn(
           <CostEstimatorSection
@@ -992,6 +995,9 @@ function AppContent() {
                   service={activeService}
                   allServices={localizedServices}
                   serviceImageOverrides={pageSectionsConfig.serviceImageOverrides}
+                  mobileAccessoriesOverride={
+                    pageSectionsConfig.builtInOverrides.mobileAccessories
+                  }
                   onBackHome={() => handleNavigateHome('services')}
                   onSelectService={handleSelectService}
                   onRequestServiceConsultation={(title) =>

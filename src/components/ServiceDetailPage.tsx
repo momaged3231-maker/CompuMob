@@ -26,6 +26,8 @@ import {
   StaggerContainer,
   StaggerItem,
 } from './MotionPrimitives';
+import type { BuiltInSectionOverride } from '../utils/pageSections';
+import { MobileAccessoriesSection } from './MobileAccessoriesSection';
 import { ServiceIcon } from './ServiceIcon';
 import { ServiceMediaFrame } from './ServiceMediaFrame';
 
@@ -35,6 +37,7 @@ interface ServiceDetailPageProps {
   service: ServiceItem;
   allServices: ServiceItem[];
   serviceImageOverrides?: Record<string, string>;
+  mobileAccessoriesOverride?: BuiltInSectionOverride;
   onBackHome: () => void;
   onSelectService: (slug: string) => void;
   onRequestServiceConsultation: (serviceTitle: string) => void;
@@ -46,6 +49,7 @@ export function ServiceDetailPage({
   service,
   allServices,
   serviceImageOverrides,
+  mobileAccessoriesOverride,
   onBackHome,
   onSelectService,
   onRequestServiceConsultation,
@@ -249,6 +253,13 @@ export function ServiceDetailPage({
           </div>
         </div>
       </div>
+
+      {service.slug === 'mobile-accessories' && (
+        <MobileAccessoriesSection
+          locale={locale}
+          sectionOverride={mobileAccessoriesOverride}
+        />
+      )}
 
       {/* 3) Interactive "Tailored to Your Place in Dahab" Scenario Configurator */}
       <section
