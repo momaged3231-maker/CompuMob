@@ -193,7 +193,10 @@ test('portfolio projects catalog has 8 complete projects with multi-photo galler
         `${project.id} references invalid serviceSlug ${project.serviceSlug}`,
       );
       for (const photo of project.photos) {
-        assert.ok(photo.src.startsWith('/src/assets/images/'));
+        assert.ok(
+          photo.src.startsWith('/src/assets/images/') ||
+            photo.src.startsWith('/assets/aistudio/'),
+        );
       }
     }
 

@@ -113,6 +113,8 @@ export const FREESTYLE_GRADIENT_CSS: Record<FreestyleGradientId, string> = {
 export const DEFAULT_HERO_SLIDES: string[] = [
   '/assets/aistudio/WhatsApp_Image_2026-12-13_at_9.51.42_PM_76429cd8.jpeg',
   '/assets/aistudio/WhatsApp_Image_2026-12-13_at_9.48.41_PM_f0f52b00.jpeg',
+  '/assets/aistudio/Gemini_Generated_Image_owt2dqowt2dqowt2__1__7b8a5626.jpeg',
+  '/assets/aistudio/34e2c124-59fc-41ae-9b26-e8a4e856b7d8_ed8653e3.webp',
 ];
 
 export const DEFAULT_HERO_SLIDER_INTERVAL_SEC = 10;

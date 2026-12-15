@@ -51,7 +51,7 @@ test('all 5 locales define complete Mobile Accessories copy and all 3 real shop 
     const content = getLocalizedMobileAccessories(loc.code);
     assert.ok(content.title.length > 10, `Missing title for ${loc.code}`);
     assert.equal(content.categories.length, 4, `Expected 4 categories for ${loc.code}`);
-    assert.equal(content.gallery.length, 3, `Expected 3 real shop photos for ${loc.code}`);
+    assert.ok(content.gallery.length >= 3, `Expected at least 3 real shop photos for ${loc.code}`);
     assert.equal(content.trustPoints.length, 3, `Expected 3 trust points for ${loc.code}`);
 
     const srcs = content.gallery.map((g) => g.src);
@@ -83,7 +83,7 @@ test('getPhotoForAccessoryCategory maps all 4 accessory categories inside the se
   const ar = getLocalizedMobileAccessories('ar');
   for (const cat of ar.categories) {
     const mapped = getPhotoForAccessoryCategory(cat.id, ar.gallery);
-    assert.ok(mapped.photo.src.startsWith('/assets/accessories/'));
+    assert.ok(mapped.photo.src.startsWith('/assets/'));
     assert.ok(mapped.index >= 0 && mapped.index < ar.gallery.length);
     assert.ok(mapped.objectPosition.startsWith('object-'));
   }

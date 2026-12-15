@@ -54,9 +54,9 @@ export interface MobileAccessoriesCopy {
 }
 
 export const SHOP_ACCESSORY_PHOTOS = {
-  chargingWall: '/assets/accessories/charging-wall.jpg',
-  audioAndCreatorShowcase: '/assets/accessories/audio-creator.jpg',
-  protectionAndCasesWall: '/assets/accessories/cases-counter.jpg',
+  chargingWall: '/assets/aistudio/Wall_chargers_and_USB_cables_2e089eca_7c9994f9.jpg',
+  audioAndCreatorShowcase: '/assets/aistudio/Studio_ring_light_and_tripod_959e3a45_3de67194.jpg',
+  protectionAndCasesWall: '/assets/aistudio/Smartphone_cases_on_walnut_wood_26a7e894_8ad438d3.jpg',
 } as const;
 
 export const MOBILE_ACCESSORIES_CONTENT: Record<Locale, MobileAccessoriesCopy> = {
@@ -164,37 +164,114 @@ export const MOBILE_ACCESSORIES_CONTENT: Record<Locale, MobileAccessoriesCopy> =
     ],
     gallery: [
       {
-        id: 'charging-wall',
-        src: SHOP_ACCESSORY_PHOTOS.chargingWall,
+        id: 'charging-gan',
+        src: '/assets/aistudio/Wall_chargers_and_USB_cables_2e089eca_7c9994f9.jpg',
         category: 'charging',
-        eyebrow: 'ركن الطاقة والشحن',
-        title: 'شواحن سريعة وباور بانك وكابلات أصلية',
+        eyebrow: 'شواحن GaN السريعة',
+        title: 'شواحن حائط GaN بقدرات 65W و 100W وكابلات مضفّرة',
         caption:
-          'تشكيلة واسعة من رؤوس الشحن السريع والباور بانك وكابلات الشحن ونقل البيانات المعتمدة على حائط العرض الرئيسي.',
-        highlights: ['شواحن PD / GaN', 'باور بانك سريع', 'كابلات Type-C & Lightning'],
-        alt: 'حائط الشواحن السريعة والباور بانك والكابلات داخل معرض Compu Mob في دهب',
+          'شواحن حائط ذكية بتقنية GaN لشحن لابتوبك وهاتفك في وقت قياسي مع كابلات تيار عالي مضفّرة.',
+        highlights: ['GaN Fast 65W/100W', 'حماية ضد السخونة', 'كابلات مضفّرة أصلية'],
+        alt: 'شواحن حائط GaN السريعة والكابلات المضفّرة في معرض Compu Mob دهب',
       },
       {
-        id: 'protection-wall',
-        src: SHOP_ACCESSORY_PHOTOS.protectionAndCasesWall,
+        id: 'charging-powerbank',
+        src: '/assets/aistudio/Power_banks_on_wooden_pedestal_2b435ba7_7fe67ee5.jpg',
+        category: 'charging',
+        eyebrow: 'ركن الباور بانك',
+        title: 'باور بانك رقمي بشاشات LED وسعات ضخمة',
+        caption:
+          'بطاريات متنقلة ذكية بشاشات عرض رقمية للنسبة المئوية وسعات تبدأ من 10000 حتى 26800 ملي أمبير.',
+        highlights: ['شاشة LED للنسبة', 'شحن سريع PD', 'سعات ضخمة للرحلات'],
+        alt: 'باور بانك رقمي ذكي بشاشات LED وسعات ضخمة في معرض Compu Mob دهب',
+      },
+      {
+        id: 'charging-magsafe',
+        src: '/assets/aistudio/Magnetic_wireless_power_banks_st__4022d1c8_98a312be.jpg',
+        category: 'charging',
+        eyebrow: 'شحن لاسلكي مغناطيسي',
+        title: 'باور بانك لاسلكي مغناطيسي MagSafe بألوان أنيقة',
+        caption:
+          'باور بانك لاسلكي يلصق مغناطيسياً بخلفية آيفون لشحن فوري أثناء الحركة بدون كابلات مزعجة.',
+        highlights: ['التصاق مغناطيسي قوي', 'شحن لاسلكي سريع', 'تصميم نحيف وأنيق'],
+        alt: 'باور بانك لاسلكي مغناطيسي MagSafe في معرض Compu Mob دهب',
+      },
+      {
+        id: 'charging-car',
+        src: '/assets/aistudio/Car_chargers_and_phone_mounts_5e2a29b3_c65c1ac6.jpg',
+        category: 'charging',
+        eyebrow: 'إكسسوارات السيارة',
+        title: 'شواحن سيارة ذكية وحوامل مغناطيسية للتابلوه',
+        caption:
+          'شواحن سيارة مزدوجة المخارج بشاشات إضاءة وحوامل مغناطيسية قوية لتثبيت الهاتف بثبات أثناء القيادة في سيناء.',
+        highlights: ['شحن سريع في السيارة', 'حوامل مغناطيسية ثابتة', 'خامات معدنية متينة'],
+        alt: 'شواحن سيارة ذكية وحوامل مغناطيسية في معرض Compu Mob دهب',
+      },
+      {
+        id: 'protection-cases',
+        src: '/assets/aistudio/Smartphone_cases_on_walnut_wood_26a7e894_8ad438d3.jpg',
         category: 'protection',
-        eyebrow: 'ركن الجرابات والحماية',
-        title: 'جرابات MagSafe وحماية العدسات والشاشة',
+        eyebrow: 'جرابات MagSafe الفاخرة',
+        title: 'جرابات جلد طبيعي وكربون وماج سيف بألوان جذابة',
         caption:
-          'كاونتر الاستقبال في Compu Mob وأمامه حائط الجرابات الفاخرة، حمايات عدسات الكاميرا، وبطاريات Energizer الأصلية.',
-        highlights: ['جرابات MagSafe', 'حماية عدسات الكاميرا', 'بطاريات Energizer'],
-        alt: 'كاونتر Compu Mob وحائط جرابات الموبايل وحمايات الكاميرا في فرع دهب',
+          'تشكيلة راقية من الجرابات الأصلية المتوافقة مع MagSafe بخامات جلدية وزجاجية وكربونية تحمي هاتفك بأناقة.',
+        highlights: ['دعم شحن MagSafe', 'خامات جلد وكربون', 'حماية كاملة للصدمات'],
+        alt: 'جرابات MagSafe الفاخرة خامات جلد وكربون في معرض Compu Mob دهب',
       },
       {
-        id: 'audio-creator-showcase',
-        src: SHOP_ACCESSORY_PHOTOS.audioAndCreatorShowcase,
-        category: 'audio',
-        eyebrow: 'واجهة الصوتيات والتصوير',
-        title: 'سبيكرز VOVO، سماعات، ساعات وإضاءة RGB',
+        id: 'protection-glass',
+        src: '/assets/aistudio/Glass_protectors_and_camera_rings_31b25177_dbe6c19e.jpg',
+        category: 'protection',
+        eyebrow: 'حماية الشاشة والعدسات',
+        title: 'زجاج حماية الشاشة وحلقات عدسات الكاميرا الفاخرة',
         caption:
-          'واجهة المعرض الزجاجية تضم سبيكرز الحفلات المحمولة، سماعات بلوتوث، ساعات ذكية، عصي إضاءة RGB، وترايبود تصوير 360°.',
-        highlights: ['سبيكرز VOVO بلوتوث', 'إضاءة RGB وترايبود', 'سماعات وساعات ذكية'],
-        alt: 'واجهة عرض السماعات والساعات الذكية وإضاءات RGB وسبيكرز البلوتوث في معرض Compu Mob دهب',
+          'زجاج حماية شفاف فائق الصلابة مع حلقات معدنية وزجاجية لحماية عدسات الكاميرا من الخدوش والكسر.',
+        highlights: ['صلابة ضد الكسر', 'حلقات حماية العدسات', 'تركيب فوري بدون فقاعات'],
+        alt: 'زجاج حماية الشاشة وحلقات عدسات الكاميرا في معرض Compu Mob دهب',
+      },
+      {
+        id: 'audio-headphones',
+        src: '/assets/aistudio/Headphones_and_earbuds_on_stand_f9512306_26b4b02a.jpg',
+        category: 'audio',
+        eyebrow: 'السماعات الرأسية والأذن',
+        title: 'سماعات أوفر-إير لاسلكية وسماعات TWS نقية الصوت',
+        caption:
+          'سماعات رأس لاسلكية مريحة بوسائد جلدية فاخرة وسماعات أذن لاسلكية بإلغاء ضوضاء وباس عميق.',
+        highlights: ['صوت Hi-Fi نقي', 'إلغاء الضوضاء ANC', 'راحة فائقة طوال اليوم'],
+        alt: 'سماعات رأس لاسلكية وسماعات أذن في معرض Compu Mob دهب',
+      },
+      {
+        id: 'audio-speakers',
+        src: '/assets/aistudio/Bluetooth_speakers_and_soundbar___4637573e_04830cd2.jpg',
+        category: 'audio',
+        eyebrow: 'السبيكرز والساوند بار',
+        title: 'سبيكرز بلوتوث حفلات وساوند بار شاطئي قوي',
+        caption:
+          'مكبرات صوت بلوتوث محمولة مقاومة للرطوبة وساوند بار منزلي وشاطئي بصوت استريو محيطي.',
+        highlights: ['صوت استريو محيطي', 'مقاومة لرطوبة البحر', 'بطارية طويلة الأمد'],
+        alt: 'سبيكرز بلوتوث وساوند بار في معرض Compu Mob دهب',
+      },
+      {
+        id: 'creator-lighting',
+        src: '/assets/aistudio/Studio_ring_light_and_tripod_959e3a45_3de67194.jpg',
+        category: 'creator',
+        eyebrow: 'معدات التصوير والإضاءة',
+        title: 'إضاءة الاستوديو الدائرية، جيمبال وترايبود احترافي',
+        caption:
+          'حلقات إضاءة Ring Light، حامل ثبات الهاتف (Gimbal)، وترايبودات كربونية خفيفة لصناع المحتوى والسياح.',
+        highlights: ['إضاءة Ring Light', 'جيمبال ثبات فيديو', 'ترايبود احترافي مرن'],
+        alt: 'إضاءة الاستوديو الدائرية جيمبال وترايبود في معرض Compu Mob دهب',
+      },
+      {
+        id: 'showroom-counter',
+        src: '/assets/aistudio/Mobile_accessories_arranged_on_c__1954cc2c_a011fa40.jpg',
+        category: 'charging',
+        eyebrow: 'طاولة العرض الرئيسية',
+        title: 'تنسيق متكامل لإكسسوارات الموبايل على طاولة المعرض',
+        caption:
+          'عرض أنيق لمنتجات Compu Mob الأساسية: حامل مغناطيسي، سماعة أذن، باور بانك شحن سريع وكابلات.',
+        highlights: ['عرض منتجات أصلية', 'تجربة أمام العميل', 'جودة تصنيع عالية'],
+        alt: 'تنسيق إكسسوارات الموبايل على طاولة المعرض في Compu Mob دهب',
       },
     ],
   },
@@ -770,13 +847,7 @@ export function getPhotoForAccessoryCategory(
   categoryId: Exclude<AccessoryCategoryId, 'all'>,
   gallery: ShopGalleryPhoto[],
 ): { photo: ShopGalleryPhoto; index: number; objectPosition: string } {
-  const targetId =
-    categoryId === 'charging'
-      ? 'charging-wall'
-      : categoryId === 'protection'
-        ? 'protection-wall'
-        : 'audio-creator-showcase';
-  const foundIdx = gallery.findIndex((g) => g.id === targetId);
+  const foundIdx = gallery.findIndex((g) => g.category === categoryId);
   const index = foundIdx >= 0 ? foundIdx : 0;
   const photo = gallery[index] ?? gallery[0];
   const objectPosition =

@@ -74,10 +74,10 @@ export interface PortfolioUiStrings {
 
 // Verified local project & hardware photography assets
 export const PROJECT_IMAGES = {
-  resortCctv: '/src/assets/images/project_dahab_resort_cctv_1796803182204.webp',
-  cctvHardware: '/src/assets/images/service_cctv_tiandy_1796776968492.webp',
-  lagoonWifi: '/src/assets/images/project_lagoon_wifi_mesh_1796803179756.webp',
-  networkRack: '/src/assets/images/service_networking_wifi_1796776980355.webp',
+  resortCctv: '/assets/aistudio/WhatsApp_Image_2026-12-13_at_9.48.41_PM_f0f52b00.jpeg',
+  cctvHardware: '/assets/aistudio/WhatsApp_Image_2026-12-13_at_9.51.42_PM_76429cd8.jpeg',
+  lagoonWifi: '/assets/aistudio/Gemini_Generated_Image_owt2dqowt2dqowt2__1__7b8a5626.jpeg',
+  networkRack: '/assets/aistudio/34e2c124-59fc-41ae-9b26-e8a4e856b7d8_ed8653e3.webp',
   villaAccess: '/src/assets/images/project_villa_smart_access_1796803180199.webp',
   smartSecurityDetail: '/src/assets/images/service_smart_security_1796776969818.webp',
   cafeAudioPos: '/src/assets/images/project_beach_cafe_audio_pos_1796803182927.webp',

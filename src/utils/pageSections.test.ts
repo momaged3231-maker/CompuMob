@@ -187,8 +187,8 @@ test('clampElementBounds keeps dragged/resized elements inside 0..100% and respe
   assert.equal(clamped.y % 5, 0);
 });
 
-test('resolveHeroSlidesConfig defaults to the 2 Compu Mob photos and 10-second rotation', () => {
-  assert.equal(DEFAULT_HERO_SLIDES.length, 2);
+test('resolveHeroSlidesConfig defaults to the 4 Compu Mob photos and 10-second rotation', () => {
+  assert.equal(DEFAULT_HERO_SLIDES.length, 4);
   assert.equal(DEFAULT_HERO_SLIDER_INTERVAL_SEC, 10);
 
   const defaults = resolveHeroSlidesConfig(DEFAULT_BUILTIN_OVERRIDE);
