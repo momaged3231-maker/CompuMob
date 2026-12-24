@@ -98,7 +98,7 @@ test('catalog contains all 9 required services with complete fields across all 5
 
 test('both official phone numbers are present', () => {
   const displays = CONTACT_PHONES.map((p) => p.display);
-  assert.deepEqual(displays, ['01000512227', '01005090026']);
+  assert.deepEqual(displays, ['+201000512227', '+201005090026']);
 });
 
 test('phone normalization handles Arabic-Indic digits and separators', () => {

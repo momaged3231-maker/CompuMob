@@ -79,12 +79,12 @@ export const BRAND_ASSETS = {
 
 export const CONTACT_PHONES: ContactPhone[] = [
   {
-    display: '01000512227',
+    display: '+201000512227',
     international: '201000512227',
     label: 'الخط الأول — استشارات ومعاينات',
   },
   {
-    display: '01005090026',
+    display: '+201005090026',
     international: '201005090026',
     label: 'الخط الثاني — الدعم الفني والطلبات',
   },

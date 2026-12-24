@@ -201,7 +201,7 @@ export async function generatePrintableQrCardDataUrl(
 
   ctx.fillStyle = '#0f172a';
   ctx.font = 'bold 38px "Plus Jakarta Sans", "Segoe UI", monospace';
-  ctx.fillText(phonesLine || '01000512227   ·   01005090026', W / 2, 1215);
+  ctx.fillText(phonesLine || '+201000512227   ·   +201005090026', W / 2, 1215);
 
   ctx.fillStyle = '#475569';
   ctx.font = '600 26px "Cairo", "Segoe UI", sans-serif';

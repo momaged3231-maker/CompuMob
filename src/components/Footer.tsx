@@ -16,7 +16,6 @@ interface FooterProps {
   onNavigateHome: (sectionId?: string) => void;
   onOpenProjects: () => void;
   onOpenSocialHub: () => void;
-  onOpenAdmin: () => void;
   onSelectService: (slug: string) => void;
 }
 
@@ -27,7 +26,6 @@ export function Footer({
   onNavigateHome,
   onOpenProjects,
   onOpenSocialHub,
-  onOpenAdmin,
   onSelectService,
 }: FooterProps) {
   return (
@@ -97,32 +95,13 @@ export function Footer({
                   } satisfies Record<Locale, string>
                 )[locale]}
               </button>
-              <span aria-hidden="true" className="text-slate-700">
-                ·
-              </span>
-              <button
-                type="button"
-                onClick={onOpenAdmin}
-                data-testid="footer-open-admin"
-                className="text-slate-400 hover:text-white transition-colors cursor-pointer"
-              >
-                {(
-                  {
-                    ar: 'لوحة التحكم',
-                    en: 'Admin Dashboard',
-                    de: 'Admin-Bereich',
-                    fr: 'Administration',
-                    ru: 'Панель управления',
-                  } satisfies Record<Locale, string>
-                )[locale]}
-              </button>
             </div>
           </div>
 
           {/* All Services Links */}
           <div className="md:col-span-5 space-y-4">
             <h2 className="text-sm font-bold text-white">
-              {copy.footer.servicesHeading(services.length)}
+              {copy.footer.servicesHeading}
             </h2>
             <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2.5 text-sm">
               {services.map((service) => (

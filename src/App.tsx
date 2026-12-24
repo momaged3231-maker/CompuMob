@@ -599,12 +599,6 @@ function AppContent() {
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
   }, []);
 
-  const handleOpenAdmin = useCallback(() => {
-    setRoute({ view: 'admin' });
-    window.history.pushState(null, '', '#/admin');
-    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
-  }, []);
-
   const handleRequestConsultation = useCallback(
     (serviceTitle?: string) => {
       if (serviceTitle) {
@@ -1022,7 +1016,6 @@ function AppContent() {
                   customProjects={customProjects}
                   portfolioDisplayMode={layoutConfig.portfolioDisplayMode}
                   onBackHome={() => handleNavigateHome('top')}
-                  onOpenAdmin={handleOpenAdmin}
                   onRequestConsultation={handleRequestConsultation}
                 />
               </Suspense>
@@ -1046,7 +1039,6 @@ function AppContent() {
             onNavigateHome={handleNavigateHome}
             onOpenProjects={() => handleOpenProjects()}
             onOpenSocialHub={handleOpenSocialHub}
-            onOpenAdmin={handleOpenAdmin}
             onSelectService={handleSelectService}
           />
         </div>

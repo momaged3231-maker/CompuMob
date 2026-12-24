@@ -161,8 +161,8 @@ export const UI_COPY: Record<Locale, UiCopy> = {
       whatsappDirect: 'واتساب مباشر',
       backHome: 'العودة إلى الرئيسية',
       browseAll: (count) => `تصفح جميع خدمات المركز (${count})`,
-      problemEyebrow: 'المشكلة التي نحلها',
-      problemHeading: 'لماذا تحتاج إلى تنفيذ احترافي لهذه الخدمة؟',
+      problemEyebrow: 'المشكلة وحلها (ببساطة ووضوح)',
+      problemHeading: 'التحدي الذي تواجهه والحل الهندسي المعتمد من Compu Mob',
       scopeEyebrow: 'نطاق العمل',
       scopeHeading: (shortTitle) => `ماذا تشمل خدمة ${shortTitle}؟`,
       stepsEyebrow: 'خطوات التنفيذ',
@@ -182,15 +182,15 @@ export const UI_COPY: Record<Locale, UiCopy> = {
       includedSetupLabel: 'ما الذي نجهزه في هذا السيناريو:',
       estimatedTimeLabel: 'المدة التقديرية للتنفيذ',
       askScenarioWhatsapp: 'اطلب هذا التجهيز على واتساب',
-      beforeLabel: 'الوضع الشائع قبل التنفيذ',
-      afterLabel: 'النتيجة مع فريق Compu Mob',
+      beforeLabel: 'المشكلة (التحدي الشائع)',
+      afterLabel: 'الحل من Compu Mob (النتيجة المضمونة)',
       quickSwitchLabel: 'التنقل السريع بين الخدمات',
     },
     footer: {
       about:
         'المركز التقني والأمني المتكامل في دهب منذ 2006 — نخدم الفنادق، المطاعم، المحلات، الفيلات، المكاتب، المقيمين، والسياح في دهب وجنوب سيناء.',
-      servicesHeading: (count) => `خدمات المركز (${count})`,
-      contactHeading: 'تواصل مباشر',
+      servicesHeading: 'حلولنا',
+      contactHeading: 'تواصل معنا',
       whatsappShort: 'واتساب',
       switchToLight: 'التبديل إلى الوضع النهاري',
       switchToDark: 'التبديل إلى الوضع الليلي',
@@ -492,8 +492,8 @@ export const UI_COPY: Record<Locale, UiCopy> = {
     footer: {
       about:
         'Full-service IT & smart security center in Dahab since 2006 — serving hotels, restaurants, shops, villas, offices, residents, and travelers across South Sinai.',
-      servicesHeading: (count) => `Our Services (${count})`,
-      contactHeading: 'Direct Contact',
+      servicesHeading: 'Our Solutions',
+      contactHeading: 'Contact Us',
       whatsappShort: 'WhatsApp',
       switchToLight: 'Switch to Light Mode',
       switchToDark: 'Switch to Dark Mode',
@@ -793,8 +793,8 @@ export const UI_COPY: Record<Locale, UiCopy> = {
     footer: {
       about:
         'Ihr professionelles IT- und Sicherheitszentrum in Dahab seit 2006 — für Hotels, Restaurants, Geschäfte, Villen, Büros, Bewohner und Urlauber.',
-      servicesHeading: (count) => `Leistungen (${count})`,
-      contactHeading: 'Direktkontakt',
+      servicesHeading: 'Unsere Lösungen',
+      contactHeading: 'Kontakt',
       whatsappShort: 'WhatsApp',
       switchToLight: 'Heller Modus',
       switchToDark: 'Dunkler Modus',
@@ -1095,8 +1095,8 @@ export const UI_COPY: Record<Locale, UiCopy> = {
     footer: {
       about:
         'Centre technique et de sécurité intelligente à Dahab depuis 2006 — au service des hôtels, restaurants, commerces, villas, bureaux, résidents et voyageurs.',
-      servicesHeading: (count) => `Nos Services (${count})`,
-      contactHeading: 'Contact Direct',
+      servicesHeading: 'Nos Solutions',
+      contactHeading: 'Contactez-nous',
       whatsappShort: 'WhatsApp',
       switchToLight: 'Mode clair',
       switchToDark: 'Mode sombre',
@@ -1397,8 +1397,8 @@ export const UI_COPY: Record<Locale, UiCopy> = {
     footer: {
       about:
         'Профессиональный центр IT и систем безопасности в Дахабе с 2006 года — для отелей, ресторанов, магазинов, вилл, офисов, жителей и туристов.',
-      servicesHeading: (count) => `Услуги центра (${count})`,
-      contactHeading: 'Прямая связь',
+      servicesHeading: 'Наши решения',
+      contactHeading: 'Связаться с нами',
       whatsappShort: 'WhatsApp',
       switchToLight: 'Светлая тема',
       switchToDark: 'Тёмная тема',

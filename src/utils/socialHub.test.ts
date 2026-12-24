@@ -19,8 +19,8 @@ test('sanitizeSocialHubConfig returns defaults when given null or empty input', 
   assert.equal(cfg.brandName, 'Compu Mob');
   assert.ok(cfg.taglineEn.includes('System Solutions'));
   assert.equal(cfg.phones.length, 2);
-  assert.equal(cfg.phones[0].display, '01000512227');
-  assert.equal(cfg.phones[1].display, '01005090026');
+  assert.equal(cfg.phones[0].display, '+201000512227');
+  assert.equal(cfg.phones[1].display, '+201005090026');
   assert.ok(cfg.socials.length >= 4);
 });
 

@@ -224,7 +224,7 @@ export interface UiCopy {
   };
   footer: {
     about: string;
-    servicesHeading: (count: number) => string;
+    servicesHeading: string;
     contactHeading: string;
     whatsappShort: string;
     switchToLight: string;

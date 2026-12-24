@@ -9,7 +9,6 @@ import {
   ExternalLink,
   MapPin,
   MessageCircle,
-  Upload,
   X,
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
@@ -47,7 +46,6 @@ interface ProjectsPageProps {
   customProjects?: CmsProjectRecord[];
   portfolioDisplayMode?: PortfolioDisplayMode;
   onBackHome: () => void;
-  onOpenAdmin: () => void;
   onRequestConsultation: (serviceTitle?: string) => void;
 }
 
@@ -67,7 +65,6 @@ export function ProjectsPage({
   customProjects = [],
   portfolioDisplayMode = 'combined',
   onBackHome,
-  onOpenAdmin,
   onRequestConsultation,
 }: ProjectsPageProps) {
   const isRtl = locale === 'ar';
@@ -206,25 +203,6 @@ export function ProjectsPage({
                 >
                   <BackArrow className="w-4 h-4" aria-hidden="true" />
                   <span>{ui.backHomeBtn}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={onOpenAdmin}
-                  data-testid="projects-open-admin"
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-3.5 sm:py-3 rounded-xl sm:rounded-lg text-sm font-semibold text-[#0052cc] dark:text-blue-400 bg-blue-50 hover:bg-blue-100 dark:bg-blue-950/60 dark:hover:bg-blue-900/60 border border-blue-200 dark:border-blue-800 active:scale-[0.97] transition-all duration-150 cursor-pointer whitespace-nowrap"
-                >
-                  <Upload className="w-4 h-4" aria-hidden="true" />
-                  <span>
-                    {(
-                      {
-                        ar: 'رفع وإدارة الأعمال',
-                        en: 'Manage Projects',
-                        de: 'Projekte verwalten',
-                        fr: 'Gérer les projets',
-                        ru: 'Управление проектами',
-                      } satisfies Record<Locale, string>
-                    )[locale]}
-                  </span>
                 </button>
               </div>
             </motion.div>
