@@ -17,6 +17,7 @@ import {
   Trash2,
   Upload,
 } from 'lucide-react';
+import { MAX_SERVICE_GALLERY_IMAGES } from '../data/serviceGallery';
 import { uploadAdminImage } from '../utils/cmsService';
 import { ALL_HOME_SECTIONS, type HomeSectionId } from '../utils/cmsValidation';
 import {
@@ -325,6 +326,49 @@ export function AdminSectionsStudio({
         err instanceof Error
           ? err.message
           : 'تعذر رفع الصورة، يمكنك لصق رابط الصورة مباشرة.',
+      );
+    } finally {
+      setUploadingKey(null);
+    }
+  };
+
+  const handleUploadServiceGallery = async (
+    e: ChangeEvent<HTMLInputElement>,
+    slug: string,
+  ) => {
+    const files = Array.from(e.target.files ?? []);
+    e.target.value = '';
+    if (files.length === 0) return;
+    setUploadingKey(`service-gallery:${slug}`);
+    setUploadErr(null);
+    try {
+      const existing = draft.serviceGalleryOverrides?.[slug] ?? [];
+      const room = MAX_SERVICE_GALLERY_IMAGES - existing.length;
+      if (room <= 0) {
+        setUploadErr(
+          `الحد الأقصى ${MAX_SERVICE_GALLERY_IMAGES} صور لكل خدمة. احذف صورة أولاً.`,
+        );
+        return;
+      }
+      const uploaded: string[] = [];
+      for (const file of files.slice(0, room)) {
+        uploaded.push(await uploadAdminImage(file));
+      }
+      onChange({
+        ...draft,
+        serviceGalleryOverrides: {
+          ...draft.serviceGalleryOverrides,
+          [slug]: [...existing, ...uploaded].slice(
+            0,
+            MAX_SERVICE_GALLERY_IMAGES,
+          ),
+        },
+      });
+    } catch (err) {
+      setUploadErr(
+        err instanceof Error
+          ? err.message
+          : 'تعذر رفع صور المعرض، يمكنك لصق الروابط مباشرة من Firestore.',
       );
     } finally {
       setUploadingKey(null);
@@ -1121,61 +1165,141 @@ export function AdminSectionsStudio({
                       const customSrc = draft.serviceImageOverrides[slug] || '';
                       const previewSrc =
                         customSrc || SERVICE_MEDIA_MAP[slug]?.src || '';
+                      const gallery = draft.serviceGalleryOverrides?.[slug] ?? [];
                       return (
                         <div
                           key={slug}
-                          className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3 flex items-center gap-3"
+                          className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3 space-y-2"
                         >
-                          {previewSrc && (
-                            <img
-                              src={previewSrc}
-                              alt={label}
-                              className="w-16 h-12 rounded-lg object-cover shrink-0 bg-slate-100 dark:bg-slate-800"
-                            />
-                          )}
-                          <div className="flex-1 min-w-0 space-y-1.5">
-                            <p className="text-xs font-bold text-slate-900 dark:text-white truncate">
-                              {label}
-                            </p>
-                            <div className="flex items-center gap-1.5">
-                              <label className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-bold bg-[#0052cc] text-white hover:bg-[#003d99] cursor-pointer">
-                                {uploadingKey === `service:${slug}` ? (
-                                  <Loader2 className="w-3 h-3 animate-spin" />
-                                ) : (
-                                  <Upload className="w-3 h-3" />
+                          <div className="flex items-center gap-3">
+                            {previewSrc && (
+                              <img
+                                src={previewSrc}
+                                alt={label}
+                                className="w-16 h-12 rounded-lg object-cover shrink-0 bg-slate-100 dark:bg-slate-800"
+                              />
+                            )}
+                            <div className="flex-1 min-w-0 space-y-1.5">
+                              <p className="text-xs font-bold text-slate-900 dark:text-white truncate">
+                                {label}
+                              </p>
+                              <div className="flex items-center gap-1.5">
+                                <label className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-bold bg-[#0052cc] text-white hover:bg-[#003d99] cursor-pointer">
+                                  {uploadingKey === `service:${slug}` ? (
+                                    <Loader2 className="w-3 h-3 animate-spin" />
+                                  ) : (
+                                    <Upload className="w-3 h-3" />
+                                  )}
+                                  <span>رفع صورة</span>
+                                  <input
+                                    type="file"
+                                    accept="image/*"
+                                    className="hidden"
+                                    onChange={(e) =>
+                                      void handleUploadBuiltInImage(
+                                        e,
+                                        `service:${slug}`,
+                                      )
+                                    }
+                                  />
+                                </label>
+                                {customSrc && (
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      const nextMap = {
+                                        ...draft.serviceImageOverrides,
+                                      };
+                                      delete nextMap[slug];
+                                      onChange({
+                                        ...draft,
+                                        serviceImageOverrides: nextMap,
+                                      });
+                                    }}
+                                    className="px-2 py-1 rounded-md text-[11px] font-bold text-red-600 border border-red-200 cursor-pointer"
+                                  >
+                                    افتراضي
+                                  </button>
                                 )}
-                                <span>رفع صورة</span>
-                                <input
-                                  type="file"
-                                  accept="image/*"
-                                  className="hidden"
-                                  onChange={(e) =>
-                                    void handleUploadBuiltInImage(
-                                      e,
-                                      `service:${slug}`,
-                                    )
-                                  }
-                                />
-                              </label>
-                              {customSrc && (
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    const nextMap = {
-                                      ...draft.serviceImageOverrides,
-                                    };
-                                    delete nextMap[slug];
-                                    onChange({
-                                      ...draft,
-                                      serviceImageOverrides: nextMap,
-                                    });
-                                  }}
-                                  className="px-2 py-1 rounded-md text-[11px] font-bold text-red-600 border border-red-200 cursor-pointer"
-                                >
-                                  افتراضي
-                                </button>
-                              )}
+                              </div>
                             </div>
+                          </div>
+
+                          <div className="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-2">
+                            <div className="flex items-center justify-between gap-2">
+                              <p className="text-[11px] font-bold text-slate-500 dark:text-slate-400">
+                                صور المعرض ({gallery.length}/
+                                {MAX_SERVICE_GALLERY_IMAGES})
+                              </p>
+                              <div className="flex items-center gap-1.5">
+                                <label className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-bold bg-emerald-700 text-white hover:bg-emerald-600 cursor-pointer">
+                                  {uploadingKey === `service-gallery:${slug}` ? (
+                                    <Loader2 className="w-3 h-3 animate-spin" />
+                                  ) : (
+                                    <ImagePlus className="w-3 h-3" />
+                                  )}
+                                  <span>رفع صور للمعرض</span>
+                                  <input
+                                    type="file"
+                                    accept="image/*"
+                                    multiple
+                                    className="hidden"
+                                    onChange={(e) =>
+                                      void handleUploadServiceGallery(e, slug)
+                                    }
+                                  />
+                                </label>
+                                {gallery.length > 0 && (
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      const nextMap = {
+                                        ...draft.serviceGalleryOverrides,
+                                      };
+                                      delete nextMap[slug];
+                                      onChange({
+                                        ...draft,
+                                        serviceGalleryOverrides: nextMap,
+                                      });
+                                    }}
+                                    className="px-2 py-1 rounded-md text-[11px] font-bold text-red-600 border border-red-200 cursor-pointer"
+                                  >
+                                    مسح المعرض
+                                  </button>
+                                )}
+                              </div>
+                            </div>
+                            {gallery.length > 0 && (
+                              <div className="flex flex-wrap gap-2">
+                                {gallery.map((src, idx) => (
+                                  <div key={`${src}-${idx}`} className="relative">
+                                    <img
+                                      src={src}
+                                      alt={`صورة المعرض ${idx + 1}`}
+                                      className="w-14 h-10 rounded object-cover bg-slate-100 dark:bg-slate-800"
+                                    />
+                                    <button
+                                      type="button"
+                                      aria-label="حذف الصورة من المعرض"
+                                      onClick={() => {
+                                        onChange({
+                                          ...draft,
+                                          serviceGalleryOverrides: {
+                                            ...draft.serviceGalleryOverrides,
+                                            [slug]: gallery.filter(
+                                              (_, i) => i !== idx,
+                                            ),
+                                          },
+                                        });
+                                      }}
+                                      className="absolute -top-1 -end-1 w-4 h-4 rounded-full bg-red-600 text-white text-[10px] leading-none flex items-center justify-center cursor-pointer"
+                                    >
+                                      ×
+                                    </button>
+                                  </div>
+                                ))}
+                              </div>
+                            )}
                           </div>
                         </div>
                       );

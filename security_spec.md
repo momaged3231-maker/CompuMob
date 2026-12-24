@@ -2,7 +2,7 @@
 
 ## 1. Data Invariants & Access Matrix
 - **Global Safety Net**: Catch-all `match /{document=**} { allow read, write: if false; }` is the first block.
-- **Bootstrapped Verified Admin**: `request.auth != null && request.auth.token.email_verified == true && (request.auth.token.email == 'mohamed.maged.ali.salem@gmail.com' || exists(/databases/$(database)/documents/admins/$(request.auth.uid)))`.
+- **Bootstrapped Verified Admin**: `request.auth != null && request.auth.token.email_verified == true && (request.auth.token.email == 'alaa.radwan2006@gmail.com' || exists(/databases/$(database)/documents/admins/$(request.auth.uid)))`.
 - **`/admins/{adminId}` (PII Isolation)**:
   - Strictly admin-only read/write; no blanket `isSignedIn()` reads.
   - Strict `isValidId(adminId)` on single-document ops.
@@ -22,7 +22,7 @@
 ## 2. The "Dirty Dozen" Attack Payloads (Expected: PERMISSION_DENIED)
 1. **Unauthenticated Project Create**: Anonymous user attempts to create `/projects/hack-1`.
 2. **Non-Admin Authenticated Project Create**: Signed-in non-admin user attempts to create `/projects/hack-2`.
-3. **Unverified Admin Email Spoof**: Token has `email == 'mohamed.maged.ali.salem@gmail.com'` but `email_verified: false`.
+3. **Unverified Admin Email Spoof**: Token has `email == 'alaa.radwan2006@gmail.com'` but `email_verified: false`.
 4. **Shadow Ghost Field Injection**: Admin attempts to create/update a project with an undeclared field `isFeaturedHack: true`.
 5. **Author UID Spoofing**: Admin attempts to create a project with `authorUid: 'other-user-uid'`.
 6. **Immutable `createdAt` Tampering**: Admin attempts to update `createdAt` on an existing project.

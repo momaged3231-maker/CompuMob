@@ -12,8 +12,7 @@ const PORT = Number(process.env.PORT || 3000);
 const IS_PROD = process.env.NODE_ENV === 'production';
 const UPLOADS_DIR = path.resolve(__dirname, 'public', 'uploads');
 const ADMIN_EMAILS = new Set([
-  'mohamed.maged.ali.salem@gmail.com',
-  'momaged3231@gmail.com',
+  'alaa.radwan2006@gmail.com',
 ]);
 const MAX_UPLOAD_BYTES = 4 * 1024 * 1024; // 4 MB
 

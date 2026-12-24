@@ -995,6 +995,9 @@ function AppContent() {
                   service={activeService}
                   allServices={localizedServices}
                   serviceImageOverrides={pageSectionsConfig.serviceImageOverrides}
+                  serviceGalleryOverrides={
+                    pageSectionsConfig.serviceGalleryOverrides
+                  }
                   mobileAccessoriesOverride={
                     pageSectionsConfig.builtInOverrides.mobileAccessories
                   }

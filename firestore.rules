@@ -38,15 +38,13 @@ service cloud.firestore {
 
     function isBootstrappedAdmin() {
       return isVerifiedUser() && request.auth.token.email in [
-        'mohamed.maged.ali.salem@gmail.com',
-        'momaged3231@gmail.com'
+        'alaa.radwan2006@gmail.com'
       ];
     }
 
     function isProtectedOwnerDoc(id) {
       return id in [
-        'mohamed.maged.ali.salem@gmail.com',
-        'momaged3231@gmail.com'
+        'alaa.radwan2006@gmail.com'
       ];
     }
 
@@ -376,14 +374,43 @@ service cloud.firestore {
         && data.updatedAt is timestamp;
     }
 
+    function isValidGalleryList(value) {
+      return value is list && value.size() <= 6 && (
+        value.size() == 0 || (
+          value[0] is string && value[0].size() <= 600
+          && (value[0].matches('^https?://') || value[0].matches('^/'))
+        )
+      );
+    }
+
+    function isValidServiceGalleryMap(map) {
+      return map is map
+        && map.size() <= 12
+        && map.keys().hasOnly([
+          'cctv', 'networking', 'smart-security', 'it-support', 'audio-pa',
+          'pos', 'printing-office', 'ups-power', 'mobile-accessories'
+        ])
+        && (!('cctv' in map) || isValidGalleryList(map.cctv))
+        && (!('networking' in map) || isValidGalleryList(map.networking))
+        && (!('smart-security' in map) || isValidGalleryList(map['smart-security']))
+        && (!('it-support' in map) || isValidGalleryList(map['it-support']))
+        && (!('audio-pa' in map) || isValidGalleryList(map['audio-pa']))
+        && (!('pos' in map) || isValidGalleryList(map.pos))
+        && (!('printing-office' in map) || isValidGalleryList(map['printing-office']))
+        && (!('ups-power' in map) || isValidGalleryList(map['ups-power']))
+        && (!('mobile-accessories' in map) || isValidGalleryList(map['mobile-accessories']));
+    }
+
     function isValidPageSectionsConfig(data) {
       return data.keys().hasAll([
           'sectionOrder', 'hiddenSections', 'builtInOverrides',
-          'serviceImageOverrides', 'customSections', 'updatedByUid', 'updatedAt'
+          'serviceImageOverrides', 'serviceGalleryOverrides',
+          'customSections', 'updatedByUid', 'updatedAt'
         ])
         && data.keys().hasOnly([
           'sectionOrder', 'hiddenSections', 'builtInOverrides',
-          'serviceImageOverrides', 'customSections', 'updatedByUid', 'updatedAt'
+          'serviceImageOverrides', 'serviceGalleryOverrides',
+          'customSections', 'updatedByUid', 'updatedAt'
         ])
         && data.sectionOrder is list && data.sectionOrder.size() <= 30
         && (
@@ -399,6 +426,7 @@ service cloud.firestore {
         )
         && data.builtInOverrides is map && data.builtInOverrides.size() <= 15
         && data.serviceImageOverrides is map && data.serviceImageOverrides.size() <= 12
+        && isValidServiceGalleryMap(data.serviceGalleryOverrides)
         && data.customSections is list && data.customSections.size() <= 8
         && (
           data.customSections.size() == 0 || (
@@ -560,7 +588,8 @@ service cloud.firestore {
             && isValidPageSectionsConfig(incoming())
             && incoming().diff(existing()).affectedKeys().hasOnly([
               'sectionOrder', 'hiddenSections', 'builtInOverrides',
-              'serviceImageOverrides', 'customSections', 'updatedByUid', 'updatedAt'
+              'serviceImageOverrides', 'serviceGalleryOverrides',
+              'customSections', 'updatedByUid', 'updatedAt'
             ])
           )
         );
