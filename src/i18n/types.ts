@@ -220,6 +220,12 @@ export interface UiCopy {
     askScenarioWhatsapp: string;
     beforeLabel: string;
     afterLabel: string;
+    offerLabel: string;
+    galleryEyebrow: string;
+    galleryHeading: string;
+    galleryHint: string;
+    galleryPrev: string;
+    galleryNext: string;
     quickSwitchLabel: string;
   };
   footer: {

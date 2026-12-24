@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import { MAX_SERVICE_GALLERY_IMAGES } from '../data/serviceGallery';
 import { ALL_HOME_SECTIONS, type HomeSectionId } from './cmsValidation';
 
 export type SectionSurfaceTone = 'default' | 'surface' | 'band' | 'tinted' | 'dark';
@@ -99,6 +100,7 @@ export interface PageSectionsConfig {
   hiddenSections: string[];
   builtInOverrides: Partial<Record<HomeSectionId, BuiltInSectionOverride>>;
   serviceImageOverrides: Record<string, string>;
+  serviceGalleryOverrides: Record<string, string[]>;
   customSections: FreestyleSection[];
 }
 
@@ -147,6 +149,7 @@ export const DEFAULT_PAGE_SECTIONS_CONFIG: PageSectionsConfig = {
   hiddenSections: [],
   builtInOverrides: {},
   serviceImageOverrides: {},
+  serviceGalleryOverrides: {},
   customSections: [],
 };
 
@@ -408,6 +411,7 @@ export function sanitizePageSectionsConfig(
       hiddenSections: [],
       builtInOverrides: {},
       serviceImageOverrides: {},
+      serviceGalleryOverrides: {},
       customSections: [],
     };
   }
@@ -477,11 +481,34 @@ export function sanitizePageSectionsConfig(
     }
   });
 
+  const rawGalleryOverrides =
+    raw.serviceGalleryOverrides && typeof raw.serviceGalleryOverrides === 'object'
+      ? (raw.serviceGalleryOverrides as Record<string, unknown>)
+      : {};
+  const serviceGalleryOverrides: Record<string, string[]> = {};
+  Object.entries(rawGalleryOverrides).forEach(([slug, urls]) => {
+    const key = slug.slice(0, 40);
+    const safeUrls = Array.isArray(urls)
+      ? urls
+          .filter(isSafeSectionMediaUrl)
+          .map((url) => String(url).trim())
+          .filter(Boolean)
+      : [];
+    const uniqueUrls = Array.from(new Set(safeUrls)).slice(
+      0,
+      MAX_SERVICE_GALLERY_IMAGES,
+    );
+    if (uniqueUrls.length > 0) {
+      serviceGalleryOverrides[key] = uniqueUrls;
+    }
+  });
+
   return {
     sectionOrder,
     hiddenSections,
     builtInOverrides,
     serviceImageOverrides,
+    serviceGalleryOverrides,
     customSections: customSectionsRaw,
   };
 }

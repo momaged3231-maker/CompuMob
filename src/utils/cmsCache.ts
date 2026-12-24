@@ -21,7 +21,7 @@ import {
   type PageSectionsConfig,
 } from './pageSections';
 
-export const PUBLIC_CMS_CACHE_KEY = 'compumob_public_cms_v1';
+export const PUBLIC_CMS_CACHE_KEY = 'compumob_public_cms_v2';
 export const PUBLIC_CMS_MAX_AGE_MS = 1000 * 60 * 60 * 6; // 6 hours max stale window
 
 export interface CachedPublicCmsPayload {
