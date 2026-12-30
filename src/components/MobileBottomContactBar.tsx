@@ -31,6 +31,9 @@ export function MobileBottomContactBar({
     de: { call: 'Anrufen', whatsapp: 'WhatsApp' },
     fr: { call: 'Appeler', whatsapp: 'WhatsApp' },
     ru: { call: 'Позвонить', whatsapp: 'WhatsApp' },
+    zh: { call: '致电我们', whatsapp: 'WhatsApp' },
+    ko: { call: '전화 문의', whatsapp: 'WhatsApp' },
+    ja: { call: '電話する', whatsapp: 'WhatsApp' },
   }[locale] ?? { call: 'Call', whatsapp: 'WhatsApp' };
 
   return (

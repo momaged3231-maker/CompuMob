@@ -91,6 +91,39 @@ const ARTICLES_COPY: Record<
     whatsappPrefill: (title) =>
       `Bonjour Compu Mob, j'ai lu « ${title} » et je souhaite en savoir plus.`,
   },
+  zh: {
+    eyebrow: '技术资讯与指南',
+    heading: 'Compu Mob 技术文章与指南',
+    subtitle:
+      '专为达哈卜环境打造的监控系统、WiFi 网络及智能安防工程建议与动态。',
+    readMore: '阅读全文',
+    closeLabel: '关闭文章',
+    whatsappBtn: '通过 WhatsApp 咨询此主题',
+    whatsappPrefill: (title) =>
+      `您好 Compu Mob，我阅读了「${title}」，想进一步咨询相关细节。`,
+  },
+  ko: {
+    eyebrow: '기술 인사이트 및 소식',
+    heading: 'Compu Mob 기술 기사 및 가이드',
+    subtitle:
+      '다합 환경에 맞춘 CCTV, WiFi 네트워크 및 스마트 시스템 엔지니어링 팁과 업데이트.',
+    readMore: '전체 기사 읽기',
+    closeLabel: '기사 닫기',
+    whatsappBtn: 'WhatsApp으로 문의하기',
+    whatsappPrefill: (title) =>
+      `안녕하세요 Compu Mob, "${title}" 글을 읽고 문의드립니다.`,
+  },
+  ja: {
+    eyebrow: '技術情報・最新ニュース',
+    heading: 'Compu Mob 技術記事・ガイド',
+    subtitle:
+      'ダハブの環境に合わせた防犯カメラ、WiFiネットワーク、スマートシステムの導入ヒント。',
+    readMore: '全文を読む',
+    closeLabel: '記事を閉じる',
+    whatsappBtn: 'WhatsAppでこのトピックを質問する',
+    whatsappPrefill: (title) =>
+      `こんにちは Compu Mob、「${title}」の記事を読んでお問い合わせしました。`,
+  },
 };
 
 export function ArticlesSection({ locale, articles }: ArticlesSectionProps) {

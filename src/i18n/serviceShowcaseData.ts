@@ -1,4 +1,5 @@
 import type { Locale } from './types';
+import { JA_SHOWCASE, KO_SHOWCASE, ZH_SHOWCASE } from './showcaseCjk';
 
 export interface ServiceSpecMetric {
   value: string;
@@ -2395,6 +2396,9 @@ export const SERVICE_SHOWCASE_BY_LOCALE: Record<Locale, ShowcaseCatalog> = {
   de: DE_SHOWCASE,
   fr: FR_SHOWCASE,
   ru: RU_SHOWCASE,
+  zh: ZH_SHOWCASE,
+  ko: KO_SHOWCASE,
+  ja: JA_SHOWCASE,
 };
 
 export function getServiceShowcase(

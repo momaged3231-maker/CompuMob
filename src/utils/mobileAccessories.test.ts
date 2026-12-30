@@ -43,7 +43,7 @@ test('sanitizeSiteLayoutConfig inserts mobileAccessories right after services fo
   );
 });
 
-test('all 5 locales define complete Mobile Accessories copy and all 3 real shop photos', () => {
+test('all 8 locales define complete Mobile Accessories copy and all 3 real shop photos', () => {
   const expectedPhotos = Object.values(SHOP_ACCESSORY_PHOTOS);
   assert.equal(expectedPhotos.length, 3);
 
@@ -63,7 +63,7 @@ test('all 5 locales define complete Mobile Accessories copy and all 3 real shop 
       );
     }
   }
-  assert.equal(Object.keys(MOBILE_ACCESSORIES_CONTENT).length, 5);
+  assert.equal(Object.keys(MOBILE_ACCESSORIES_CONTENT).length, 8);
 });
 
 test('filterAccessoryCategories filters accurately and returns all for "all"', () => {

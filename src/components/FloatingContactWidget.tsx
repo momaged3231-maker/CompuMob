@@ -32,6 +32,9 @@ export function FloatingContactWidget({
     de: { call: 'Anrufen', whatsapp: 'WhatsApp' },
     fr: { call: 'Appeler', whatsapp: 'WhatsApp' },
     ru: { call: 'Звонок', whatsapp: 'WhatsApp' },
+    zh: { call: '致电', whatsapp: 'WhatsApp' },
+    ko: { call: '전화', whatsapp: 'WhatsApp' },
+    ja: { call: '電話', whatsapp: 'WhatsApp' },
   }[locale] ?? { call: 'Call', whatsapp: 'WhatsApp' };
 
   return (

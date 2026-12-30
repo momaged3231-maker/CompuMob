@@ -464,6 +464,222 @@ const ESTIMATOR_COPY: Record<Locale, EstimatorUiCopy> = {
     disclaimer:
       'Ориентировочный расчёт в EGP. Точная смета подтверждается после бесплатного осмотра объекта в Дахабе.',
   },
+  zh: {
+    eyebrow: '交互式费用估算器 · 达哈卜与南西奈',
+    heading: '即时估算监控摄像头与 WiFi 网络费用',
+    subtitle:
+      '选择摄像头数量、房间数、楼层和设备等级 — 系统将自动测算 NVR、监控硬盘、WiFi 6 AP 以及埃镑 (EGP) 预估范围。',
+    modes: {
+      bundle: { label: '监控 + WiFi 套餐', note: '立省 7%' },
+      cctv: { label: '仅监控摄像头', note: 'Tiandy 官方授权' },
+      networking: { label: '仅 WiFi 与网络', note: '全区域覆盖' },
+    },
+    presetsLabel: '达哈卜常见方案：',
+    presets: {
+      villa_assalah: '阿萨拉别墅（6个摄像头 + 5个房间）',
+      hotel_mashraba: '马什拉巴酒店（16个摄像头 + 24间客房）',
+      cafe_lighthouse: '灯塔咖啡馆（8个摄像头 + 露台）',
+      shop_office: '商铺 / 办公室（4个摄像头）',
+    },
+    propertyLabel: '物业类型',
+    properties: {
+      villa: '别墅 / 住宅',
+      hotel: '酒店 / 营地',
+      cafe: '咖啡馆 / 餐厅',
+      shop: '商铺 / 办公室',
+    },
+    areaLabel: '达哈卜区域',
+    areas: {
+      mashraba: '马什拉巴 (Mashraba)',
+      assalah: '阿萨拉 (Assalah)',
+      lighthouse: '灯塔 / 海滨步道 (Lighthouse)',
+      lagoon: '泻湖 / 马斯巴特 (Lagoon)',
+      other_sinai: '达哈卜以外（南西奈）',
+    },
+    cctvSectionTitle: '视频监控配置 (Tiandy)',
+    indoorCamerasLabel: '室内摄像头（房间 / 大堂 / 走廊）',
+    outdoorCamerasLabel: '室外防水摄像头（IP67 耐海风）',
+    cameraTierLabel: '分辨率与夜视等级',
+    cameraTiers: {
+      tiandy_2mp: { name: 'Tiandy 2MP Full HD', desc: '适合商铺与家庭的高性价比之选' },
+      tiandy_4mp_color: { name: 'Tiandy 4MP ColorMaker', desc: '全彩夜视 · 达哈卜热门首选' },
+      tiandy_8mp_ai: { name: 'Tiandy 4K / 8MP AI Pro', desc: '酒店与出入口超清细节' },
+    },
+    recordingDaysLabel: '录像保存天数',
+    daysUnit: '天',
+    netSectionTitle: 'WiFi 6 与综合布线网络',
+    roomsLabel: '房间 / 室内区域数量',
+    floorsLabel: '楼层数',
+    outdoorZonesLabel: '室外区域（花园 / 泳池 / 海滩）',
+    networkTierLabel: '网络性能等级',
+    networkTiers: {
+      home_mesh: { name: 'WiFi 6 Mesh', desc: '适合别墅、公寓及小型办公室' },
+      business_pro: { name: 'Omada / UniFi Pro', desc: '酒店级集中管理 WiFi' },
+      resort_dual_wan: { name: 'Resort Dual-WAN', desc: '双线冗余容灾 + 访客 VLAN 隔离' },
+    },
+    upsTitle: '添加 UPS 不间断电源保护',
+    upsDesc: '在停电或电压波动时持续保障录像机与 WiFi 在线运行。',
+    receiptTitle: '预估报价与配置清单',
+    estimatedRangeLabel: '全包参考价（供货 + 安装）',
+    fromWord: '起',
+    toWord: '至',
+    freeInspectionNote: '含达哈卜免费上门技术勘测',
+    outsideDahabNote: '含达哈卜以外工程团队上门差旅',
+    breakdownTitle: '费用明细',
+    estimatedTimeLabel: '预计施工周期',
+    recommendedGearLabel: '自动匹配规格',
+    sendWhatsAppBtn: '通过 WhatsApp 发送报价',
+    bookInspectionBtn: '填入免费勘测表单',
+    copyQuoteBtn: '复制摘要',
+    copiedBtn: '已复制',
+    resetBtn: '重置',
+    disclaimer:
+      '以上为埃镑 (EGP) 参考估算。精确最终报价将在达哈卜免费上门勘测后确认。',
+  },
+  ko: {
+    eyebrow: '비용 계산기 · 다합 및 남시나이',
+    heading: 'CCTV 및 WiFi 네트워크 예상 비용 즉시 확인',
+    subtitle:
+      '카메라 수, 객실 수, 층수, 장비 등급을 선택하면 NVR, 저장장치, WiFi 6 AP 및 EGP 예상 범위를 자동 계산합니다.',
+    modes: {
+      bundle: { label: 'CCTV + WiFi 패키지', note: '7% 할인' },
+      cctv: { label: 'CCTV 카메라만', note: 'Tiandy 공식' },
+      networking: { label: 'WiFi 및 네트워크만', note: '전체 커버리지' },
+    },
+    presetsLabel: '다합 추천 구성:',
+    presets: {
+      villa_assalah: '아살라 빌라 (카메라 6대 + 방 5개)',
+      hotel_mashraba: '마슈라바 호텔 (카메라 16대 + 객실 24개)',
+      cafe_lighthouse: '라이트하우스 카페 (카메라 8대 + 테라스)',
+      shop_office: '매장 / 사무실 (카메라 4대)',
+    },
+    propertyLabel: '시설 유형',
+    properties: {
+      villa: '빌라 / 주택',
+      hotel: '호텔 / 캠프',
+      cafe: '카페 / 레스토랑',
+      shop: '매장 / 사무실',
+    },
+    areaLabel: '다합 지역',
+    areas: {
+      mashraba: '마슈라바 (Mashraba)',
+      assalah: '아살라 (Assalah)',
+      lighthouse: '라이트하우스 / 해변 산책로',
+      lagoon: '라군 / 마스바트 (Lagoon)',
+      other_sinai: '다합 외곽 (남시나이)',
+    },
+    cctvSectionTitle: 'CCTV 영상보안 구성 (Tiandy)',
+    indoorCamerasLabel: '실내 카메라 (객실 / 로비 / 복도)',
+    outdoorCamerasLabel: '실외 방수 카메라 (IP67 해안용)',
+    cameraTierLabel: '해상도 및 야간 감시 등급',
+    cameraTiers: {
+      tiandy_2mp: { name: 'Tiandy 2MP Full HD', desc: '매장 및 가정용 실속형' },
+      tiandy_4mp_color: { name: 'Tiandy 4MP ColorMaker', desc: '풀컬러 야간 · 다합 인기 모델' },
+      tiandy_8mp_ai: { name: 'Tiandy 4K / 8MP AI Pro', desc: '호텔 및 출입구 초고화질' },
+    },
+    recordingDaysLabel: '녹화 보존 기간',
+    daysUnit: '일',
+    netSectionTitle: 'WiFi 6 및 유선 네트워크',
+    roomsLabel: '방 / 실내 구역 수',
+    floorsLabel: '층수',
+    outdoorZonesLabel: '실외 구역 (정원 / 수영장 / 해변)',
+    networkTierLabel: '네트워크 성능 등급',
+    networkTiers: {
+      home_mesh: { name: 'WiFi 6 Mesh', desc: '빌라, 아파트, 소규모 사무실용' },
+      business_pro: { name: 'Omada / UniFi Pro', desc: '호텔용 중앙 집중식 WiFi' },
+      resort_dual_wan: { name: 'Resort Dual-WAN', desc: '이중 회선 장애 대비 + 게스트 VLAN' },
+    },
+    upsTitle: 'UPS 비상 전원 보호 추가',
+    upsDesc: '정전이나 전압 변동 시에도 NVR 녹화와 WiFi 연결을 유지합니다.',
+    receiptTitle: '예상 견적 및 구성품',
+    estimatedRangeLabel: '턴키 예상 금액 (장비 + 설치)',
+    fromWord: '최소',
+    toWord: '~',
+    freeInspectionNote: '다합 지역 무료 현장 방문 점검 포함',
+    outsideDahabNote: '다합 외 지역 엔지니어 출장 포함',
+    breakdownTitle: '항목별 예상 내역',
+    estimatedTimeLabel: '예상 설치 기간',
+    recommendedGearLabel: '자동 산정 사양',
+    sendWhatsAppBtn: 'WhatsApp으로 견적 보내기',
+    bookInspectionBtn: '무료 점검 신청서에 채우기',
+    copyQuoteBtn: '요약 복사',
+    copiedBtn: '복사됨',
+    resetBtn: '초기화',
+    disclaimer:
+      '표시된 금액은 EGP 기준 참고 예상치입니다. 정확한 최종 견적은 다합 무료 현장 점검 후 확정됩니다.',
+  },
+  ja: {
+    eyebrow: '費用見積もりツール · ダハブ & 南シナイ',
+    heading: '防犯カメラ・WiFiネットワークの概算費用をすぐ計算',
+    subtitle:
+      'カメラ台数、部屋数、階数、グレードを選ぶだけで、NVR容量・録画HDD・WiFi 6 AP数とEGPの目安金額を算出します。',
+    modes: {
+      bundle: { label: 'カメラ + WiFi セット', note: '7%割引' },
+      cctv: { label: '防犯カメラのみ', note: 'Tiandy正規' },
+      networking: { label: 'WiFi・ネットワークのみ', note: '全域カバー' },
+    },
+    presetsLabel: 'ダハブ定番プラン:',
+    presets: {
+      villa_assalah: 'アサラのヴィラ（カメラ6台 + 5部屋）',
+      hotel_mashraba: 'マシュラバのホテル（カメラ16台 + 24室）',
+      cafe_lighthouse: 'ライトハウスのカフェ（カメラ8台 + テラス）',
+      shop_office: '店舗 / オフィス（カメラ4台）',
+    },
+    propertyLabel: '施設タイプ',
+    properties: {
+      villa: 'ヴィラ / 住宅',
+      hotel: 'ホテル / キャンプ',
+      cafe: 'カフェ / レストラン',
+      shop: '店舗 / オフィス',
+    },
+    areaLabel: 'ダハブのエリア',
+    areas: {
+      mashraba: 'マシュラバ (Mashraba)',
+      assalah: 'アサラ (Assalah)',
+      lighthouse: 'ライトハウス / 海沿い遊歩道',
+      lagoon: 'ラグーン / マスバト (Lagoon)',
+      other_sinai: 'ダハブ郊外（南シナイ）',
+    },
+    cctvSectionTitle: '防犯カメラ構成 (Tiandy)',
+    indoorCamerasLabel: '屋内カメラ（部屋 / ロビー / 廊下）',
+    outdoorCamerasLabel: '屋外防水カメラ（IP67 耐塩仕様）',
+    cameraTierLabel: '解像度・ナイトビジョングレード',
+    cameraTiers: {
+      tiandy_2mp: { name: 'Tiandy 2MP Full HD', desc: '店舗・自宅向けの高コスパモデル' },
+      tiandy_4mp_color: { name: 'Tiandy 4MP ColorMaker', desc: 'フルカラー暗視 · ダハブ一番人気' },
+      tiandy_8mp_ai: { name: 'Tiandy 4K / 8MP AI Pro', desc: 'ホテル・エントランス向け超高精細' },
+    },
+    recordingDaysLabel: '録画保存期間',
+    daysUnit: '日',
+    netSectionTitle: 'WiFi 6 & 配線ネットワーク',
+    roomsLabel: '部屋 / 屋内ゾーン数',
+    floorsLabel: '階数',
+    outdoorZonesLabel: '屋外ゾーン（庭 / プール / ビーチ）',
+    networkTierLabel: 'ネットワークグレード',
+    networkTiers: {
+      home_mesh: { name: 'WiFi 6 Mesh', desc: 'ヴィラ・アパート・小規模オフィス向け' },
+      business_pro: { name: 'Omada / UniFi Pro', desc: 'ホテル向け集中管理WiFi' },
+      resort_dual_wan: { name: 'Resort Dual-WAN', desc: '回線二重化 + ゲストVLAN分離' },
+    },
+    upsTitle: 'UPS 無停電電源保護を追加',
+    upsDesc: '停電や電圧変動時もNVR録画とWiFiを途切れず維持します。',
+    receiptTitle: '概算お見積りと推奨構成',
+    estimatedRangeLabel: '導入概算レンジ（機器 + 施工）',
+    fromWord: '目安',
+    toWord: '〜',
+    freeInspectionNote: 'ダハブ市内の無料現地調査を含む',
+    outsideDahabNote: 'ダハブ市外への出張費を含む',
+    breakdownTitle: '概算内訳',
+    estimatedTimeLabel: '標準工期',
+    recommendedGearLabel: '自動算出スペック',
+    sendWhatsAppBtn: 'WhatsAppで見積もりを送る',
+    bookInspectionBtn: '無料調査フォームに入力',
+    copyQuoteBtn: '概要をコピー',
+    copiedBtn: 'コピーしました',
+    resetBtn: 'リセット',
+    disclaimer:
+      '金額はEGPの概算目安です。正確な最終見積もりはダハブでの無料現地調査後にご提示します。',
+  },
 };
 
 function StepperSlider({
@@ -691,7 +907,13 @@ export function CostEstimatorSection({
             ? `-${config.pricingRules.bundleDiscountPercent} % intégré`
             : locale === 'ru'
               ? `Скидка ${config.pricingRules.bundleDiscountPercent}%`
-              : `Save ${config.pricingRules.bundleDiscountPercent}%`
+              : locale === 'zh'
+                ? `立省 ${config.pricingRules.bundleDiscountPercent}%`
+                : locale === 'ko'
+                  ? `${config.pricingRules.bundleDiscountPercent}% 할인`
+                  : locale === 'ja'
+                    ? `${config.pricingRules.bundleDiscountPercent}%割引`
+                    : `Save ${config.pricingRules.bundleDiscountPercent}%`
       : ui.modes.bundle.note;
 
   return (

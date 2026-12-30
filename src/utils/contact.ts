@@ -170,6 +170,27 @@ const WHATSAPP_LABELS: Record<
     service: 'Услуга',
     details: 'Детали',
   },
+  zh: {
+    intro: '您好 Compu Mob 达哈卜 — 免费咨询与现场勘测预约：',
+    name: '姓名',
+    phone: '电话',
+    service: '服务项目',
+    details: '详情',
+  },
+  ko: {
+    intro: '안녕하세요 Compu Mob 다합 — 무료 상담 및 현장 방문 요청:',
+    name: '이름',
+    phone: '전화번호',
+    service: '서비스',
+    details: '세부 내용',
+  },
+  ja: {
+    intro: 'こんにちは Compu Mob ダハブ — 無料相談・現地調査のご依頼:',
+    name: 'お名前',
+    phone: '電話番号',
+    service: 'サービス',
+    details: '詳細',
+  },
 };
 
 export function formatConsultationWhatsAppMessage(

@@ -1,6 +1,6 @@
 import type { FaqItem, ProcessStep, SectorId } from '../data/services';
 
-export type Locale = 'ar' | 'en' | 'de' | 'fr' | 'ru';
+export type Locale = 'ar' | 'en' | 'de' | 'fr' | 'ru' | 'zh' | 'ko' | 'ja';
 
 export interface LocaleMeta {
   code: Locale;
@@ -45,6 +45,27 @@ export const SUPPORTED_LOCALES: LocaleMeta[] = [
     nativeName: 'Русский',
     dir: 'ltr',
     htmlLang: 'ru',
+  },
+  {
+    code: 'zh',
+    shortLabel: 'ZH',
+    nativeName: '中文',
+    dir: 'ltr',
+    htmlLang: 'zh-Hans',
+  },
+  {
+    code: 'ko',
+    shortLabel: 'KO',
+    nativeName: '한국어',
+    dir: 'ltr',
+    htmlLang: 'ko',
+  },
+  {
+    code: 'ja',
+    shortLabel: 'JA',
+    nativeName: '日本語',
+    dir: 'ltr',
+    htmlLang: 'ja',
   },
 ];
 

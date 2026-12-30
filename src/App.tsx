@@ -1056,6 +1056,9 @@ function AppContent() {
                 de: 'Nach oben',
                 fr: 'Haut de page',
                 ru: 'Наверх',
+                zh: '返回顶部',
+                ko: '맨 위로',
+                ja: 'トップへ戻る',
               } satisfies Record<Locale, string>
             )[locale]
           }

@@ -30,9 +30,9 @@ import {
   GOOGLE_REVIEWS_UI,
 } from '../data/googleReviews';
 
-test('catalog contains all 9 required services with complete fields across all 5 languages', () => {
+test('catalog contains all 9 required services with complete fields across all 8 languages', () => {
   assert.equal(SERVICES.length, 9);
-  assert.equal(SUPPORTED_LOCALES.length, 5);
+  assert.equal(SUPPORTED_LOCALES.length, 8);
 
   for (const loc of SUPPORTED_LOCALES) {
     const copy = UI_COPY[loc.code];
@@ -78,22 +78,34 @@ test('catalog contains all 9 required services with complete fields across all 5
   const upsDe = getLocalizedServiceBySlug('de', 'ups-power');
   const upsFr = getLocalizedServiceBySlug('fr', 'ups-power');
   const upsRu = getLocalizedServiceBySlug('ru', 'ups-power');
+  const upsZh = getLocalizedServiceBySlug('zh', 'ups-power');
+  const upsKo = getLocalizedServiceBySlug('ko', 'ups-power');
+  const upsJa = getLocalizedServiceBySlug('ja', 'ups-power');
   assert.equal(upsAr?.title, 'حلول الطاقة وتركيب أجهزة UPS');
   assert.ok(upsEn?.title.includes('UPS'));
   assert.ok(upsDe?.title.includes('UPS'));
   assert.ok(upsFr?.title.includes('UPS'));
   assert.ok(upsRu?.title.includes('UPS'));
+  assert.ok(upsZh?.title.includes('UPS'));
+  assert.ok(upsKo?.title.includes('UPS'));
+  assert.ok(upsJa?.title.includes('UPS'));
 
   const accAr = getLocalizedServiceBySlug('ar', 'mobile-accessories');
   const accEn = getLocalizedServiceBySlug('en', 'mobile-accessories');
   const accDe = getLocalizedServiceBySlug('de', 'mobile-accessories');
   const accFr = getLocalizedServiceBySlug('fr', 'mobile-accessories');
   const accRu = getLocalizedServiceBySlug('ru', 'mobile-accessories');
+  const accZh = getLocalizedServiceBySlug('zh', 'mobile-accessories');
+  const accKo = getLocalizedServiceBySlug('ko', 'mobile-accessories');
+  const accJa = getLocalizedServiceBySlug('ja', 'mobile-accessories');
   assert.ok(accAr?.title.includes('إكسسوارات'));
   assert.ok(accEn?.title.includes('Accessories'));
   assert.ok(accDe?.title.includes('Zubehör'));
   assert.ok(accFr?.title.includes('Accessoires'));
   assert.ok(accRu?.title.toLowerCase().includes('аксессуары'));
+  assert.ok(accZh?.title.includes('配件'));
+  assert.ok(accKo?.title.includes('액세서리'));
+  assert.ok(accJa?.title.includes('アクセサリー'));
 });
 
 test('both official phone numbers are present', () => {
@@ -179,7 +191,7 @@ test('service lookup and sector filtering work accurately', () => {
   assert.equal(related.some((s) => s.slug === 'cctv'), false);
 });
 
-test('portfolio projects catalog has 8 complete projects with multi-photo galleries across all 5 languages', () => {
+test('portfolio projects catalog has 8 complete projects with multi-photo galleries across all 8 languages', () => {
   for (const loc of SUPPORTED_LOCALES) {
     assert.ok(PORTFOLIO_UI[loc.code].navLabel.length > 0);
     const projects = getLocalizedProjects(loc.code);
@@ -206,7 +218,7 @@ test('portfolio projects catalog has 8 complete projects with multi-photo galler
   }
 });
 
-test('Google Maps profile and customer reviews are valid and filterable across all 5 languages', () => {
+test('Google Maps profile and customer reviews are valid and filterable across all 8 languages', () => {
   assert.equal(COMPUMOB_MAPS_PROFILE.rating, 4.5);
   assert.ok(COMPUMOB_MAPS_PROFILE.totalReviews >= 38);
   assert.ok(COMPUMOB_MAPS_PROFILE.mapsPlaceUrl.includes('google.com/maps/place/Compu+Mob'));

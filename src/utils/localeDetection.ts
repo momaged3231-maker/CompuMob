@@ -28,10 +28,10 @@ export function extractPrimaryLanguageTag(rawTag: string): string {
 
 /**
  * Matches a prioritized list of device/browser language tags against our
- * 5 supported locales (ar, en, de, fr, ru).
+ * 8 supported locales (ar, en, de, fr, ru, zh, ko, ja).
  *
  * - Returns the first supported language in the user's preference list.
- * - If the device reports valid foreign language(s) outside the 5 supported
+ * - If the device reports valid foreign language(s) outside the 8 supported
  *   locales (e.g. Italian, Spanish, Polish), falls back to English ('en')
  *   so international visitors in Dahab get a readable LTR interface.
  * - If no device languages are available, falls back to `emptyFallback` ('ar').

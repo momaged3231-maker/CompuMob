@@ -92,6 +92,9 @@ export function Footer({
                     de: 'Kontakt- & QR-Karte',
                     fr: 'Carte Contact & QR',
                     ru: 'Визитка и QR-код',
+                    zh: '联系与二维码名片',
+                    ko: '연락처 및 QR 카드',
+                    ja: '連絡先 & QRカード',
                   } satisfies Record<Locale, string>
                 )[locale]}
               </button>

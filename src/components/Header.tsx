@@ -43,6 +43,9 @@ const BUILTIN_NAV_LABELS: Record<string, Record<Locale, string>> = {
     de: 'Handyzubehör',
     fr: 'Accessoires Mobile',
     ru: 'Аксессуары',
+    zh: '手机配件',
+    ko: '모바일 액세서리',
+    ja: 'スマホアクセサリー',
   },
   estimator: {
     ar: 'حاسبة التكلفة',
@@ -50,6 +53,9 @@ const BUILTIN_NAV_LABELS: Record<string, Record<Locale, string>> = {
     de: 'Kostenrechner',
     fr: 'Estimateur',
     ru: 'Калькулятор',
+    zh: '费用估算',
+    ko: '비용 계산기',
+    ja: '費用見積もり',
   },
   connect: {
     ar: 'بطاقة التواصل و QR',
@@ -57,6 +63,9 @@ const BUILTIN_NAV_LABELS: Record<string, Record<Locale, string>> = {
     de: 'Kontakt- & QR-Karte',
     fr: 'Carte Contact & QR',
     ru: 'Визитка и QR',
+    zh: '联系与二维码',
+    ko: '연락처 및 QR',
+    ja: '連絡先 & QR',
   },
   contact: {
     ar: 'تواصل معنا',
@@ -64,6 +73,9 @@ const BUILTIN_NAV_LABELS: Record<string, Record<Locale, string>> = {
     de: 'Kontakt',
     fr: 'Contact',
     ru: 'Контакты',
+    zh: '联系我们',
+    ko: '문의하기',
+    ja: 'お問い合わせ',
   },
   reviews: {
     ar: 'تقييمات العملاء',
@@ -71,6 +83,9 @@ const BUILTIN_NAV_LABELS: Record<string, Record<Locale, string>> = {
     de: 'Bewertungen',
     fr: 'Avis',
     ru: 'Отзывы',
+    zh: '客户评价',
+    ko: '고객 후기',
+    ja: 'お客様の声',
   },
   articles: {
     ar: 'المقالات',
@@ -78,6 +93,9 @@ const BUILTIN_NAV_LABELS: Record<string, Record<Locale, string>> = {
     de: 'Artikel',
     fr: 'Articles',
     ru: 'Статьи',
+    zh: '技术文章',
+    ko: '기술 가이드',
+    ja: '記事・ガイド',
   },
   portfolio: {
     ar: 'أعمالنا',
@@ -85,6 +103,9 @@ const BUILTIN_NAV_LABELS: Record<string, Record<Locale, string>> = {
     de: 'Projekte',
     fr: 'Projets',
     ru: 'Проекты',
+    zh: '案例展示',
+    ko: '시공 사례',
+    ja: '施工事例',
   },
 };
 
@@ -116,6 +137,21 @@ const QUICK_ACTION_LABELS: Record<
     call: 'Позвонить',
     qrCard: 'Визитка и QR-код',
     hiddenPreview: 'Шапка скрыта для посетителей (предпросмотр админа)',
+  },
+  zh: {
+    call: '直接致电',
+    qrCard: '联系与二维码',
+    hiddenPreview: '顶部导航当前对访客隐藏（管理员预览）',
+  },
+  ko: {
+    call: '전화 걸기',
+    qrCard: '연락처 및 QR 카드',
+    hiddenPreview: '헤더가 현재 방문자에게 숨겨져 있습니다 (관리자 미리보기)',
+  },
+  ja: {
+    call: '電話をかける',
+    qrCard: '連絡先 & QRカード',
+    hiddenPreview: 'ヘッダーは現在非表示です（管理者プレビュー）',
   },
 };
 

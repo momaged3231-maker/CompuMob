@@ -1,5 +1,6 @@
 import { SERVICES, type ServiceItem } from '../data/services';
 import type { Locale } from './types';
+import { JA_SERVICES, KO_SERVICES, ZH_SERVICES } from './servicesCjk';
 
 type LocalizedServiceFields = Omit<
   ServiceItem,
@@ -1291,6 +1292,9 @@ const SERVICE_TRANSLATIONS: Record<
       whatsappPrefill: 'Здравствуйте, Compu Mob! Хочу уточнить наличие и цены на мобильные аксессуары в Дахабе.',
     },
   },
+  zh: ZH_SERVICES,
+  ko: KO_SERVICES,
+  ja: JA_SERVICES,
 };
 
 export function getLocalizedServices(locale: Locale): ServiceItem[] {
