@@ -38,13 +38,15 @@ service cloud.firestore {
 
     function isBootstrappedAdmin() {
       return isVerifiedUser() && request.auth.token.email in [
-        'alaa.radwan2006@gmail.com'
+        'alaa.radwan2006@gmail.com',
+        'mohamed.maged.ali.salem@gmail.com'
       ];
     }
 
     function isProtectedOwnerDoc(id) {
       return id in [
-        'alaa.radwan2006@gmail.com'
+        'alaa.radwan2006@gmail.com',
+        'mohamed.maged.ali.salem@gmail.com'
       ];
     }
 

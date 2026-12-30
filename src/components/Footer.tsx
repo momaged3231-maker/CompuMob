@@ -1,4 +1,4 @@
-import { MessageCircle, Phone } from 'lucide-react';
+import { MessageCircle, Phone, Star } from 'lucide-react';
 import { COMPUMOB_MAPS_PROFILE, GOOGLE_REVIEWS_UI } from '../data/googleReviews';
 import { PORTFOLIO_UI } from '../data/projects';
 import {
@@ -71,10 +71,11 @@ export function Footer({
                 href={COMPUMOB_MAPS_PROFILE.mapsPlaceUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-amber-400 hover:text-amber-300 transition-colors tabular-nums"
+                className="inline-flex items-center gap-1 text-amber-400 hover:text-amber-300 transition-colors tabular-nums"
               >
-                {COMPUMOB_MAPS_PROFILE.rating.toFixed(1)} ★{' '}
-                {GOOGLE_REVIEWS_UI[locale].verifiedOnMapsLabel}
+                <span>{COMPUMOB_MAPS_PROFILE.rating.toFixed(1)}</span>
+                <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400 shrink-0" aria-hidden="true" />
+                <span>{GOOGLE_REVIEWS_UI[locale].verifiedOnMapsLabel}</span>
               </a>
               <span aria-hidden="true" className="text-slate-700">
                 ·
@@ -132,15 +133,15 @@ export function Footer({
               {CONTACT_PHONES.map((contact) => (
                 <li
                   key={contact.display}
-                  className="flex items-center justify-between gap-2"
+                  className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 min-w-0"
                 >
                   <a
                     href={`tel:${contact.display}`}
                     dir="ltr"
-                    className="inline-flex items-center gap-2 tabular-nums text-slate-200 hover:text-white transition-colors"
+                    className="inline-flex items-center gap-2 tabular-nums text-slate-200 hover:text-white transition-colors shrink-0"
                   >
                     <Phone
-                      className="w-4 h-4 text-blue-400"
+                      className="w-4 h-4 text-blue-400 shrink-0"
                       aria-hidden="true"
                     />
                     <span>{contact.display}</span>
@@ -153,9 +154,9 @@ export function Footer({
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={`${copy.footer.whatsappShort} ${contact.display}`}
-                    className="text-xs font-semibold text-emerald-400 hover:text-emerald-300 inline-flex items-center gap-1"
+                    className="text-xs font-semibold text-emerald-400 hover:text-emerald-300 inline-flex items-center gap-1 shrink-0"
                   >
-                    <MessageCircle className="w-3.5 h-3.5" aria-hidden="true" />
+                    <MessageCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                     <span>{copy.footer.whatsappShort}</span>
                   </a>
                 </li>

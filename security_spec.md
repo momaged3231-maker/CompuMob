@@ -2,7 +2,7 @@
 
 ## 1. Data Invariants & Access Matrix
 - **Global Safety Net**: Catch-all `match /{document=**} { allow read, write: if false; }` is the first block.
-- **Bootstrapped Verified Admin**: `request.auth != null && request.auth.token.email_verified == true && (request.auth.token.email == 'alaa.radwan2006@gmail.com' || exists(/databases/$(database)/documents/admins/$(request.auth.uid)))`.
+- **Bootstrapped Verified Admin**: `request.auth != null && request.auth.token.email_verified == true && (request.auth.token.email in ['alaa.radwan2006@gmail.com', 'mohamed.maged.ali.salem@gmail.com'] || exists(/databases/$(database)/documents/admins/$(request.auth.uid)) || exists(/databases/$(database)/documents/admins/$(request.auth.token.email)))`.
 - **`/admins/{adminId}` (PII Isolation)**:
   - Strictly admin-only read/write; no blanket `isSignedIn()` reads.
   - Strict `isValidId(adminId)` on single-document ops.

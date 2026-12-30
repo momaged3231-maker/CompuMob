@@ -31,12 +31,14 @@ import {
   UserPlus,
   X,
 } from 'lucide-react';
+import { motion } from 'motion/react';
 import { getBackgroundPatternById } from '../data/backgroundPatterns';
 import { AdminBackgroundStudio } from './AdminBackgroundStudio';
 import { AdminEstimatorSettings } from './AdminEstimatorSettings';
 import { AdminHeaderSettings } from './AdminHeaderSettings';
 import { AdminSectionsStudio } from './AdminSectionsStudio';
 import { AdminSocialHubSettings } from './AdminSocialHubSettings';
+import { BlurSwap, CalmRise, MOTION_TOKENS } from './MotionPrimitives';
 import type { ProjectCategoryId, ProjectPhoto } from '../data/projects';
 import {
   BOOTSTRAPPED_ADMIN_EMAILS,
@@ -282,9 +284,20 @@ export function AdminDashboard({
     code?: string;
     message: string;
     isUnauthorizedDomain?: boolean;
+    isProviderDisabled?: boolean;
   } | null>(null);
   const [copiedDomain, setCopiedDomain] = useState(false);
   const [signingIn, setSigningIn] = useState(false);
+  const [authTimedOut, setAuthTimedOut] = useState(false);
+
+  useEffect(() => {
+    if (authReady) {
+      setAuthTimedOut(false);
+      return;
+    }
+    const timer = window.setTimeout(() => setAuthTimedOut(true), 10000);
+    return () => window.clearTimeout(timer);
+  }, [authReady]);
 
   // Admin data lists
   const [projects, setProjects] = useState<CmsProjectRecord[]>([]);
@@ -528,6 +541,25 @@ export function AdminDashboard({
           message:
             'المتصفح قام بحظر النافذة المنبثقة لتسجيل الدخول. اسمح بالنوافذ المنبثقة لهذا الموقع ثم أعد المحاولة.',
         });
+      } else if (
+        code === 'auth/operation-not-allowed' ||
+        rawMsg.includes('operation-not-allowed')
+      ) {
+        setAuthError({
+          code: 'auth/operation-not-allowed',
+          isProviderDisabled: true,
+          message:
+            'تسجيل الدخول بحساب Google غير مفعّل بعد في إعدادات Firebase Authentication.',
+        });
+      } else if (
+        code === 'auth/network-request-failed' ||
+        rawMsg.includes('network-request-failed')
+      ) {
+        setAuthError({
+          code: 'auth/network-request-failed',
+          message:
+            'تعذر الاتصال بخدمة تسجيل الدخول. تحقق من اتصال الإنترنت ثم أعد المحاولة.',
+        });
       } else {
         setAuthError({
           code: code || undefined,
@@ -535,6 +567,27 @@ export function AdminDashboard({
             'تعذر إتمام تسجيل الدخول بحساب Google. تأكد من السماح بالنافذة المنبثقة أو من تفعيل النطاق في إعدادات Firebase ثم حاول مرة أخرى.',
         });
       }
+    } finally {
+      setSigningIn(false);
+    }
+  };
+
+  const handleSwitchGoogleAccount = async () => {
+    setAuthError(null);
+    setSigningIn(true);
+    try {
+      await signOutAdmin();
+      await signInWithGoogleAdmin();
+    } catch (error) {
+      const errObj = error as { code?: string; message?: string } | null;
+      const code = errObj?.code || '';
+      setAuthError({
+        code: code || undefined,
+        message:
+          code === 'auth/popup-closed-by-user'
+            ? 'تم إغلاق نافذة اختيار الحساب قبل إتمام الدخول.'
+            : 'تعذر تبديل الحساب الآن. يمكنك المحاولة مرة أخرى.',
+      });
     } finally {
       setSigningIn(false);
     }
@@ -1017,11 +1070,27 @@ export function AdminDashboard({
       <section
         dir="rtl"
         data-testid="admin-dashboard"
-        className="min-h-[70vh] tech-bg-surface py-16 px-4 flex items-center justify-center"
+        className="min-h-[70vh] bg-slate-50 dark:bg-slate-950 py-16 px-4 flex items-center justify-center"
       >
-        <div className="flex items-center gap-3 text-slate-600 dark:text-slate-300 text-sm font-semibold">
-          <Loader2 className="w-5 h-5 animate-spin text-[#0052cc] dark:text-blue-400" />
-          <span>جاري التحقق من جلسة الإدارة...</span>
+        <div className="flex flex-col items-center gap-4 text-center max-w-sm">
+          <div className="flex items-center gap-3 text-slate-700 dark:text-slate-300 text-sm font-semibold">
+            <Loader2 className="w-5 h-5 animate-spin text-[#0052cc] dark:text-blue-400" />
+            <span>
+              {authTimedOut
+                ? 'استغرق التحقق وقتاً أطول من المعتاد.'
+                : 'جاري التحقق من جلسة الإدارة...'}
+            </span>
+          </div>
+          {authTimedOut && (
+            <button
+              type="button"
+              onClick={() => window.location.reload()}
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-xs font-semibold text-white bg-[#0052cc] hover:bg-[#003d99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-blue-600 cursor-pointer"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              <span>إعادة المحاولة</span>
+            </button>
+          )}
         </div>
       </section>
     );
@@ -1032,26 +1101,22 @@ export function AdminDashboard({
     const currentHost =
       typeof window !== 'undefined' ? window.location.hostname : '';
     const firebaseAuthSettingsUrl = `https://console.firebase.google.com/project/${FIREBASE_PROJECT_ID}/authentication/settings`;
+    const firebaseSignInProvidersUrl = `https://console.firebase.google.com/project/${FIREBASE_PROJECT_ID}/authentication/providers`;
 
     return (
       <section
         dir="rtl"
         data-testid="admin-dashboard"
-        className="min-h-[calc(100vh-140px)] tech-bg-hero py-8 sm:py-12 px-4 flex items-center justify-center"
+        className="min-h-[calc(100vh-80px)] bg-slate-50 dark:bg-slate-950 py-10 sm:py-16 px-4 flex items-center justify-center"
       >
-        <div className="w-full max-w-lg rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-lg p-6 sm:p-8 space-y-5">
-          <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-xl bg-blue-50 dark:bg-blue-950/70 border border-blue-200 dark:border-blue-800 flex items-center justify-center shrink-0">
-              <ShieldCheck className="w-6 h-6 text-[#0052cc] dark:text-blue-400" />
-            </div>
-            <div>
-              <p className="text-xs font-semibold text-[#0052cc] dark:text-blue-400">
-                Compu Mob · إدارة المحتوى
-              </p>
-              <h1 className="text-xl sm:text-2xl font-extrabold text-slate-950 dark:text-white">
-                لوحة تحكم الموقع
-              </h1>
-            </div>
+        <CalmRise className="w-full max-w-md rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 sm:p-8 space-y-6">
+          <div className="space-y-1.5 pb-4 border-b border-slate-100 dark:border-slate-800">
+            <p className="text-xs font-semibold text-[#0052cc] dark:text-blue-400">
+              Compu Mob — إدارة المحتوى
+            </p>
+            <h1 className="text-xl sm:text-2xl font-extrabold text-slate-950 dark:text-white tracking-tight">
+              لوحة تحكم الموقع
+            </h1>
           </div>
 
           <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
@@ -1108,44 +1173,90 @@ export function AdminDashboard({
                 </div>
               )}
 
-              {authError.code && !authError.isUnauthorizedDomain && (
-                <p dir="ltr" className="text-[11px] font-mono opacity-80">
-                  {authError.code}
-                </p>
+              {authError.isProviderDisabled && (
+                <div className="p-3 rounded-lg bg-white dark:bg-slate-900 border border-red-200/80 dark:border-red-900 text-slate-700 dark:text-slate-200 space-y-2 text-xs">
+                  <p className="font-bold text-slate-900 dark:text-white">
+                    لتفعيل تسجيل الدخول بحساب Google في Firebase:
+                  </p>
+                  <ol className="list-decimal list-inside space-y-1">
+                    <li>افتح تبويب <strong dir="ltr">Sign-in method</strong> من الرابط بالأسفل.</li>
+                    <li>فعّل خيار <strong dir="ltr">Google</strong> ثم اضغط <strong dir="ltr">Save</strong>.</li>
+                  </ol>
+                  <a
+                    href={firebaseSignInProvidersUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-[#0052cc] dark:text-blue-400 font-bold hover:underline pt-1"
+                  >
+                    <ExternalLink className="w-3.5 h-3.5" />
+                    <span>فتح Sign-in method في Firebase</span>
+                  </a>
+                </div>
               )}
+
+              {authError.code &&
+                !authError.isUnauthorizedDomain &&
+                !authError.isProviderDisabled && (
+                  <p dir="ltr" className="text-[11px] font-mono opacity-80">
+                    {authError.code}
+                  </p>
+                )}
             </div>
           )}
 
           <div className="space-y-3">
-            <button
+            <motion.button
               type="button"
+              whileTap={{ scale: 0.985 }}
+              transition={{ duration: MOTION_TOKENS.duration.instant, ease: MOTION_TOKENS.ease }}
               onClick={handleGoogleSignIn}
               disabled={signingIn}
               data-testid="admin-google-signin"
-              className="w-full inline-flex items-center justify-center gap-2.5 px-5 py-3.5 rounded-xl text-sm sm:text-base font-bold text-white bg-[#0052cc] hover:bg-[#003d99] disabled:opacity-60 transition-colors cursor-pointer"
+              className="w-full inline-flex items-center justify-center gap-3 px-5 py-3.5 rounded-lg text-sm sm:text-base font-bold text-white bg-[#0052cc] hover:bg-[#003d99] disabled:opacity-60 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-blue-600 dark:focus-visible:ring-offset-slate-900"
             >
               {signingIn ? (
                 <Loader2 className="w-5 h-5 animate-spin" />
               ) : (
-                <ShieldCheck className="w-5 h-5" />
+                <span className="w-6 h-6 rounded-md bg-white flex items-center justify-center shrink-0">
+                  <img
+                    src="/assets/icons/google.svg"
+                    alt=""
+                    width={16}
+                    height={16}
+                    className="w-4 h-4"
+                    aria-hidden="true"
+                  />
+                </span>
               )}
-              <span>
+              <BlurSwap swapKey={signingIn ? 'signing-in' : 'idle'}>
                 {signingIn
                   ? 'جاري فتح نافذة Google...'
                   : 'تسجيل الدخول بحساب Google'}
-              </span>
-            </button>
+              </BlurSwap>
+            </motion.button>
 
-            <button
+            <motion.button
               type="button"
+              whileTap={{ scale: 0.985 }}
+              transition={{ duration: MOTION_TOKENS.duration.instant, ease: MOTION_TOKENS.ease }}
               onClick={onBackHome}
-              className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-sm font-semibold text-slate-700 dark:text-slate-200 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition-colors cursor-pointer"
+              className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg text-sm font-semibold text-slate-700 dark:text-slate-200 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-slate-400 dark:focus-visible:ring-offset-slate-900"
             >
               <ArrowRight className="w-4 h-4" />
               <span>العودة إلى الموقع الرئيسي</span>
-            </button>
+            </motion.button>
           </div>
-        </div>
+
+          <p className="text-[11px] text-center text-slate-500 dark:text-slate-400 leading-relaxed">
+            مخصص لحسابات الإدارة المعتمدة عبر{' '}
+            <code
+              dir="ltr"
+              className="inline-block font-mono text-slate-700 dark:text-slate-300 whitespace-nowrap"
+            >
+              #/admin
+            </code>
+          </p>
+        </CalmRise>
       </section>
     );
   }
@@ -1156,7 +1267,7 @@ export function AdminDashboard({
       <section
         dir="rtl"
         data-testid="admin-dashboard"
-        className="min-h-[75vh] tech-bg-hero py-14 sm:py-20 px-4 flex items-center justify-center"
+        className="min-h-[calc(100vh-80px)] bg-slate-50 dark:bg-slate-950 py-10 sm:py-16 px-4 flex items-center justify-center"
       >
         <div className="w-full max-w-lg rounded-2xl bg-white dark:bg-slate-900 border border-red-200 dark:border-red-900 shadow-lg p-6 sm:p-8 space-y-5">
           <div className="flex items-center gap-3">
@@ -1180,18 +1291,32 @@ export function AdminDashboard({
           <div className="flex flex-col sm:flex-row gap-3">
             <button
               type="button"
+              onClick={() => void handleSwitchGoogleAccount()}
+              disabled={signingIn}
+              data-testid="admin-switch-account"
+              className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-sm font-bold text-white bg-[#0052cc] hover:bg-[#003d99] disabled:opacity-60 transition-colors cursor-pointer"
+            >
+              {signingIn ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                <ShieldCheck className="w-4 h-4" />
+              )}
+              <span>الدخول بحساب Google آخر</span>
+            </button>
+            <button
+              type="button"
               onClick={() => void signOutAdmin()}
-              className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-sm font-bold text-white bg-red-600 hover:bg-red-700 transition-colors cursor-pointer"
+              className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-sm font-bold text-red-700 dark:text-red-300 bg-red-50 dark:bg-red-950/60 border border-red-200 dark:border-red-900 hover:bg-red-100 dark:hover:bg-red-950 transition-colors cursor-pointer"
             >
               <LogOut className="w-4 h-4" />
-              <span>تسجيل الخروج وتبديل الحساب</span>
+              <span>تسجيل الخروج</span>
             </button>
             <button
               type="button"
               onClick={onBackHome}
-              className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-sm font-semibold text-slate-700 dark:text-slate-200 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition-colors cursor-pointer"
+              className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-sm font-semibold text-slate-700 dark:text-slate-200 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition-colors cursor-pointer"
             >
-              <span>العودة للموقع</span>
+              <span>الموقع</span>
             </button>
           </div>
         </div>

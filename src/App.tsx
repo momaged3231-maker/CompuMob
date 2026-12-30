@@ -823,7 +823,7 @@ function AppContent() {
 
   if (route.view === 'connect') {
     return (
-      <MotionConfig reducedMotion="never">
+      <MotionConfig reducedMotion="user">
         <div className="relative min-h-screen flex flex-col bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-100">
           <SiteBackgroundEngine
             pattern={effectiveLayout.bgPattern}
@@ -849,7 +849,7 @@ function AppContent() {
   }
 
   return (
-    <MotionConfig reducedMotion="never">
+    <MotionConfig reducedMotion="user">
       <div className="relative min-h-screen flex flex-col bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-100">
         <SiteBackgroundEngine
           pattern={effectiveLayout.bgPattern}
@@ -1034,37 +1034,41 @@ function AppContent() {
           )}
         </main>
 
-        <div className="relative z-10">
-          <Footer
-            locale={locale}
-            copy={copy}
-            services={localizedServices}
-            onNavigateHome={handleNavigateHome}
-            onOpenProjects={() => handleOpenProjects()}
-            onOpenSocialHub={handleOpenSocialHub}
-            onSelectService={handleSelectService}
-          />
-        </div>
+        {route.view !== 'admin' && (
+          <>
+            <div className="relative z-10">
+              <Footer
+                locale={locale}
+                copy={copy}
+                services={localizedServices}
+                onNavigateHome={handleNavigateHome}
+                onOpenProjects={() => handleOpenProjects()}
+                onOpenSocialHub={handleOpenSocialHub}
+                onSelectService={handleSelectService}
+              />
+            </div>
 
-        <ScrollToTopRing
-          isRtl={locale === 'ar'}
-          label={
-            (
-              {
-                ar: 'العودة للأعلى',
-                en: 'Back to top',
-                de: 'Nach oben',
-                fr: 'Haut de page',
-                ru: 'Наверх',
-                zh: '返回顶部',
-                ko: '맨 위로',
-                ja: 'トップへ戻る',
-              } satisfies Record<Locale, string>
-            )[locale]
-          }
-        />
+            <ScrollToTopRing
+              isRtl={locale === 'ar'}
+              label={
+                (
+                  {
+                    ar: 'العودة للأعلى',
+                    en: 'Back to top',
+                    de: 'Nach oben',
+                    fr: 'Haut de page',
+                    ru: 'Наверх',
+                    zh: '返回顶部',
+                    ko: '맨 위로',
+                    ja: 'トップへ戻る',
+                  } satisfies Record<Locale, string>
+                )[locale]
+              }
+            />
 
-        <FloatingContactWidget locale={locale} copy={copy} />
+            <FloatingContactWidget locale={locale} copy={copy} />
+          </>
+        )}
       </div>
     </MotionConfig>
   );

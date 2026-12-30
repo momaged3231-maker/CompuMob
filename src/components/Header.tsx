@@ -488,7 +488,7 @@ export function Header({
 
           {/* Zone 3: Optional Shortcuts + Theme + Language + CTA + Mobile Menu */}
           <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
-            {headerConfig.showQuickCallButton && (
+            {headerConfig.showQuickCallButton && activeRoute !== 'admin' && (
               <a
                 href={`tel:${CONTACT_PHONES[0].display}`}
                 data-testid="header-quick-call"
@@ -500,7 +500,7 @@ export function Header({
               </a>
             )}
 
-            {headerConfig.showQrHubButton && (
+            {headerConfig.showQrHubButton && activeRoute !== 'admin' && (
               <button
                 type="button"
                 onClick={() => {
@@ -525,7 +525,7 @@ export function Header({
                 data-testid="header-theme-toggle"
                 aria-label={themeToggleLabel}
                 title={themeToggleLabel}
-                className={`inline-flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-lg border transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${controlButtonClass}`}
+                className={`inline-flex items-center justify-center w-10 h-10 rounded-lg border transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${controlButtonClass}`}
               >
                 <motion.span
                   key={isDark ? 'sun' : 'moon'}
@@ -553,37 +553,50 @@ export function Header({
               </motion.button>
             )}
 
-            {headerConfig.showLanguageSwitcher && (
-              <div className="relative inline-flex items-center">
-                <Globe
-                  className={`w-3.5 h-3.5 absolute start-2 sm:start-2.5 pointer-events-none ${
+            {headerConfig.showLanguageSwitcher && (() => {
+              const currentLoc =
+                SUPPORTED_LOCALES.find((l) => l.code === locale) ??
+                SUPPORTED_LOCALES[0];
+              return (
+                <div
+                  className={`relative inline-flex items-center gap-1.5 h-10 px-2.5 sm:px-3 rounded-lg border text-xs font-bold transition-colors focus-within:ring-2 focus-within:ring-blue-600 shrink-0 ${
                     isTinted
-                      ? 'text-blue-100'
-                      : 'text-slate-500 dark:text-slate-400'
-                  }`}
-                  aria-hidden="true"
-                />
-                <select
-                  data-testid="language-switcher"
-                  aria-label={copy.nav.languageLabel}
-                  value={locale}
-                  onChange={(e) => onChangeLocale(e.target.value as Locale)}
-                  className={`appearance-none h-9 sm:h-10 rounded-lg border ps-7 sm:ps-8 pe-2 sm:pe-3 text-xs font-bold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 max-w-[104px] sm:max-w-none truncate ${
-                    isTinted
-                      ? 'border-white/25 bg-white/10 text-white hover:bg-white/20 [&>option]:text-slate-900'
+                      ? 'border-white/25 bg-white/10 text-white hover:bg-white/20'
                       : 'border-slate-200 dark:border-slate-700/90 bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100 hover:border-blue-400/70 dark:hover:border-blue-500/60'
                   }`}
                 >
-                  {SUPPORTED_LOCALES.map((loc) => (
-                    <option key={loc.code} value={loc.code}>
-                      {loc.shortLabel} · {loc.nativeName}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            )}
+                  <Globe
+                    className={`w-3.5 h-3.5 shrink-0 pointer-events-none ${
+                      isTinted
+                        ? 'text-blue-100'
+                        : 'text-slate-500 dark:text-slate-400'
+                    }`}
+                    aria-hidden="true"
+                  />
+                  <span className="sm:hidden pointer-events-none whitespace-nowrap">
+                    {currentLoc.shortLabel}
+                  </span>
+                  <span className="hidden sm:inline pointer-events-none whitespace-nowrap">
+                    {currentLoc.shortLabel} · {currentLoc.nativeName}
+                  </span>
+                  <select
+                    data-testid="language-switcher"
+                    aria-label={copy.nav.languageLabel}
+                    value={locale}
+                    onChange={(e) => onChangeLocale(e.target.value as Locale)}
+                    className="absolute inset-0 w-full h-full opacity-0 cursor-pointer text-slate-900"
+                  >
+                    {SUPPORTED_LOCALES.map((loc) => (
+                      <option key={loc.code} value={loc.code}>
+                        {loc.shortLabel} · {loc.nativeName}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              );
+            })()}
 
-            {headerConfig.showCtaButton && (
+            {headerConfig.showCtaButton && activeRoute !== 'admin' && (
               <button
                 type="button"
                 onClick={handleCtaClick}
@@ -604,7 +617,7 @@ export function Header({
                 aria-expanded={mobileMenuOpen}
                 aria-controls="mobile-navigation"
                 aria-label={mobileMenuOpen ? copy.nav.closeMenu : copy.nav.openMenu}
-                className={`lg:hidden inline-flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-lg border transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${controlButtonClass}`}
+                className={`lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-lg border transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${controlButtonClass}`}
               >
                 {mobileMenuOpen ? (
                   <X className="w-5 h-5" aria-hidden="true" />

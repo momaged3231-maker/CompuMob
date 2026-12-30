@@ -31,6 +31,7 @@ test('Dirty Dozen guards: email_verified, strict keys, server timestamps, immuta
   // 1-3: Email verification & admin gate
   assert.ok(rulesText.includes('request.auth.token.email_verified == true'));
   assert.ok(rulesText.includes("'alaa.radwan2006@gmail.com'"));
+  assert.ok(rulesText.includes("'mohamed.maged.ali.salem@gmail.com'"));
 
   // 4: Shadow field protection via hasOnly & affectedKeys().hasOnly
   assert.ok(rulesText.includes('data.keys().hasOnly('));

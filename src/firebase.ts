@@ -13,6 +13,7 @@ export { db, FIREBASE_PROJECT_ID };
 
 export const BOOTSTRAPPED_ADMIN_EMAILS = [
   'alaa.radwan2006@gmail.com',
+  'mohamed.maged.ali.salem@gmail.com',
 ] as const;
 export const BOOTSTRAPPED_ADMIN_EMAIL = BOOTSTRAPPED_ADMIN_EMAILS[0];
 

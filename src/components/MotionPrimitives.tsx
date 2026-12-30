@@ -6,8 +6,10 @@ import {
   type ReactNode,
 } from 'react';
 import {
+  AnimatePresence,
   motion,
   useMotionValue,
+  useReducedMotion,
   useScroll,
   useSpring,
   useTransform,
@@ -496,7 +498,7 @@ export function ScrollToTopRing({ isRtl, label }: ScrollToTopRingProps) {
           fill="none"
           stroke="currentColor"
           strokeOpacity="0.14"
-          strokeWidth="2.25"
+          strokeWidth="2"
         />
         <motion.circle
           cx="22"
@@ -504,7 +506,7 @@ export function ScrollToTopRing({ isRtl, label }: ScrollToTopRingProps) {
           r={radius}
           fill="none"
           stroke="currentColor"
-          strokeWidth="2.5"
+          strokeWidth="2"
           strokeLinecap="round"
           strokeDasharray={circumference}
           style={{ strokeDashoffset }}
@@ -694,5 +696,97 @@ export function AnimatedHairline({ isRtl = false, className }: ProgressHairlineP
       style={{ transformOrigin: isRtl ? '100% 50%' : '0% 50%' }}
       className={className}
     />
+  );
+}
+
+/**
+ * Calm motion tokens inspired by affectUI:
+ * standard expo-out curve for movement, pop curve strictly for small feedback,
+ * short snappy duration tiers (<= 420ms), and 30–60ms list stagger.
+ */
+export const MOTION_TOKENS = {
+  ease: [0.22, 1, 0.36, 1] as [number, number, number, number],
+  popEase: [0.34, 1.56, 0.64, 1] as [number, number, number, number],
+  duration: {
+    instant: 0.12,
+    quick: 0.16,
+    standard: 0.22,
+    calm: 0.32,
+    slow: 0.42,
+  },
+  stagger: 0.04,
+} as const;
+
+interface CalmRiseProps {
+  children: ReactNode;
+  className?: string;
+  delay?: number;
+}
+
+/**
+ * Subtle 4px rise + fade entrance (falls back to opacity-only under reduced motion).
+ */
+export function CalmRise({ children, className, delay = 0 }: CalmRiseProps) {
+  const prefersReduced = useReducedMotion();
+  return (
+    <motion.div
+      initial={prefersReduced ? { opacity: 0 } : { opacity: 0, y: 4 }}
+      animate={prefersReduced ? { opacity: 1 } : { opacity: 1, y: 0 }}
+      transition={{
+        duration: prefersReduced
+          ? MOTION_TOKENS.duration.quick
+          : MOTION_TOKENS.duration.calm,
+        delay,
+        ease: MOTION_TOKENS.ease,
+      }}
+      className={className}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+interface BlurSwapProps {
+  swapKey: string;
+  children: ReactNode;
+  className?: string;
+}
+
+/**
+ * Crisp label/status swap with subtle vertical shift and blur.
+ * Automatically simplifies to a plain fade when prefers-reduced-motion is active.
+ */
+export function BlurSwap({ swapKey, children, className }: BlurSwapProps) {
+  const prefersReduced = useReducedMotion();
+  return (
+    <AnimatePresence mode="wait" initial={false}>
+      <motion.span
+        key={swapKey}
+        initial={
+          prefersReduced
+            ? { opacity: 0 }
+            : { opacity: 0, y: 3, filter: 'blur(3px)' }
+        }
+        animate={
+          prefersReduced
+            ? { opacity: 1 }
+            : { opacity: 1, y: 0, filter: 'blur(0px)' }
+        }
+        exit={
+          prefersReduced
+            ? { opacity: 0 }
+            : { opacity: 0, y: -3, filter: 'blur(3px)' }
+        }
+        transition={{
+          duration: prefersReduced
+            ? MOTION_TOKENS.duration.instant
+            : MOTION_TOKENS.duration.standard,
+          ease: MOTION_TOKENS.ease,
+        }}
+        className={className ?? 'inline-flex items-center justify-center'}
+      >
+        {children}
+      </motion.span>
+    </AnimatePresence>
   );
 }

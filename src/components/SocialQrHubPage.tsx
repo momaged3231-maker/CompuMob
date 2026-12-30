@@ -15,6 +15,7 @@ import {
   Moon,
   Phone,
   Share2,
+  Star,
   Sun,
   UserPlus,
 } from 'lucide-react';
@@ -727,8 +728,10 @@ export function SocialQrHubPage({
                 <span aria-hidden="true">·</span>
                 <span className="tabular-nums">{ui.sinceBadge}</span>
                 <span aria-hidden="true">·</span>
-                <span className="tabular-nums font-semibold text-amber-600 dark:text-amber-400">
-                  {COMPUMOB_MAPS_PROFILE.rating.toFixed(1)} ★ Google
+                <span className="inline-flex items-center gap-1 tabular-nums font-semibold text-amber-600 dark:text-amber-400">
+                  <span>{COMPUMOB_MAPS_PROFILE.rating.toFixed(1)}</span>
+                  <Star className="w-3 h-3 fill-amber-500 text-amber-500 shrink-0" aria-hidden="true" />
+                  <span>Google</span>
                 </span>
               </div>
             </div>
